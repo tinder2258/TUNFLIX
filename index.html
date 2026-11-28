@@ -1090,6 +1090,15 @@
         .pause-story { font-size: 20px; line-height: 1.6; color: #ddd; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
         .pause-brand { text-align: center; font-size: 20px; font-weight: 700; color: #fff; }
         .pause-brand b { color: #e50914; font-weight: 900; letter-spacing: 1px; }
+        /* ⏸ تأثير الـ pause: تعتيم + blur + أيقونة متحركة */
+        .pause-overlay { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); background: radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.75) 100%), linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0.3) 100%); }
+        .pause-icon { position: absolute; top: 50%; left: 50%; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; background: rgba(229,9,20,0.92); display: flex; align-items: center; justify-content: center; font-size: 56px; color: #fff; box-shadow: 0 0 60px rgba(229,9,20,0.75); transform: scale(0.4); opacity: 0; }
+        .pause-overlay.show .pause-icon { animation: pauseIn 0.45s cubic-bezier(.2,1.3,.4,1) forwards, pausePulse 2.2s ease-in-out 0.5s infinite; }
+        @keyframes pauseIn { to { transform: scale(1); opacity: 1; } }
+        @keyframes pausePulse { 0%, 100% { box-shadow: 0 0 40px rgba(229,9,20,0.6); } 50% { box-shadow: 0 0 90px rgba(229,9,20,1); } }
+        .pause-overlay.show .pause-main { animation: pauseSlide 0.5s ease both; }
+        @keyframes pauseSlide { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+        @media (max-width: 820px) { .pause-icon { width: 80px; height: 80px; margin: -40px 0 0 -40px; font-size: 34px; } }
         @media (max-width: 820px) {
             .btn-seasons { padding: 12px 22px; font-size: 17px; gap: 8px; }
             .details-buttons { flex-wrap: wrap; gap: 10px; }
@@ -1213,6 +1222,7 @@
             <video class="player-video" id="player-video" preload="metadata"></video>
             
             <div class="pause-overlay" id="pause-overlay">
+                <div class="pause-icon"><i class="fa-solid fa-pause"></i></div>
                 <div class="pause-main">
                     <div class="pause-label">أنت تشاهد</div>
                     <div class="pause-title" id="pause-title"></div>
@@ -1336,6 +1346,145 @@ var CONFIG = {
         { id: 'action',   title: '💥 أكشن وإثارة',              menu: 'أكشن',           icon: 'fa-explosion',     labels: ['أكشن', 'إثارة'], limit: 40 },
         { id: 'horror',   title: '👻 رعب',                      menu: 'رعب',            icon: 'fa-ghost', labels: ['رعب'], limit: 40 },
         { id: 'comedy',   title: '😂 كوميديا',                  menu: 'كوميديا',        icon: 'fa-face-laugh', labels: ['كوميديا'], limit: 40 }
+    ],
+
+    // 🎞️ قايمة المواسم اليدوية (نفس اللي كانت في كود بلوجر). 
+    // كل رابط لازم يكون رابط المنشور الأصلي في المدونة. الترتيب = ترتيب الأزرار.
+    // أي فيلم/مسلسل مش موجود هوني، يجرّب الأوتوماتيك (تصنيف "سلسلة: الاسم" أو العنوان فيه موسم/جزء).
+    SERIES: [
+        { title: "مواسم Stranger Things",
+          links: [
+            "https://ttunflix.blogspot.com/2025/11/stranger-things-s1.html",
+            "https://ttunflix.blogspot.com/2025/11/stranger-things-s2.html",
+            "https://ttunflix.blogspot.com/2025/11/stranger-things-s3.html",
+            "https://ttunflix.blogspot.com/2025/11/stranger-things-s4.html",
+            "https://ttunflix.blogspot.com/2025/11/stranger-things-s5.html" ],
+          names: ["الموسم 1", "الموسم 2", "الموسم 3", "الموسم 4", "الموسم 5"] },
+
+        { title: "جميع مواسم From",
+          links: [
+            "https://ttunflix.blogspot.com/2024/12/from-season-1.html",
+            "https://ttunflix.blogspot.com/2024/12/from-season-2.html",
+            "https://ttunflix.blogspot.com/2024/12/from-s3.html",
+            "https://ttunflix.blogspot.com/2026/04/from-s4.html" ],
+          names: ["الموسم 1", "الموسم 2", "الموسم 3", "الموسم 4"] },
+
+        { title: "سلسلة افلام Harry Potter مترجمة كاملة",
+          links: [
+            "https://ttunflix.blogspot.com/2025/12/harry-potter-1-and-sorcerers-stone-2001.html",
+            "https://ttunflix.blogspot.com/2025/12/harry-potter-2-and-chamber-of-secrets.html",
+            "https://ttunflix.blogspot.com/2025/12/harry-potter-3-and-prisoner-of-azkaban.html",
+            "https://ttunflix.blogspot.com/2025/12/harry-potter-4-and-goblet-of-fire-2005.html",
+            "https://ttunflix.blogspot.com/2025/12/harry-potter-5-and-order-of-phoenix-2007.html",
+            "https://ttunflix.blogspot.com/2025/12/harry-potter-6-and-half-blood-prince.html",
+            "https://ttunflix.blogspot.com/2025/12/harry-potter-7-and-deathly-hallows-part.html",
+            "https://ttunflix.blogspot.com/2025/12/harry-potter-8-and-deathly-hallows-part.html",
+            "https://ttunflix.blogspot.com/2025/12/harry-potter-return-to-hogwarts-2022.html" ],
+          names: ["جزء 1", "جزء 2", "جزء 3", "جزء 4", "جزء 5", "جزء 6", "جزء 7", "جزء 8", "الجزء 9"] },
+
+        { title: "جميع مواسم مسلسل Breaking Bad",
+          links: [
+            "https://ttunflix.blogspot.com/2025/12/breaking-bad-s1.html",
+            "https://ttunflix.blogspot.com/2025/12/breaking-bad-s2-2009.html",
+            "https://ttunflix.blogspot.com/2025/12/s3-breaking-bad-2010.html",
+            "https://ttunflix.blogspot.com/2025/12/2011-breaking-bad-s4.html",
+            "https://ttunflix.blogspot.com/2025/12/2012-breaking-bad-s5.html" ],
+          names: ["الموسم 1", "الموسم 2", "الموسم 3", "الموسم 4", "الموسم 5 و الاخير"] },
+
+        { title: "جميع أجزاء مسلسل أريار القدام",
+          links: [
+            "https://ttunflix.blogspot.com/2025/03/arriere-el-goddem.html",
+            "https://ttunflix.blogspot.com/2026/03/arriere-el-godem-2.html" ],
+          names: ["أريار القدام 1", "أريار القدام 2"] },
+
+        { title: "سلسلة افلام Train to Busan مترجمة كاملة",
+          links: [
+            "https://ttunflix.blogspot.com/2026/04/train-to-busan-2016.html",
+            "https://ttunflix.blogspot.com/2026/04/train-to-busan-2-peninsula-2020.html" ],
+          names: ["Train to Busan 2016", "Train to Busan 2 Peninsula 2020"] },
+
+        { title: "جميع مواسم مسلسل A Shop for Killers",
+          links: [
+            "https://ttunflix.blogspot.com/2024/12/a-shop-for-killers-2024.html",
+            "https://ttunflix.blogspot.com/2026/08/shop-for-killers-s-2-2026.html" ],
+          names: ["A Shop for Killers الموسم الاول", "A Shop for Killers الموسم الثاني"] },
+
+        { title: "جميع مواسم فيلم Don’t Breathe",
+          links: [
+            "https://ttunflix.blogspot.com/2025/02/dont-breathe-1-2016.html",
+            "https://ttunflix.blogspot.com/2025/02/dont-breathe-2-2021.html" ],
+          names: ["Don’t Breathe 1 2016", "Don’t Breathe 2 2021"] },
+
+        { title: "جميع مواسم مسلسل Bloodhounds",
+          links: [
+            "https://ttunflix.blogspot.com/2026/04/bloodhounds-s1.html",
+            "https://ttunflix.blogspot.com/2026/04/2026-bloodhounds-s2.html" ],
+          names: ["Bloodhounds الموسم الاول", "Bloodhounds الموسم الثاني"] },
+
+        { title: "جميع مواسم مسلسل رقوج",
+          links: [
+            "https://ttunflix.blogspot.com/2025/02/ragouj.html",
+            "https://ttunflix.blogspot.com/2025/02/2-ragouj.html" ],
+          names: ["رقوج الموسم الأول ( المرمة )", "رقوج الموسم الثاني (الكنز)"] },
+
+        { title: "جميع أجزاء مسلسل القصة الكاملة",
+          links: [
+            "https://ttunflix.blogspot.com/2026/09/2026-el-qessa-el-kamla.html",
+            "https://ttunflix.blogspot.com/2026/09/2-el-9esa-el-kemla.html",
+            "https://ttunflix.blogspot.com/2026/10/3-el-9esa-el-kemla.html" ],
+          names: ["القصة الكاملة - لعبة جهنم ( 1 )", "القصة الكاملة - ما لم يحك عن بني مزار ( 2 )", "القصة الكاملة - جريمة في الزمالك ( 3 )"] },
+
+        { title: "جميع مواسم مسلسل MobLand",
+          links: [
+            "https://ttunflix.blogspot.com/2025/05/mobland-s1.html",
+            "https://ttunflix.blogspot.com/2026/10/mobland-s2-2026.html" ],
+          names: ["الموسم الأول", "الموسم الثاني ( 2026 )"] },
+
+        { title: "جميع مواسم مسلسل Game of Thrones",
+          links: [
+            "https://ttunflix.blogspot.com/2026/01/game-of-thrones-s-1.html",
+            "https://ttunflix.blogspot.com/2026/01/game-of-thrones-s-2.html",
+            "https://ttunflix.blogspot.com/2026/01/game-of-thrones-s-3.html",
+            "https://ttunflix.blogspot.com/2026/01/game-of-thrones-s-4.html",
+            "https://ttunflix.blogspot.com/2026/01/game-of-thrones-s-5.html",
+            "https://ttunflix.blogspot.com/2026/01/game-of-thrones-s-6.html",
+            "https://ttunflix.blogspot.com/2026/01/game-of-thrones-s-7.html",
+            "https://ttunflix.blogspot.com/2026/01/game-of-thrones-s-8.html" ],
+          names: ["Game of Thrones 1", "Game of Thrones 2", "Game of Thrones 3", "Game of Thrones 4", "Game of Thrones 5", "Game of Thrones 6", "Game of Thrones 7", "Game of Thrones 8"] },
+
+        { title: "جميع مواسم Silo",
+          links: [
+            "https://ttunflix.blogspot.com/2024/12/silo-season-1.html",
+            "https://ttunflix.blogspot.com/2024/12/silo-season-2.html",
+            "https://ttunflix.blogspot.com/2026/08/silo-s3-2026.html" ],
+          names: ["الموسم 1", "الموسم 2", "الموسم 3"] },
+
+        { title: "جميع مواسم Reacher",
+          links: [
+            "https://ttunflix.blogspot.com/2025/02/reacher.html",
+            "https://ttunflix.blogspot.com/2025/03/reacher-s-2.html",
+            "https://ttunflix.blogspot.com/2025/03/reacher-s-3.html",
+            "https://ttunflix.blogspot.com/2026/08/reacher-2026-s4.html" ],
+          names: ["الموسم 1", "الموسم 2", "الموسم 3", "الموسم 4"] },
+
+        { title: "جميع أجزاء Wrong Turn",
+          links: [
+            "https://ttunflix.blogspot.com/2025/02/wrong-turn-1-2003.html",
+            "https://ttunflix.blogspot.com/2025/02/wrong-turn-2-dead-end-2007.html",
+            "https://ttunflix.blogspot.com/2025/02/wrong-turn-3-left-for-dead-2009.html",
+            "https://ttunflix.blogspot.com/2025/02/wrong-turn-4-bloody-beginnings-2011-4.html",
+            "https://ttunflix.blogspot.com/2025/02/wrong-turn-5-bloodlines-2012.html",
+            "https://ttunflix.blogspot.com/2025/02/wrong-turn-6-last-resort-2014.html",
+            "https://ttunflix.blogspot.com/2025/02/wrong-turn-2021.html" ],
+          names: ["Wrong Turn 1", "Wrong Turn 2", "Wrong Turn 3", "Wrong Turn 4", "Wrong Turn 5", "Wrong Turn 6", "Wrong Turn 7"] },
+
+        { title: "سلسلة صاحبك راجل",
+          links: [
+            "https://ttunflix.blogspot.com/2025/04/%20sahbek%20rajel%201.html",
+            "https://ttunflix.blogspot.com/2026/01/sahbek-rajel-2.html",
+            "https://ttunflix.blogspot.com/2025/02/serie-sahbek-rajel.html",
+            "https://ttunflix.blogspot.com/2026/02/2-serie-sahbek-rajel-2.html" ],
+          names: ["فيلم صاحبك راجل 1", "فيلم صاحبك راجل 2", "مسلسل صاحبك راجل 1 ( رمضان 2025 )", "مسلسل صاحبك راجل 2 ( رمضان 2026 )"] }
     ]
 };
 
@@ -2230,7 +2379,44 @@ function seriesKey(m) {
     return b.length >= 3 ? 'T:' + b : '';
 }
 
+// بصمة الرابط (المسار فقط، بلا دومين) باش تخدم حتى كان تبدّل الدومين/http/https
+function urlFp(url) {
+    if (!url) return '';
+    var u = String(url).toLowerCase().replace(/^https?:\/\/[^\/]+/, '').split('?')[0].split('#')[0];
+    try { u = decodeURIComponent(u); } catch (e) {}
+    try { u = decodeURIComponent(u); } catch (e) {}
+    return u.replace(/[^a-z0-9]/g, '');
+}
+
+var manualCache = { sig: '', map: {} };
+
+// القايمة اليدوية: كان الفيلم موجود في CONFIG.SERIES نرجّعو المجموعة (مع أسماء الأزرار)
+function getManualGroup(movie) {
+    var list = CONFIG.SERIES || [];
+    if (!list.length || !movie.url) return null;
+    if (manualCache.sig !== state.signature) {
+        var byFp = {};
+        state.movies.forEach(function (m) { var f = urlFp(m.url); if (f) byFp[f] = m; });
+        var map = {};
+        list.forEach(function (s) {
+            var grp = [], names = [];
+            (s.links || []).forEach(function (l, i) {
+                var m = byFp[urlFp(l)];
+                if (m) { grp.push(m); names.push((s.names && s.names[i]) || ('جزء ' + (i + 1))); }
+            });
+            if (grp.length > 1) {
+                grp.names = names; grp.title = s.title;
+                grp.forEach(function (m) { map[urlFp(m.url)] = grp; });
+            }
+        });
+        manualCache = { sig: state.signature, map: map };
+    }
+    return manualCache.map[urlFp(movie.url)] || null;
+}
+
 function getSeriesGroup(movie) {
+    var manual = getManualGroup(movie);
+    if (manual) return manual;
     if (seriesCache.sig !== state.signature) {
         var g = {};
         state.movies.forEach(function (m) { var k = seriesKey(m); if (k) (g[k] = g[k] || []).push(m); });
@@ -2254,13 +2440,14 @@ function seasonLabel(m) {
 function openSeasons(movie, grp) {
     var panel = $('seasons-panel'), list = $('seasons-list'), cur = null;
     list.innerHTML = '';
-    grp.forEach(function (m) {
+    $('seasons-heading').textContent = grp.title || 'المواسم والأجزاء';
+    grp.forEach(function (m, gi) {
         var b = document.createElement('button');
         b.className = 'season-item' + (m.key === movie.key ? ' current' : '');
         b.tabIndex = 0;
-        var l = seasonLabel(m), s1 = document.createElement('span');
+        var l = grp.names ? grp.names[gi] : seasonLabel(m), s1 = document.createElement('span');
         s1.textContent = l; b.appendChild(s1);
-        if (l !== m.title) { var s2 = document.createElement('small'); s2.textContent = m.title; b.appendChild(s2); }
+        if (!grp.names && l !== m.title) { var s2 = document.createElement('small'); s2.textContent = m.title; b.appendChild(s2); }
         b.addEventListener('click', function () {
             closeSeasons(false);
             if (m.key !== movie.key) showDetails(m); else focusEl($('btn-play'));
@@ -2912,7 +3099,7 @@ function initPlayer() {
         clearTimeout(pauseTimer);
         pauseTimer = setTimeout(function () {
             if (v.paused && !v.ended && isPlayerActive() && v.style.display !== 'none' && v.getAttribute('src')) showPauseOverlay();
-        }, 1200);
+        }, 500);
     });
     ['play', 'playing', 'ended', 'emptied'].forEach(function (ev) { v.addEventListener(ev, hidePauseOverlay); });
     window.addEventListener('message', onTrailerMessage);
