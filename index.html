@@ -1012,6 +1012,62 @@
             .hero-sound-btn { position: absolute; bottom: 60px; left: 60px; width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.7); color: #fff; font-size: 26px; cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 3; transition: 0.2s; }
         .hero-sound-btn:hover, .hero-sound-btn:focus { transform: scale(1.15); border-color: #fff; background: rgba(229,9,20,0.9); box-shadow: 0 0 30px rgba(229,9,20,0.7); outline: none; }
         .time-display { min-width: 160px; }
+    
+        /* ===== 📱 الهاتف (الشاشات الصغيرة). التلفاز (960px وفوق) ما يتأثرش ===== */
+        .player-screen { height: 100dvh; }
+        @media (max-width: 820px) {
+            .tv-hint { display: none !important; }
+            .tv-header { height: 112px; padding: 8px 12px; flex-wrap: wrap; align-content: center; row-gap: 6px; }
+            .tv-logo { font-size: 22px; }
+            .tv-time { display: none; }
+            .tv-search { flex: 1 1 100%; max-width: none; margin: 0; gap: 8px; }
+            .search-input { font-size: 16px; padding: 9px 16px; }
+            .search-btn { width: 42px; height: 42px; font-size: 16px; }
+            .tv-sidebar { top: 112px; bottom: auto; left: 0; right: 0; width: 100%; height: 54px; padding: 8px 10px; display: flex; flex-direction: row; gap: 8px; overflow-x: auto; overflow-y: hidden; }
+            .tv-menu-item { padding: 6px 14px; margin: 0; font-size: 15px; gap: 8px; white-space: nowrap; flex-shrink: 0; border-width: 2px; }
+            .tv-menu-item i { font-size: 15px; width: auto; }
+            .tv-content { top: 166px; left: 0; padding: 12px; }
+            .tv-row { margin-bottom: 26px; }
+            .tv-row-title { font-size: 19px; margin-bottom: 8px; }
+            .tv-row-content { gap: 12px; padding: 10px 6px 18px; margin: 0; }
+            .tv-card { min-width: 140px; max-width: 140px; height: 210px; border-width: 2px; }
+            .tv-card:hover, .tv-card:focus { transform: none; }
+            .tv-card-play { display: none; }
+            .tv-card-info { padding: 10px; }
+            .tv-card-title { font-size: 13px; }
+            .tv-card-meta { font-size: 11px; }
+            .tv-card-category-badge { font-size: 10px; padding: 3px 8px; }
+            .search-results { top: 120px; width: 96%; max-height: calc(100dvh - 135px); padding: 14px; }
+            .search-results-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+            .search-results-grid .tv-card { height: 195px; }
+            .details-hero { height: 58vh; min-height: 360px; }
+            .details-content { padding: 20px; }
+            .details-title { font-size: 26px; }
+            .details-meta { font-size: 14px; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+            .details-description { font-size: 15px; line-height: 1.5; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+            .btn-play { padding: 12px 28px; font-size: 18px; }
+            .details-back-btn { left: 14px; top: 14px; width: 46px; height: 46px; font-size: 18px; }
+            .hero-sound-btn { bottom: 22px; left: 18px; width: 46px; height: 46px; font-size: 18px; }
+            .episodes-section { padding: 20px; }
+            .episodes-title { font-size: 24px; margin-bottom: 16px; }
+            .episodes-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+            .episode-thumbnail { height: 100px; }
+            .episode-info { padding: 10px; }
+            .episode-title { font-size: 15px; }
+            .player-header { height: 56px; min-height: 56px; padding: 0 12px; gap: 12px; }
+            .player-back-btn { width: 42px; height: 42px; font-size: 18px; }
+            .player-title { font-size: 15px; }
+            .player-brand { left: 12px; top: 14px; font-size: 20px; }
+            .player-controls { padding: 16px 12px 10px; }
+            .progress-bar { height: 14px; }
+            .controls-row { gap: 10px; flex-wrap: wrap; }
+            .controls-left, .controls-right { gap: 10px; }
+            .control-btn { font-size: 22px; padding: 6px; }
+            .time-display { font-size: 13px; min-width: 0; }
+            .speed-selector { padding: 6px 8px; font-size: 14px; }
+            .prev-episode-btn, .next-episode-btn { padding: 8px 14px; font-size: 14px; }
+            .tv-notification { top: 70px; font-size: 16px; padding: 12px 20px; }
+        }
     </style>
 </head>
 <body>
@@ -1201,6 +1257,7 @@ var CONFIG = {
     HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
     HERO_TRAILER_DELAY: 2500,       // الانتظار قبل ما يبدا التريلر (ms)
     HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
+    HERO_TRAILER_MAX: 30,           // أقصى مدة للتريلر بالثواني (0 = كامل). غيّرها كيما تحب
     MAX_CONTINUE: 30,               // عدد العناوين في واصل المشاهدة
 
     PAGE_SIZE: 150,                 // عدد المنشورات في كل طلب
@@ -2376,6 +2433,14 @@ function scheduleHeroTrailer(movie) {
         v.addEventListener('playing', function () { if (heroFrame === v) { v.classList.add('on'); heroSoundUI(true); } });
         v.addEventListener('canplay', kick);
         v.addEventListener('ended', function () { v.classList.remove('on'); heroSoundUI(false); });
+        v.addEventListener('timeupdate', function () {
+            var mx = CONFIG.HERO_TRAILER_MAX;
+            if (mx && v.currentTime >= mx && !v._done) {
+                v._done = true;
+                v.classList.remove('on'); heroSoundUI(false);
+                setTimeout(function () { if (heroFrame === v) stopHeroTrailer(); }, 1600);
+            }
+        });
         v.addEventListener('error', function () {
             if (heroFrame !== v) return;
             if (!retried) {
@@ -2651,7 +2716,7 @@ function initPlayer() {
     };
     $('btn-fullscreen').onclick = function () {
         try {
-            if (!document.fullscreenElement) { var r = ps.requestFullscreen || ps.webkitRequestFullscreen; if (r) r.call(ps); }
+            if (!document.fullscreenElement) { var r = ps.requestFullscreen || ps.webkitRequestFullscreen; if (r) r.call(ps); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }
             else document.exitFullscreen();
         } catch (e) {}
     };
@@ -2694,6 +2759,7 @@ function initPlayer() {
     window.addEventListener('message', onTrailerMessage);
     window.addEventListener('pagehide', function () { saveProgress(); });
     ps.addEventListener('mousemove', function () { showControls(); });
+    ps.addEventListener('touchstart', function () { showControls(); }, { passive: true });
 }
 
 /* ---------------------------------------------------------------------

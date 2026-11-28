@@ -1,0 +1,89 @@
+<style>
+.my-rec-container{width:calc(100% - 20px)!important;max-width:1400px!important;margin:10px auto 30px auto!important;direction:rtl!important;display:block!important}
+.my-rec-title{color:#fff!important;font-size:19px!important;font-weight:900!important;margin-bottom:20px!important;border-right:6px solid #e50914!important;padding-right:15px!important;text-align:right!important;font-family:'Cairo',sans-serif!important}
+.my-rec-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:16px!important;width:100%!important}
+.my-rec-card{position:relative!important;width:100%!important;padding-top:145%!important;background:#111!important;border-radius:10px!important;overflow:hidden!important;text-decoration:none!important;border:2px solid #444!important;display:block!important;transition:transform .3s!important}
+.my-rec-card:hover{transform:translateY(-5px)!important;border-color:#e50914!important}
+.my-rec-img{position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:1!important;opacity:0;transition:opacity .5s!important}
+.my-rec-img.loaded{opacity:1!important}
+.my-rec-info{position:absolute!important;bottom:0!important;left:0!important;width:100%!important;background:linear-gradient(transparent,rgba(0,0,0,.95))!important;padding:26px 8px 8px!important;text-align:center!important;z-index:2!important}
+.my-rec-name{font-size:13px!important;color:#fff!important;font-weight:700!important;font-family:'Cairo',sans-serif!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;line-height:1.35!important}
+@media(max-width:768px){.my-rec-grid{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}.my-rec-name{font-size:11px!important}}
+</style>
+
+<script>
+(function () {
+  // ===== الإعدادات =====
+  var CFG = {
+    TITLE: '🎬 قد يعجبك أيضا',
+    COUNT: 12,                 // عدد الكروت
+    IGNORE_LABELS: [],         // تصنيفات ما نعتمدوش عليها في الاختيار (مثال: ['رمضان 2026'])
+    CACHE_MIN: 10              // مدة حفظ القائمة في المتصفح (دقائق) باش يكون سريع
+  };
+
+  function fp(u) {
+    if (!u) return '';
+    u = u.toLowerCase().replace(/https?:\/\//, '').replace('www.', '').split('?')[0];
+    try { u = decodeURIComponent(u); } catch (e) {}
+    return u.replace(/[^a-z0-9]/g, '');
+  }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function bigImg(u) { return u ? u.replace(/\/s\d+(-c)?(?=\/)/, '/s500').replace(/=s\d+(-c)?(?=$|[?&])/, '=s500').replace(/^http:/, 'https:') : ''; }
+
+  function parse(feed) {
+    return (feed.entry || []).map(function (e) {
+      var url = ''; (e.link || []).forEach(function (l) { if (l.rel === 'alternate') url = l.href; });
+      return {
+        title: e.title.$t, url: url, fp: fp(url),
+        labels: (e.category || []).map(function (c) { return c.term; }),
+        img: e.media$thumbnail ? bigImg(e.media$thumbnail.url) : ''
+      };
+    });
+  }
+
+  function load(cb) {
+    var KEY = 'my_rec_feed_v1';
+    try {
+      var c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (c && Date.now() - c.t < CFG.CACHE_MIN * 60000) { cb(c.d); return; }
+    } catch (e) {}
+    fetch('/feeds/posts/summary?alt=json&max-results=500').then(function (r) { return r.json(); }).then(function (j) {
+      var d = parse(j.feed);
+      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+      cb(d);
+    }).catch(function () {});
+  }
+
+  window.addEventListener('load', function () {
+    var targetEl = document.querySelector('#related-posts h4') || document.querySelector('#related-posts');
+    if (!targetEl) return;
+    var cur = fp(location.href);
+
+    load(function (all) {
+      var me = all.filter(function (p) { return p.fp === cur; })[0];
+      var labels = me ? me.labels : [].map.call(document.querySelectorAll('a[rel="tag"]'), function (a) { return a.textContent.trim(); });
+      labels = labels.filter(function (l) { return CFG.IGNORE_LABELS.indexOf(l) < 0; });
+
+      var others = all.filter(function (p) { return p.fp !== cur && p.url; });
+      others.forEach(function (p) { p.score = p.labels.filter(function (l) { return labels.indexOf(l) > -1; }).length; });
+
+      var good = shuffle(others.filter(function (p) { return p.score > 0; })).sort(function (a, b) { return b.score - a.score; });
+      var rest = shuffle(others.filter(function (p) { return p.score === 0; }));
+      var picks = good.concat(rest).slice(0, CFG.COUNT);
+      if (!picks.length) return;
+
+      var box = document.createElement('div');
+      box.className = 'my-rec-container';
+      box.innerHTML = '<div class="my-rec-title">' + CFG.TITLE + '</div><div class="my-rec-grid">' + picks.map(function (p) {
+        return '<a href="' + p.url + '" class="my-rec-card"><img class="my-rec-img" alt="" loading="lazy" ' + (p.img ? 'src="' + esc(p.img) + '"' : '') + '><div class="my-rec-info"><span class="my-rec-name">' + esc(p.title) + '</span></div></a>';
+      }).join('') + '</div>';
+      Array.prototype.forEach.call(box.querySelectorAll('.my-rec-img'), function (im) {
+        if (im.complete && im.naturalWidth) im.classList.add('loaded');
+        im.onload = function () { im.classList.add('loaded'); };
+      });
+      if (targetEl.parentNode) targetEl.parentNode.insertBefore(box, targetEl);
+    });
+  });
+})();
+</script>
