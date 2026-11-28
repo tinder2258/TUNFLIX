@@ -1009,6 +1009,9 @@
         .hero-trailer { position: absolute; top: 50%; left: 50%; width: max(100vw, 115.5vh); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); border: 0; z-index: -1; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
         .hero-trailer.on { opacity: 1; }
             .player-brand { position: absolute; top: 22px; left: 40px; z-index: 5; direction: ltr; pointer-events: none; font-size: 30px; font-weight: 900; letter-spacing: 1px; color: #e50914; opacity: 0.92; text-shadow: 0 0 12px rgba(0,0,0,0.95), 0 2px 6px rgba(0,0,0,0.95); }
+            .hero-sound-btn { position: absolute; bottom: 60px; left: 60px; width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.7); color: #fff; font-size: 26px; cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 3; transition: 0.2s; }
+        .hero-sound-btn:hover, .hero-sound-btn:focus { transform: scale(1.15); border-color: #fff; background: rgba(229,9,20,0.9); box-shadow: 0 0 30px rgba(229,9,20,0.7); outline: none; }
+        .time-display { min-width: 160px; }
     </style>
 </head>
 <body>
@@ -1060,6 +1063,7 @@
         </button>
         
         <div class="details-hero" id="details-hero">
+            <button class="hero-sound-btn" id="hero-sound" tabindex="0" style="display:none" title="الصوت"><i class="fa-solid fa-volume-xmark"></i></button>
             <div class="details-content">
                 <h1 class="details-title" id="details-title">عنوان الفيلم</h1>
                 <div class="details-meta">
@@ -1075,11 +1079,7 @@
                         <i class="fa-solid fa-play"></i>
                         مشاهدة الآن
                     </button>
-                    <button class="btn-trailer" id="btn-trailer" tabindex="0" style="display: none;">
-                        <i class="fa-solid fa-film"></i>
-                        الإعلان التشويقي
-                    </button>
-                </div>
+                    </div>
             </div>
         </div>
         <!-- إعلان موقوف مؤقتا (لما تحب ترجّعو: احذف علامتي التعليق)
@@ -1284,8 +1284,9 @@ function hideMiniLoader() { $('mini-loader').classList.remove('show'); }
 
 function formatTime(s) {
     if (isNaN(s) || !isFinite(s)) return '00:00';
-    var m = Math.floor(s / 60), sec = Math.floor(s % 60);
-    return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
+    var mm = String(m).padStart(2, '0'), ss = String(sec).padStart(2, '0');
+    return h > 0 ? h + ':' + mm + ':' + ss : mm + ':' + ss;
 }
 
 function normalizeText(text) {
@@ -2066,6 +2067,7 @@ function setPlayLabel(text) {
 
 function setEpisodes(episodes, movie, emptyMsg) {
     if (currentMovie !== movie) return;
+    if (!heroFrame && movie.heroVideo && $('details-screen').classList.contains('active') && !isPlayerActive()) scheduleHeroTrailer(movie);
     currentEpisodes = episodes;
     var typeEl = $('details-type'), section = $('episodes-section');
     resumeIndex = 0;
@@ -2121,9 +2123,6 @@ function showDetails(movie) {
     currentEpisodes = [];
     setPlayLabel('مشاهدة الآن');
 
-    var tb = $('btn-trailer');
-    if (data.trailer) { tb.style.display = 'flex'; tb.onclick = function () { playTrailer(data.trailer); }; }
-    else tb.style.display = 'none';
 
     focusEl($('btn-play'));
     scheduleHeroTrailer(movie);
@@ -2314,13 +2313,40 @@ function youtubeId(url) {
     return m ? m[1] : '';
 }
 
+function heroSoundUI(show) {
+    var b = $('hero-sound');
+    if (!b) return;
+    if (show) {
+        var muted = !heroFrame || heroFrame.muted;
+        b.innerHTML = '<i class="fa-solid ' + (muted ? 'fa-volume-xmark' : 'fa-volume-high') + '"></i>';
+        b.style.display = 'flex';
+    } else {
+        if (document.activeElement === b) { var pb = $('btn-play'); if (pb) pb.focus(); }
+        b.style.display = 'none';
+    }
+}
+
+// meta no-referrer (متاع مسار direct) كان يبقى بعد المشاهدة ويخرّب التريلر
+function restoreReferrer() {
+    try { var m = document.querySelector('meta[data-tf]'); if (m && m.parentNode) m.parentNode.removeChild(m); } catch (e) {}
+}
+
 function stopHeroTrailer() {
     clearTimeout(heroTimer); clearTimeout(heroGuard);
+    heroSoundUI(false);
     if (heroFrame) {
         try { if (heroFrame.tagName === 'VIDEO') { heroFrame.pause(); heroFrame.removeAttribute('src'); heroFrame.load(); } } catch (e) {}
         if (heroFrame.parentNode) heroFrame.parentNode.removeChild(heroFrame);
         heroFrame = null;
     }
+}
+
+function toggleHeroSound() {
+    var v = heroFrame;
+    if (!v || v.tagName !== 'VIDEO') return;
+    v.muted = !v.muted;
+    if (!v.muted) { v.volume = 1; var q = v.play(); if (q && q.catch) q.catch(function () {}); }
+    heroSoundUI(true);
 }
 
 /* تريلر تحت الصورة: فيديو Wix مكتوم، يبدا وحدو بعد ما تبان القصة */
@@ -2329,6 +2355,7 @@ function scheduleHeroTrailer(movie) {
     if (!CONFIG.HERO_TRAILER || !movie || !movie.heroVideo) return;
     heroTimer = setTimeout(function () {
         if (currentMovie !== movie || !$('details-screen').classList.contains('active')) return;
+        restoreReferrer();
 
         var v = document.createElement('video');
         v.className = 'hero-trailer';
@@ -2341,15 +2368,22 @@ function scheduleHeroTrailer(movie) {
         v.disablePictureInPicture = true;
         v.style.cssText = 'top:0;left:0;width:100%;height:100%;transform:none;object-fit:cover;';
 
+        var retried = false;
         function kick() {
             if (heroFrame !== v || !v.paused) return;
             var q = v.play(); if (q && q.catch) q.catch(function () {});
         }
-        v.addEventListener('playing', function () { if (heroFrame === v) v.classList.add('on'); });
+        v.addEventListener('playing', function () { if (heroFrame === v) { v.classList.add('on'); heroSoundUI(true); } });
         v.addEventListener('canplay', kick);
-        v.addEventListener('ended', function () { v.classList.remove('on'); });
-        v.addEventListener('error', function () { if (heroFrame === v) stopHeroTrailer(); });
-        document.addEventListener('keydown', kick, { once: true });   // كان التلفاز يطلب ضغطة أولى
+        v.addEventListener('ended', function () { v.classList.remove('on'); heroSoundUI(false); });
+        v.addEventListener('error', function () {
+            if (heroFrame !== v) return;
+            if (!retried) {
+                retried = true;
+                setTimeout(function () { if (heroFrame === v) { v.src = movie.heroVideo; v.load(); kick(); } }, 1500);
+            } else stopHeroTrailer();
+        });
+        document.addEventListener('keydown', kick, { once: true });
 
         heroFrame = v;
         $('details-hero').insertBefore(v, $('details-hero').firstChild);
@@ -2569,6 +2603,7 @@ function hideControls() {
 }
 
 function closePlayer() {
+    restoreReferrer();
     playToken++;
     workerCtx = null;
     saveProgress();
@@ -2927,6 +2962,7 @@ function bindUi() {
     });
     $('close-search').addEventListener('click', function () { closeSearch(true); });
     $('details-back-btn').addEventListener('click', closeDetails);
+    $('hero-sound').addEventListener('click', toggleHeroSound);
     $('player-back-btn').addEventListener('click', closePlayer);
     $('btn-play').addEventListener('click', function () {
         gateAd('⏳ جاري تجهيز السيرفر... الرجاء الضغط مرة أخرى للتشغيل', function () {
