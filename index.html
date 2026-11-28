@@ -1211,7 +1211,7 @@
 <script>
 //<![CDATA[
 
-const BLOG_URL = 'https://t-unflix.blogspot.com';
+const BLOG_URL = 'https://ttunflix.blogspot.com';
 const MAX_RESULTS = 500;
 
 let currentMovie = null;
@@ -1935,10 +1935,10 @@ function fetchWatchPageFromBlogger(watchPageUrl, callback) {
     // 🔥 تحديد الدومين
     let blogDomain = '';
     
-    if (watchPageUrl.includes('watch-tunflix.blogspot.com')) {
-        blogDomain = 'watch-tunflix.blogspot.com';
-    } else if (watchPageUrl.includes('t-unflix.blogspot.com')) {
-        blogDomain = 't-unflix.blogspot.com';
+    if (watchPageUrl.includes('tunflixmovie.blogspot.com')) {
+        blogDomain = 'tunflixmovie.blogspot.com';
+    } else if (watchPageUrl.includes('ttunflix.blogspot.com')) {
+        blogDomain = 'ttunflix.blogspot.com';
     } else if (watchPageUrl.startsWith('/p/') || watchPageUrl.startsWith('p/')) {
         // رابط نسبي - نفحص في الاثنين
         blogDomain = 'unknown';
@@ -1949,7 +1949,7 @@ function fetchWatchPageFromBlogger(watchPageUrl, callback) {
     // ==========================================
     // 🔥 1. إذا كان watch-tunflix
     // ==========================================
-    if (blogDomain === 'watch-tunflix.blogspot.com') {
+    if (blogDomain === 'tunflixmovie.blogspot.com') {
         console.log('🔄 الصفحة في watch-tunflix، نحاول API...');
         
         const fullUrl = 'https://' + blogDomain + pagePath;
@@ -2009,7 +2009,7 @@ function fetchWatchPageFromBlogger(watchPageUrl, callback) {
     // ==========================================
     // 🔥 2. إذا كان t-unflix
     // ==========================================
-    if (blogDomain === 't-unflix.blogspot.com') {
+    if (blogDomain === 'ttunflix.blogspot.com') {
         console.log('🔄 الصفحة في t-unflix، نبحث في blog-feed.xml (PAGES)...');
         fetchWatchPageFromBlogFeed(pageSlug, callback);
         return;
