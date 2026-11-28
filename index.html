@@ -1837,19 +1837,15 @@ function closeSearch(focusInput) {
 function extractMovieData(content) {
     var data = { trailer: '', story: '', watchPageUrl: '' };
 
-    // التريلر: نفضّل يوتيوب، ونتجاهل iframe متاع الفيلم نفسو (wixstatic)
-    var ire = /<iframe[^>]+(?:data-src|src)=["']([^"']+)["']/gi, im, other = '';
-    while ((im = ire.exec(content)) !== null) {
-        var iu = decodeEntities(im[1]);
-        if (/youtube(?:-nocookie)?\.com|youtu\.be/i.test(iu)) { data.trailer = iu; break; }
-        if (!other && !/wixstatic|workers\.dev/i.test(iu)) other = iu;
+    var trailerPatterns = [
+        /<iframe[^>]+class=["'][^"']*lazyload[^"']*["'][^>]+(?:data-src|src)=["']([^"']+)["']/i,
+        /<iframe[^>]+(?:data-src|src)=["'](https?:\/\/(?:www\.)?youtube\.com\/embed\/[^"']+)["']/i,
+        /<iframe[^>]+(?:data-src|src)=["']([^"']+)["']/i
+    ];
+    for (var t = 0; t < trailerPatterns.length; t++) {
+        var tm = content.match(trailerPatterns[t]);
+        if (tm && tm[1]) { data.trailer = decodeEntities(tm[1]); break; }
     }
-    if (!data.trailer) data.trailer = other;
-    if (!youtubeId(data.trailer)) {
-        var ym = content.match(/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
-        if (ym) data.trailer = 'https://www.youtube.com/embed/' + ym[1];
-    }
-
     var storyPatterns = [
         { p: /<p[^>]*>[\s\S]*?<span[^>]*color:\s*#f1c232[^>]*>[\s\S]*?The\s*story\s*:?\s*<\/b>?\s*<\/span>\s*([\s\S]*?)<\/p>/i },
         { p: /<p[^>]*>[\s\S]*?The\s*story\s*:?\s*<\/b>?\s*([\s\S]*?)<\/p>/i },
@@ -1889,15 +1885,9 @@ function extractMovieData(content) {
         if (u && u.indexOf('/p/') > -1) { data.watchPageUrl = u; break; }
     }
 
-    // تريلر Wix (mp4 داخل iframe). كان الفيلم يتجاب من صفحة مشاهدة، أول فيديو في المقال = تريلر.
-    // كان ما فماش صفحة مشاهدة، نحتاج على الأقل فيديوين باش ما نشغّلوش الفيلم نفسو كتريلر.
-    var wixList = [], wre = /<iframe[^>]+?(?:data-src|src)=["']([^"']+)["']/gi, wm;
-    while ((wm = wre.exec(content)) !== null) {
-        var wu = decodeEntities(wm[1]);
-        if (/video\.wixstatic\.com|\.mp4(?:\?|$)/i.test(wu) && wixList.indexOf(wu) < 0) wixList.push(wu);
-    }
-    data.heroVideo = (data.watchPageUrl || wixList.length > 1) ? (wixList[0] || '') : '';
-    if (!data.trailer && data.heroVideo) data.trailer = data.heroVideo;
+
+    // الهيرو يخدم كان التريلر فيديو مباشر (Wix / mp4). يوتيوب = تبقى الصورة فقط
+    data.heroVideo = /video\.wixstatic\.com|\.mp4(?:\?|$)/i.test(data.trailer) ? data.trailer : '';
     return data;
 }
 
@@ -2340,12 +2330,6 @@ function scheduleHeroTrailer(movie) {
     heroTimer = setTimeout(function () {
         if (currentMovie !== movie || !$('details-screen').classList.contains('active')) return;
 
-        var urls = [], orig = movie.heroVideo;
-        var up = orig.replace(/\/(?:360p|480p)\//, '/720p/');
-        if (up !== orig) urls.push(up);
-        urls.push(orig);
-        var ui = 0;
-
         var v = document.createElement('video');
         v.className = 'hero-trailer';
         v.muted = true; v.defaultMuted = true;
@@ -2357,20 +2341,22 @@ function scheduleHeroTrailer(movie) {
         v.disablePictureInPicture = true;
         v.style.cssText = 'top:0;left:0;width:100%;height:100%;transform:none;object-fit:cover;';
 
+        function kick() {
+            if (heroFrame !== v || !v.paused) return;
+            var q = v.play(); if (q && q.catch) q.catch(function () {});
+        }
         v.addEventListener('playing', function () { if (heroFrame === v) v.classList.add('on'); });
+        v.addEventListener('canplay', kick);
         v.addEventListener('ended', function () { v.classList.remove('on'); });
-        v.addEventListener('error', function () {
-            if (heroFrame !== v) return;
-            if (ui < urls.length) { v.src = urls[ui++]; var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); }
-            else stopHeroTrailer();
-        });
+        v.addEventListener('error', function () { if (heroFrame === v) stopHeroTrailer(); });
+        document.addEventListener('keydown', kick, { once: true });   // كان التلفاز يطلب ضغطة أولى
 
         heroFrame = v;
         $('details-hero').insertBefore(v, $('details-hero').firstChild);
-        v.src = urls[ui++];
-        var p = v.play();
-        if (p && p.catch) p.catch(function () {});
-        heroGuard = setTimeout(function () { if (heroFrame === v && !v.classList.contains('on')) stopHeroTrailer(); }, 20000);
+        v.src = movie.heroVideo;
+        v.load();
+        kick();
+        heroGuard = setTimeout(function () { if (heroFrame === v && !v.classList.contains('on')) stopHeroTrailer(); }, 25000);
     }, CONFIG.HERO_TRAILER_DELAY);
 }
 
