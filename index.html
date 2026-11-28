@@ -1285,6 +1285,37 @@
         @media (max-width: 820px) { .tv-card:hover, .tv-card:focus { border: 0; box-shadow: none; transform: none; } .tv-card:focus-visible { outline: 2px solid #e50914; outline-offset: -2px; } }
         @media (max-width: 400px) and (orientation: portrait) { .speed-selector { display: none; } }
         @media (max-height: 500px) and (orientation: landscape) { .pause-main { padding-right: 14px; } .pause-label { font-size: 11px; margin-bottom: 4px; } }
+
+        /* ===== ⏩ مؤشر التقديم/التأخير (+10 / -10) ===== */
+        .skip-ind { position: absolute; top: 50%; width: 112px; height: 112px; margin-top: -56px; border-radius: 50%; background: rgba(255,255,255,0.16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; font-weight: 900; font-size: 24px; direction: ltr; opacity: 0; transform: scale(0.7); pointer-events: none; z-index: 5; transition: opacity 0.25s, transform 0.25s; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+        .skip-ind i { font-size: 30px; }
+        .skip-back { left: 9%; }
+        .skip-fwd { right: 9%; }
+        .skip-ind.show { opacity: 1; transform: scale(1); }
+        .skip-fwd.show i { animation: skipSpinF 0.5s ease; }
+        .skip-back.show i { animation: skipSpinB 0.5s ease; }
+        @keyframes skipSpinF { from { transform: rotate(-60deg); } to { transform: none; } }
+        @keyframes skipSpinB { from { transform: rotate(60deg); } to { transform: none; } }
+        @media (max-width: 820px) { .skip-ind { width: 78px; height: 78px; margin-top: -39px; font-size: 17px; } .skip-ind i { font-size: 20px; } }
+
+        /* ===== ⏸ القصة تظهر كاملة بلا قص (الخط يصغر وحدو كان لازم) ===== */
+        .player-header { position: relative; z-index: 7; }
+        .pause-overlay { overflow: hidden; }
+        .pause-main { max-width: 700px; }
+        .pause-story { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
+
+        /* ===== 📱 المشغل العمودي: القصة تحت الفيديو + أزرار الحلقات كبيرة تحت ===== */
+        @media (max-width: 820px) and (orientation: portrait) {
+            .player-header { position: absolute; }
+            .pause-overlay { padding: calc(50vh + 28.125vw + 18px) 18px 96px; padding-top: calc(50dvh + 28.125vw + 18px); }
+            .pause-main { margin: 0; max-width: none; }
+            .pause-title { font-size: 19px; }
+            .pause-ep { font-size: 13px; }
+            .pause-story { font-size: 14px; line-height: 1.6; }
+            .pause-brand { display: none; }
+            .episode-navigation { position: fixed; left: 12px; right: 12px; bottom: calc(18px + env(safe-area-inset-bottom)); padding: 0; gap: 10px; }
+            .prev-episode-btn, .next-episode-btn { flex: 1; justify-content: center; padding: 13px 10px; font-size: 14px; border-width: 1px; border-radius: 10px; gap: 8px; }
+        }
     </style>
 </head>
 <body>
@@ -1398,18 +1429,21 @@
             <div class="player-title" id="player-title-text">جاري التشغيل...</div>
         </div>
         
+        <div class="pause-overlay" id="pause-overlay">
+            <div class="pause-main" id="pause-main">
+                <div class="pause-label"><i class="fa-solid fa-pause"></i>أنت تشاهد</div>
+                <div class="pause-title" id="pause-title"></div>
+                <div class="pause-ep" id="pause-ep"></div>
+                <div class="pause-story" id="pause-story"></div>
+            </div>
+            <div class="pause-brand" id="pause-brand"><b>TUNFLIX</b> أفضل موقع للمشاهدة</div>
+        </div>
+
         <div class="player-container" id="player-container" tabindex="-1">
             <video class="player-video" id="player-video" preload="metadata"></video>
-            
-            <div class="pause-overlay" id="pause-overlay">
-                <div class="pause-main">
-                    <div class="pause-label"><i class="fa-solid fa-pause"></i>أنت تشاهد</div>
-                    <div class="pause-title" id="pause-title"></div>
-                    <div class="pause-ep" id="pause-ep"></div>
-                    <div class="pause-story" id="pause-story"></div>
-                </div>
-                <div class="pause-brand"><b>TUNFLIX</b> أفضل موقع للمشاهدة</div>
-            </div>
+
+            <div class="skip-ind skip-back" id="skip-back"><i class="fa-solid fa-rotate-left"></i><span>-10</span></div>
+            <div class="skip-ind skip-fwd" id="skip-fwd"><i class="fa-solid fa-rotate-right"></i><span>+10</span></div>
 
             <div class="player-controls" id="player-controls">
                 <div class="progress-bar" id="progress-bar">
@@ -1495,7 +1529,8 @@ var CONFIG = {
         'https://ttunflix.blogspot.com'
     ],
 
-    ADS_ENABLED: false,             // الإعلانات موقوفة مؤقتا. بدّلها true كي تحب ترجّعها
+    MOBILE_AUTO_LANDSCAPE: true,    // الهاتف: المشغل يفتح ملء الشاشة وأفقي لوحدو (false = يبقى عمودي صغير)
+    ADS_ENABLED: false,            // الإعلانات موقوفة مؤقتا. بدّلها true كي تحب ترجّعها
     HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
     HERO_TRAILER_DELAY: 2500,       // الانتظار قبل ما يبدا التريلر (ms)
     HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
@@ -2091,6 +2126,19 @@ function buildLayout() {
         wrap.appendChild(h); wrap.appendChild(c);
         content.appendChild(wrap);
     });
+    var gw = document.createElement('div');
+    gw.className = 'tv-row expanded all-grid';
+    gw.setAttribute('data-row', 'allgrid');
+    gw.style.display = 'none';
+    var gh = document.createElement('h2');
+    gh.className = 'tv-row-title';
+    gh.textContent = '🎞️ كل الأفلام والمسلسلات';
+    var gc = document.createElement('div');
+    gc.className = 'tv-row-content';
+    gc.id = 'row-allgrid';
+    gw.appendChild(gh); gw.appendChild(gc);
+    content.appendChild(gw);
+
     var empty = document.createElement('div');
     empty.className = 'empty-message'; empty.id = 'empty-all'; empty.style.display = 'none';
     empty.textContent = 'لا توجد أفلام حاليا';
@@ -2192,12 +2240,30 @@ function renderRows() {
         var expanded = state.activeSection === row.id;
         wrap.classList.toggle('expanded', expanded);
         // 🔄 نعرض كل العناوين، بتحميل تدريجي (كي توصل لآخر الصف يزيد وحدو، بلا زر "عرض الكل")
-        var first = expanded ? 60 : 30;
+        var first = expanded ? 60 : Math.min(movies.length, row.limit || 30);
         if (keep && keep.row === 'row-' + row.id) {
             for (var ki = 0; ki < movies.length; ki++) { if (movies[ki].key === keep.key) { first = Math.max(first, ki + 1); break; } }
         }
-        fillRow(cont, movies, first, expanded);
+        // الصفوف الأفقية محدودة (شكل نظيف)، وفي القسم الكامل تنزل وتزيد وحدها
+        if (expanded) fillRow(cont, movies, first, true);
+        else fillRow(cont, movies.slice(0, first), first, false);
     });
+
+    // 🎞️ كل الأفلام والمسلسلات: شبكة في آخر الرئيسية، تزيد وحدها كي تنزل (بلا زر)
+    var gwrap = qs('.tv-row[data-row="allgrid"]'), gcont = $('row-allgrid');
+    var showGrid = state.activeSection === 'all' && state.movies.length > 0;
+    gwrap.style.display = showGrid ? 'block' : 'none';
+    if (showGrid) {
+        anyShown = true;
+        var gfirst = 60;
+        if (keep && keep.row === 'row-allgrid') {
+            for (var gi = 0; gi < state.movies.length; gi++) { if (state.movies[gi].key === keep.key) { gfirst = Math.max(gfirst, gi + 1); break; } }
+        }
+        fillRow(gcont, state.movies, gfirst, true);
+    } else {
+        if (gcont._io) { try { gcont._io.disconnect(); } catch (e) {} gcont._io = null; }
+        gcont.innerHTML = '';
+    }
     $('empty-all').style.display = anyShown ? 'none' : 'block';
 
     if (keep) {
@@ -2705,6 +2771,20 @@ function showPauseOverlay() {
     var pe = $('pause-ep'); pe.textContent = sub; pe.style.display = sub ? 'block' : 'none';
     $('pause-story').textContent = (m && m.story) || '';
     $('pause-overlay').classList.add('show');
+    fitPauseText();
+}
+
+// يصغّر خط القصة اوتوماتيكيا حتى تتبان كاملة (بلا قص) في الهاتف والتلفاز
+function fitPauseText() {
+    try {
+        var o = $('pause-overlay'), st = $('pause-story'), main = $('pause-main'), brand = $('pause-brand');
+        st.style.fontSize = '';
+        var cs = getComputedStyle(o);
+        var avail = o.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+        if (brand && getComputedStyle(brand).display !== 'none') avail -= brand.offsetHeight + 16;
+        var fs = parseFloat(getComputedStyle(st).fontSize) || 16, guard = 0;
+        while (main.scrollHeight > avail && fs > 11 && guard++ < 40) { fs -= 1; st.style.fontSize = fs + 'px'; }
+    } catch (e) {}
 }
 
 function showDetails(movie) {
@@ -3170,6 +3250,18 @@ function playEpisode(index) {
     $('details-screen').classList.remove('active');
     var ps = $('player-screen');
     ps.classList.add('active');
+    // 📱 الهاتف: نفتح ملء الشاشة وأفقي اوتوماتيكيا كيما نتفلكس (باش الفيديو يكون كبير)
+    if (CONFIG.MOBILE_AUTO_LANDSCAPE && !document.fullscreenElement) {
+        try {
+            var small = window.matchMedia('(max-width: 820px)').matches && window.matchMedia('(pointer: coarse)').matches;
+            var rq = ps.requestFullscreen || ps.webkitRequestFullscreen;
+            if (small && rq) {
+                var fp = rq.call(ps);
+                var lk = function () { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} };
+                if (fp && fp.then) fp.then(lk, function () {}); else lk();
+            }
+        } catch (e) {}
+    }
     $('player-title-text').textContent = (currentEpisodes.length > 1 && ep.title && ep.title !== currentMovie.title) ? (currentMovie.title + ' - ' + ep.title) : currentMovie.title;
 
     videoElement = $('player-video');
@@ -3246,8 +3338,22 @@ function seek(d) {
     if (!videoElement || videoElement.style.display === 'none') return;
     var dur = isFinite(videoElement.duration) ? videoElement.duration : 1e9;
     videoElement.currentTime = Math.max(0, Math.min(dur, videoElement.currentTime + d));
-    showNotification((d > 0 ? '⏩ +' : '⏪ -') + Math.abs(d));
+    showSkipIndicator(d);
     showControls();
+}
+
+// ⏩ مؤشر التقديم/التأخير كيما نتفلكس (+10 / +20 ... كي تعاود الضغط)
+var skipAcc = 0, skipDirFwd = true, skipLast = 0, skipTimer = null;
+function showSkipIndicator(d) {
+    var fwd = d > 0, el = $(fwd ? 'skip-fwd' : 'skip-back'), other = $(fwd ? 'skip-back' : 'skip-fwd');
+    var now = Date.now();
+    skipAcc = (skipDirFwd === fwd && now - skipLast < 1000) ? skipAcc + Math.abs(d) : Math.abs(d);
+    skipDirFwd = fwd; skipLast = now;
+    el.querySelector('span').textContent = (fwd ? '+' : '-') + skipAcc;
+    other.classList.remove('show');
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(skipTimer);
+    skipTimer = setTimeout(function () { el.classList.remove('show'); }, 850);
 }
 
 function showControls() {
@@ -3332,7 +3438,10 @@ function initPlayer() {
     };
     document.addEventListener('fullscreenchange', function () {
         $('btn-fullscreen').innerHTML = '<i class="fa-solid ' + (document.fullscreenElement ? 'fa-compress' : 'fa-expand') + '"></i>';
+        if (!document.fullscreenElement) { try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} }
+        setTimeout(function () { if ($('pause-overlay').classList.contains('show')) fitPauseText(); }, 250);
     });
+    window.addEventListener('resize', function () { if ($('pause-overlay').classList.contains('show')) fitPauseText(); });
     $('progress-bar').onclick = function (e) {
         var rect = this.getBoundingClientRect();
         if (isFinite(v.duration)) v.currentTime = ((e.clientX - rect.left) / rect.width) * v.duration;
