@@ -1888,6 +1888,16 @@ function extractMovieData(content) {
         var u = decodeEntities(wm[1] || wm[0]);
         if (u && u.indexOf('/p/') > -1) { data.watchPageUrl = u; break; }
     }
+
+    // تريلر Wix (mp4 داخل iframe). كان الفيلم يتجاب من صفحة مشاهدة، أول فيديو في المقال = تريلر.
+    // كان ما فماش صفحة مشاهدة، نحتاج على الأقل فيديوين باش ما نشغّلوش الفيلم نفسو كتريلر.
+    var wixList = [], wre = /<iframe[^>]+?(?:data-src|src)=["']([^"']+)["']/gi, wm;
+    while ((wm = wre.exec(content)) !== null) {
+        var wu = decodeEntities(wm[1]);
+        if (/video\.wixstatic\.com|\.mp4(?:\?|$)/i.test(wu) && wixList.indexOf(wu) < 0) wixList.push(wu);
+    }
+    data.heroVideo = (data.watchPageUrl || wixList.length > 1) ? (wixList[0] || '') : '';
+    if (!data.trailer && data.heroVideo) data.trailer = data.heroVideo;
     return data;
 }
 
@@ -2104,6 +2114,7 @@ function showDetails(movie) {
     stopHeroTrailer();
     var data = extractMovieData(movie.content);
     movie.trailer = data.trailer;
+    movie.heroVideo = data.heroVideo;
     movie.watchPageUrl = data.watchPageUrl;
 
     var hero = $('details-hero');
@@ -2306,7 +2317,7 @@ function reloadWorker() {
 /* ---------------------------------------------------------------------
    🎬 تريلر تحت الصورة (كيما نتفلكس): يبدا لوحدو بدون صوت
    --------------------------------------------------------------------- */
-var heroFrame = null, heroTimer = null, heroGuard = null;
+var heroFrame = null, heroTimer = null, heroGuard = null, heroPlayer = null;
 
 function youtubeId(url) {
     var m = String(url || '').match(/(?:embed\/|[?&]v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
@@ -2316,63 +2327,54 @@ function youtubeId(url) {
 function stopHeroTrailer() {
     clearTimeout(heroTimer); clearTimeout(heroGuard);
     if (heroFrame) {
+        try { if (heroFrame.tagName === 'VIDEO') { heroFrame.pause(); heroFrame.removeAttribute('src'); heroFrame.load(); } } catch (e) {}
         if (heroFrame.parentNode) heroFrame.parentNode.removeChild(heroFrame);
         heroFrame = null;
     }
 }
 
-function sizeHero() {
-    if (!heroFrame) return;
-    var h = $('details-hero'), W = h.clientWidth, H = h.clientHeight;
-    var w = Math.max(W, H * 16 / 9);
-    heroFrame.style.width = w + 'px';
-    heroFrame.style.height = (w * 9 / 16) + 'px';
-}
-window.addEventListener('resize', sizeHero);
-
-function ytCmd(f, func, args) {
-    try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) {}
-}
-
+/* تريلر تحت الصورة: فيديو Wix مكتوم، يبدا وحدو بعد ما تبان القصة */
 function scheduleHeroTrailer(movie) {
     stopHeroTrailer();
-    if (!CONFIG.HERO_TRAILER || !movie || !movie.trailer) return;
-    var id = youtubeId(movie.trailer);
-    if (!id) return;
+    if (!CONFIG.HERO_TRAILER || !movie || !movie.heroVideo) return;
     heroTimer = setTimeout(function () {
         if (currentMovie !== movie || !$('details-screen').classList.contains('active')) return;
-        var f = document.createElement('iframe');
-        f.className = 'hero-trailer';
-        f.tabIndex = -1;
-        f.setAttribute('aria-hidden', 'true');
-        f.allow = 'autoplay; encrypted-media';
-        var q = 'autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&fs=0&enablejsapi=1';
-        if (CONFIG.HERO_TRAILER_LOOP) q += '&loop=1&playlist=' + id;
-        if (/^https?:$/.test(location.protocol)) q += '&origin=' + encodeURIComponent(location.origin);
-        f.onload = function () {
-            try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
-            setTimeout(function () { ytCmd(f, 'mute'); ytCmd(f, 'playVideo'); }, 600);
-        };
-        f.src = 'https://www.youtube.com/embed/' + id + '?' + q;
-        $('details-hero').insertBefore(f, $('details-hero').firstChild);
-        heroFrame = f;
-        sizeHero();
-        heroGuard = setTimeout(function () { if (heroFrame === f && !f.classList.contains('on')) stopHeroTrailer(); }, 12000);
+
+        var urls = [], orig = movie.heroVideo;
+        var up = orig.replace(/\/(?:360p|480p)\//, '/720p/');
+        if (up !== orig) urls.push(up);
+        urls.push(orig);
+        var ui = 0;
+
+        var v = document.createElement('video');
+        v.className = 'hero-trailer';
+        v.muted = true; v.defaultMuted = true;
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+        v.playsInline = true; v.autoplay = true; v.controls = false;
+        v.loop = !!CONFIG.HERO_TRAILER_LOOP;
+        v.preload = 'auto'; v.tabIndex = -1;
+        v.setAttribute('aria-hidden', 'true');
+        v.disablePictureInPicture = true;
+        v.style.cssText = 'top:0;left:0;width:100%;height:100%;transform:none;object-fit:cover;';
+
+        v.addEventListener('playing', function () { if (heroFrame === v) v.classList.add('on'); });
+        v.addEventListener('ended', function () { v.classList.remove('on'); });
+        v.addEventListener('error', function () {
+            if (heroFrame !== v) return;
+            if (ui < urls.length) { v.src = urls[ui++]; var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); }
+            else stopHeroTrailer();
+        });
+
+        heroFrame = v;
+        $('details-hero').insertBefore(v, $('details-hero').firstChild);
+        v.src = urls[ui++];
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+        heroGuard = setTimeout(function () { if (heroFrame === v && !v.classList.contains('on')) stopHeroTrailer(); }, 20000);
     }, CONFIG.HERO_TRAILER_DELAY);
 }
 
-function onTrailerMessage(e) {
-    if (!heroFrame || e.source !== heroFrame.contentWindow) return;
-    var d = e.data;
-    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
-    if (!d) return;
-    if (d.event === 'onError') { stopHeroTrailer(); return; }
-    var st = null;
-    if (d.event === 'onStateChange') st = d.info;
-    else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') st = d.info.playerState;
-    if (st === 1) heroFrame.classList.add('on');
-    else if (st === 0) heroFrame.classList.remove('on');
-}
+function onTrailerMessage() { }
 
 function playTrailer(url) {
     stopHeroTrailer();
