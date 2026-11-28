@@ -3795,11 +3795,28 @@ function closePlayer() {
     if (currentMovie) scheduleHeroTrailer(currentMovie);
 }
 
+// 📱 الهاتف: لوغو المشغل يدخل داخل الصورة (مش في الشريط الأسود). الحجم ما يتبدلش
+function placeBrand() {
+    var b = qs('.player-brand'), v = $('player-video');
+    b.style.left = ''; b.style.top = '';
+    var phone = false;
+    try { phone = window.matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) <= 600; } catch (e) {}
+    if (!phone || !v.videoWidth || !v.clientWidth) return;
+    var k = Math.min(v.clientWidth / v.videoWidth, v.clientHeight / v.videoHeight);
+    var sideX = Math.max(0, (v.clientWidth - v.videoWidth * k) / 2);     // الفراغ في الجناب
+    var sideY = Math.max(0, (v.clientHeight - v.videoHeight * k) / 2);   // الفراغ فوق (أفلام السينما)
+    b.style.left = Math.round(sideX + 18) + 'px';
+    if (sideY > 1) b.style.top = Math.round(sideY + 10) + 'px';
+}
+
 function initPlayer() {
     var v = $('player-video');
     videoElement = v;
     var ps = $('player-screen');
     var playBtn = $('btn-play-pause');
+    ['loadedmetadata', 'resize', 'playing', 'emptied'].forEach(function (ev) { v.addEventListener(ev, placeBrand); });
+    window.addEventListener('resize', placeBrand);
+    if ('ResizeObserver' in window) new ResizeObserver(placeBrand).observe(v);
 
     playBtn.onclick = togglePlay;
     $('btn-backward').onclick = function () { seek(-10); };
