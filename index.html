@@ -1068,6 +1068,41 @@
             .prev-episode-btn, .next-episode-btn { padding: 8px 14px; font-size: 14px; }
             .tv-notification { top: 70px; font-size: 16px; padding: 12px 20px; }
         }
+    
+        .btn-seasons { padding: 20px 40px; border: 2px solid #fff; border-radius: 10px; background: rgba(255,255,255,0.2); color: #fff; font-size: 22px; font-weight: 700; font-family: 'Cairo', sans-serif; cursor: pointer; transition: 0.3s; align-items: center; gap: 15px; }
+        .btn-seasons:hover, .btn-seasons:focus { background: rgba(229,9,20,0.9); transform: scale(1.05); box-shadow: 0 0 30px rgba(229,9,20,0.6); outline: none; }
+        .seasons-panel { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); z-index: 9999; display: none; align-items: center; justify-content: center; }
+        .seasons-panel.active { display: flex; }
+        .seasons-box { width: 90%; max-width: 1000px; max-height: 80vh; overflow-y: auto; padding: 30px; }
+        .seasons-heading { font-size: 32px; font-weight: 900; margin-bottom: 24px; color: #e50914; }
+        .seasons-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+        .season-item { padding: 18px 20px; border-radius: 12px; border: 3px solid transparent; background: #1c1c1c; color: #fff; font-family: 'Cairo', sans-serif; font-size: 22px; font-weight: 700; cursor: pointer; text-align: center; transition: 0.2s; display: flex; flex-direction: column; gap: 4px; }
+        .season-item small { font-size: 13px; color: #aaa; font-weight: 400; }
+        .season-item.current { border-color: #666; background: #2a2a2a; }
+        .season-item:hover, .season-item:focus { border-color: #fff; background: #e50914; transform: scale(1.05); outline: none; }
+        .player-controls { z-index: 6; }
+        .pause-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; padding: 100px 70px 210px; background: linear-gradient(to left, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 60%, rgba(0,0,0,0.35) 100%); pointer-events: none; direction: rtl; text-align: right; opacity: 0; visibility: hidden; transition: opacity 0.4s; }
+        .pause-overlay.show { opacity: 1; visibility: visible; }
+        .pause-main { margin: auto 0; max-width: 640px; }
+        .pause-label { font-size: 18px; color: #bbb; margin-bottom: 8px; }
+        .pause-title { font-size: 48px; font-weight: 900; line-height: 1.2; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+        .pause-ep { font-size: 24px; font-weight: 700; color: #e5e5e5; margin-bottom: 16px; }
+        .pause-story { font-size: 20px; line-height: 1.6; color: #ddd; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+        .pause-brand { text-align: center; font-size: 20px; font-weight: 700; color: #fff; }
+        .pause-brand b { color: #e50914; font-weight: 900; letter-spacing: 1px; }
+        @media (max-width: 820px) {
+            .btn-seasons { padding: 12px 22px; font-size: 17px; gap: 8px; }
+            .details-buttons { flex-wrap: wrap; gap: 10px; }
+            .seasons-heading { font-size: 22px; }
+            .seasons-list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+            .season-item { font-size: 17px; padding: 14px 10px; }
+            .pause-overlay { padding: 70px 20px 170px; }
+            .pause-title { font-size: 26px; }
+            .pause-ep { font-size: 17px; }
+            .pause-story { font-size: 14px; -webkit-line-clamp: 4; }
+            .pause-label { font-size: 14px; }
+            .pause-brand { font-size: 15px; }
+        }
     </style>
 </head>
 <body>
@@ -1135,6 +1170,7 @@
                         <i class="fa-solid fa-play"></i>
                         مشاهدة الآن
                     </button>
+                    <button class="btn-seasons" id="btn-seasons" tabindex="0" style="display:none"><i class="fa-solid fa-layer-group"></i> <span>المواسم</span></button>
                     </div>
             </div>
         </div>
@@ -1157,6 +1193,13 @@
         </div>
     </div>
     
+    <div class="seasons-panel" id="seasons-panel">
+        <div class="seasons-box">
+            <div class="seasons-heading" id="seasons-heading">المواسم والأجزاء</div>
+            <div class="seasons-list" id="seasons-list"></div>
+        </div>
+    </div>
+
     <div class="player-screen" id="player-screen">
         <div class="player-brand">TUNFLIX</div>
         <div class="player-header">
@@ -1169,6 +1212,16 @@
         <div class="player-container" id="player-container" tabindex="-1">
             <video class="player-video" id="player-video" preload="metadata"></video>
             
+            <div class="pause-overlay" id="pause-overlay">
+                <div class="pause-main">
+                    <div class="pause-label">أنت تشاهد</div>
+                    <div class="pause-title" id="pause-title"></div>
+                    <div class="pause-ep" id="pause-ep"></div>
+                    <div class="pause-story" id="pause-story"></div>
+                </div>
+                <div class="pause-brand"><b>TUNFLIX</b> أفضل موقع للمشاهدة</div>
+            </div>
+
             <div class="player-controls" id="player-controls">
                 <div class="progress-bar" id="progress-bar">
                     <div class="progress-filled" id="progress-filled"></div>
@@ -2146,6 +2199,98 @@ function setEpisodes(episodes, movie, emptyMsg) {
     }
 }
 
+/* ---------------------------------------------------------------------
+   🎞️ المواسم / الأجزاء (اوتوماتيكي)
+   1) تصنيف بلوجر بالشكل:  سلسلة: اسم المسلسل   (الأضمن)
+   2) كان ما فماش تصنيف: نجمعو العناوين اللي فيها "الموسم/جزء/S1/رقم" ونفس الاسم
+   --------------------------------------------------------------------- */
+var seriesCache = { sig: '', map: {} };
+
+function seasonNum(t) {
+    t = String(t);
+    var m = t.match(/(?:الموسم|موسم|الجزء|جزء|season|part|\bs)\s*0?(\d{1,2})(?!\d)/i);
+    if (m) return parseInt(m[1], 10);
+    m = t.match(/\s0?(\d{1,2})\s*(?:[\(\[]|$)/);
+    return m ? parseInt(m[1], 10) : 0;
+}
+
+function seriesKey(m) {
+    for (var i = 0; i < m.categories.length; i++) {
+        var lm = m.categories[i].match(/^\s*(?:سلسلة|سلسله|series)\s*[:：\-–]\s*(.+)$/i);
+        if (lm) return 'L:' + normalizeText(lm[1]);
+    }
+    var t = m.title;
+    if (!/(?:الموسم|موسم|الجزء|جزء|season|part)\s*\d|\bs\s*0?\d{1,2}\b|\s\d{1,2}\s*(?:[\(\[]|$)/i.test(t)) return '';
+    var b = t.replace(/[\(\[][^\)\]]*[\)\]]/g, ' ')
+             .replace(/(?:الموسم|موسم|الجزء|جزء|season|part)\s*0?\d{1,2}/ig, ' ')
+             .replace(/\bs\s*0?\d{1,2}\b/ig, ' ')
+             .replace(/(?:مترجم[ةه]?|كامل[ةه]?|مدبلج[ةه]?|الحلقة\s*\d+)/g, ' ')
+             .replace(/\s\d{1,2}\s*$/, ' ');
+    b = normalizeText(b);
+    return b.length >= 3 ? 'T:' + b : '';
+}
+
+function getSeriesGroup(movie) {
+    if (seriesCache.sig !== state.signature) {
+        var g = {};
+        state.movies.forEach(function (m) { var k = seriesKey(m); if (k) (g[k] = g[k] || []).push(m); });
+        Object.keys(g).forEach(function (k) {
+            if (g[k].length < 2) { delete g[k]; return; }
+            g[k].sort(function (a, b) { return (seasonNum(a.title) - seasonNum(b.title)) || (a.ts - b.ts); });
+        });
+        seriesCache = { sig: state.signature, map: g };
+    }
+    var key = seriesKey(movie);
+    return key && seriesCache.map[key] ? seriesCache.map[key] : null;
+}
+
+function seasonLabel(m) {
+    var t = m.title, n = seasonNum(t);
+    if (n > 0 && /(?:الموسم|موسم|season|\bs\s*\d)/i.test(t)) return 'الموسم ' + n;
+    if (n > 0 && /(?:الجزء|جزء|part)/i.test(t)) return 'الجزء ' + n;
+    return t;
+}
+
+function openSeasons(movie, grp) {
+    var panel = $('seasons-panel'), list = $('seasons-list'), cur = null;
+    list.innerHTML = '';
+    grp.forEach(function (m) {
+        var b = document.createElement('button');
+        b.className = 'season-item' + (m.key === movie.key ? ' current' : '');
+        b.tabIndex = 0;
+        var l = seasonLabel(m), s1 = document.createElement('span');
+        s1.textContent = l; b.appendChild(s1);
+        if (l !== m.title) { var s2 = document.createElement('small'); s2.textContent = m.title; b.appendChild(s2); }
+        b.addEventListener('click', function () {
+            closeSeasons(false);
+            if (m.key !== movie.key) showDetails(m); else focusEl($('btn-play'));
+        });
+        list.appendChild(b);
+        if (m.key === movie.key) cur = b;
+    });
+    panel.classList.add('active');
+    (cur || list.firstChild).focus();
+}
+
+function closeSeasons(refocus) {
+    $('seasons-panel').classList.remove('active');
+    if (refocus) { var b = $('btn-seasons'); if (b && isVisible(b)) b.focus(); }
+}
+
+/* ---------------------------------------------------------------------
+   ⏸ شاشة الـ Pause (كيما نتفلكس)
+   --------------------------------------------------------------------- */
+var pauseTimer = null;
+function hidePauseOverlay() { clearTimeout(pauseTimer); var o = $('pause-overlay'); if (o) o.classList.remove('show'); }
+function showPauseOverlay() {
+    var m = currentMovie, ep = currentEpisodes[currentEpisodeIndex];
+    $('pause-title').textContent = m ? m.title : '';
+    var sub = (m && currentEpisodes.length > 1 && ep) ? (ep.title || ('الحلقة ' + ep.id)) : '';
+    var pe = $('pause-ep'); pe.textContent = sub; pe.style.display = sub ? 'block' : 'none';
+    $('pause-story').textContent = (m && m.story) || '';
+    $('pause-overlay').classList.add('show');
+}
+
 function showDetails(movie) {
     currentMovie = movie;
     state.lastOpenKey = movie.key;
@@ -2164,6 +2309,7 @@ function showDetails(movie) {
     var data = extractMovieData(movie.content);
     movie.trailer = data.trailer;
     movie.heroVideo = data.heroVideo;
+    movie.story = data.story || '';
     movie.watchPageUrl = data.watchPageUrl;
 
     var hero = $('details-hero');
@@ -2179,6 +2325,10 @@ function showDetails(movie) {
     $('episodes-section').style.display = 'none';
     currentEpisodes = [];
     setPlayLabel('مشاهدة الآن');
+    closeSeasons(false);
+    var sbtn = $('btn-seasons'), grp = getSeriesGroup(movie);
+    if (grp && grp.length > 1) { sbtn.style.display = 'flex'; sbtn.onclick = function () { openSeasons(movie, grp); }; }
+    else sbtn.style.display = 'none';
 
 
     focusEl($('btn-play'));
@@ -2561,6 +2711,7 @@ function tryLoadVideoWithRetry(videoUrl, attempt, token, callback) {
 
 function playEpisode(index) {
     if (!currentEpisodes || !currentEpisodes.length) { showNotification('⚠️ لا توجد حلقات'); return; }
+    hidePauseOverlay();
     var token = ++playToken;
     currentEpisodeIndex = index;
     var ep = currentEpisodes[index];
@@ -2668,6 +2819,7 @@ function hideControls() {
 }
 
 function closePlayer() {
+    hidePauseOverlay();
     restoreReferrer();
     playToken++;
     workerCtx = null;
@@ -2756,6 +2908,13 @@ function initPlayer() {
     v.addEventListener('error', function () {
         if (workerCtx && !workerCtx.loading && workerCtx.token === playToken && v.getAttribute('src')) reloadWorker();
     });
+    v.addEventListener('pause', function () {
+        clearTimeout(pauseTimer);
+        pauseTimer = setTimeout(function () {
+            if (v.paused && !v.ended && isPlayerActive() && v.style.display !== 'none' && v.getAttribute('src')) showPauseOverlay();
+        }, 1200);
+    });
+    ['play', 'playing', 'ended', 'emptied'].forEach(function (ev) { v.addEventListener(ev, hidePauseOverlay); });
     window.addEventListener('message', onTrailerMessage);
     window.addEventListener('pagehide', function () { saveProgress(); });
     ps.addEventListener('mousemove', function () { showControls(); });
@@ -2862,6 +3021,13 @@ function focusDefault() {
 
 function navigate(dir) {
     var cur = document.activeElement;
+    if ($('seasons-panel').classList.contains('active')) {
+        var items = qsa('.season-item', $('seasons-panel'));
+        if (items.indexOf(cur) < 0) { if (items[0]) items[0].focus(); return; }
+        var nx = pickNext(cur, items, dir);
+        if (nx) { nx.focus(); try { nx.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+        return;
+    }
     var zone = zoneOf(cur);
     if (!zone) { focusDefault(); return; }
 
@@ -2904,6 +3070,7 @@ function tryExitApp() {
 }
 
 function handleBack(typing, act) {
+    if ($('seasons-panel').classList.contains('active')) { closeSeasons(true); return; }
     if (typing) {
         act.blur();
         if ($('search-results').classList.contains('active')) closeSearch(false);
@@ -3029,6 +3196,7 @@ function bindUi() {
     $('close-search').addEventListener('click', function () { closeSearch(true); });
     $('details-back-btn').addEventListener('click', closeDetails);
     $('hero-sound').addEventListener('click', toggleHeroSound);
+    $('seasons-panel').addEventListener('click', function (e) { if (e.target === this) closeSeasons(true); });
     $('player-back-btn').addEventListener('click', closePlayer);
     $('btn-play').addEventListener('click', function () {
         gateAd('⏳ جاري تجهيز السيرفر... الرجاء الضغط مرة أخرى للتشغيل', function () {
