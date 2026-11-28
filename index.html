@@ -1005,6 +1005,9 @@
         .tv-hint { transition: opacity 1s; }
         .episode-card:focus { z-index: 5; }
         #btn-play:focus, #btn-trailer:focus { border: 3px solid #fff; }
+        .details-hero { isolation: isolate; overflow: hidden; }
+        .hero-trailer { position: absolute; top: 50%; left: 50%; width: max(100vw, 115.5vh); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); border: 0; z-index: -1; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+        .hero-trailer.on { opacity: 1; }
     </style>
 </head>
 <body>
@@ -1078,7 +1081,8 @@
                 </div>
             </div>
         </div>
-        <script>
+        <!-- إعلان موقوف مؤقتا (لما تحب ترجّعو: احذف علامتي التعليق)
+<script>
   atOptions = {
     'key' : '713fb8a23755540df857e9a2c840a5bf',
     'format' : 'iframe',
@@ -1088,6 +1092,7 @@
   };
 </script>
 <script src="https://directsinew.com/713fb8a23755540df857e9a2c840a5bf/invoke.js"></script>
+-->
 
         <div class="episodes-section" id="episodes-section" style="display: none;">
             <h2 class="episodes-title">الحلقات</h2>
@@ -1189,6 +1194,10 @@ var CONFIG = {
         'https://tunflixmovie.blogspot.com',
         'https://ttunflix.blogspot.com'
     ],
+
+    ADS_ENABLED: false,             // الإعلانات موقوفة مؤقتا. بدّلها true كي تحب ترجّعها
+    HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
+    HERO_TRAILER_DELAY: 1800,       // مدة الانتظار قبل ما يبدا التريلر (ms)
 
     PAGE_SIZE: 150,                 // عدد المنشورات في كل طلب
     MAX_POSTS: 3000,                // سقف أقصى
@@ -1819,15 +1828,14 @@ function closeSearch(focusInput) {
 function extractMovieData(content) {
     var data = { trailer: '', story: '', watchPageUrl: '' };
 
-    var trailerPatterns = [
-        /<iframe[^>]+class=["'][^"']*lazyload[^"']*["'][^>]+(?:data-src|src)=["']([^"']+)["']/i,
-        /<iframe[^>]+(?:data-src|src)=["'](https?:\/\/(?:www\.)?youtube\.com\/embed\/[^"']+)["']/i,
-        /<iframe[^>]+(?:data-src|src)=["']([^"']+)["']/i
-    ];
-    for (var t = 0; t < trailerPatterns.length; t++) {
-        var tm = content.match(trailerPatterns[t]);
-        if (tm && tm[1]) { data.trailer = decodeEntities(tm[1]); break; }
+    // التريلر: نفضّل يوتيوب، ونتجاهل iframe متاع الفيلم نفسو (wixstatic)
+    var ire = /<iframe[^>]+(?:data-src|src)=["']([^"']+)["']/gi, im, other = '';
+    while ((im = ire.exec(content)) !== null) {
+        var iu = decodeEntities(im[1]);
+        if (/youtube(?:-nocookie)?\.com|youtu\.be/i.test(iu)) { data.trailer = iu; break; }
+        if (!other && !/wixstatic|workers\.dev/i.test(iu)) other = iu;
     }
+    if (!data.trailer) data.trailer = other;
 
     var storyPatterns = [
         { p: /<p[^>]*>[\s\S]*?<span[^>]*color:\s*#f1c232[^>]*>[\s\S]*?The\s*story\s*:?\s*<\/b>?\s*<\/span>\s*([\s\S]*?)<\/p>/i },
@@ -1974,6 +1982,12 @@ function fetchWatchPage(watchUrl, cb) {
 function extractEpisodesFromContent(content) {
     var episodes = [], m;
 
+    // مشغّل الـ Worker (const WORKER = 'https://xxx.workers.dev')
+    var wk = content.match(/(?:const|let|var)\s+WORKER\s*=\s*['"](https?:\/\/[^'"]+)['"]/i);
+    if (wk) {
+        return [{ id: 1, title: 'فيلم', baseURL: wk[1], worker: wk[1].replace(/\/+$/, ''), isDirectUrl: false }];
+    }
+
     var p1 = /<button[^>]+class=["']watchButton["'][^>]+data-embed-url=["']([^"']+)["'][^>]*>[\s\S]*?EP\s*(\d+)/gi;
     while ((m = p1.exec(content)) !== null) {
         if (m[1] && m[1].length > 20) episodes.push({ id: parseInt(m[2], 10), title: 'الحلقة ' + parseInt(m[2], 10), baseURL: decodeEntities(m[1]), isDirectUrl: true });
@@ -2074,6 +2088,7 @@ function showDetails(movie) {
     screen.classList.add('active');
     screen.scrollTop = 0;
 
+    stopHeroTrailer();
     var data = extractMovieData(movie.content);
     movie.trailer = data.trailer;
     movie.watchPageUrl = data.watchPageUrl;
@@ -2097,6 +2112,7 @@ function showDetails(movie) {
     else tb.style.display = 'none';
 
     focusEl($('btn-play'));
+    scheduleHeroTrailer(movie);
 
     function fromMain(msg) { setEpisodes(extractEpisodesFromContent(movie.content), movie, msg); }
 
@@ -2143,6 +2159,7 @@ function displayEpisodes(episodes, movie) {
 
 // بوابة الإعلان (نفس منطقك: ضغطة أولى تفتح الإعلان، الثانية تشغّل)
 function gateAd(msg, proceed) {
+    if (!CONFIG.ADS_ENABLED) { proceed(); return; }
     if (!adClicked) {
         var link = document.createElement('a');
         link.href = CONFIG.ADSTERRA_DIRECT_LINK;
@@ -2160,6 +2177,7 @@ function gateAd(msg, proceed) {
 }
 
 function closeDetails() {
+    stopHeroTrailer();
     $('details-screen').classList.remove('active');
     $('episodes-section').style.display = 'none';
     qs('.tv-sidebar').style.display = 'block';
@@ -2186,7 +2204,150 @@ function restoreFocus() {
 /* ---------------------------------------------------------------------
    ▶️ المشغّل
    --------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------
+   🔐 مشغّل الـ Worker (توكن مؤقت + مسار proxy/direct) — نفس منطق صفحة المشاهدة
+   --------------------------------------------------------------------- */
+var workerCtx = null;
+var STALL_MS = 10000;
+
+function readDirect() { try { return localStorage.getItem('tf_direct') === '1'; } catch (e) { return false; } }
+function saveDirect(on) { try { if (on) localStorage.setItem('tf_direct', '1'); else localStorage.removeItem('tf_direct'); } catch (e) {} }
+function noReferrer() {
+    try {
+        if (document.querySelector('meta[data-tf]')) return;
+        var m = document.createElement('meta');
+        m.name = 'referrer'; m.content = 'no-referrer'; m.setAttribute('data-tf', '1');
+        document.head.appendChild(m);
+    } catch (e) {}
+}
+
+// onDone(true) كي الفيديو حمّل، onDone(false) بعد كل المحاولات
+function playWorkerEpisode(ep, token, onDone, quiet) {
+    var attempt = 0, direct = readDirect();
+    var ctx = { ep: ep, token: token, issued: Date.now(), loading: true, reloads: (workerCtx && workerCtx.token === token) ? workerCtx.reloads : 0 };
+    workerCtx = ctx;
+
+    function fail(kind) {
+        if (token !== playToken) return;
+        if (kind === 'error' && direct) { direct = false; saveDirect(false); }
+        else if (kind !== 'error' && !direct) { direct = true; saveDirect(true); }
+        if (attempt < 3) {
+            attempt++;
+            if (!quiet) showMiniLoader('⚠️ الاتصال بطيء... جاري التحويل لمسار أسرع (' + attempt + ')');
+            setTimeout(go, 1200 * attempt);
+        } else {
+            ctx.loading = false;
+            onDone(false);
+        }
+    }
+
+    function load(url) {
+        var v = videoElement, settled = false, timer;
+        function cleanup() { clearTimeout(timer); v.removeEventListener('loadeddata', ok); v.removeEventListener('error', bad); }
+        function ok() { if (settled) return; settled = true; cleanup(); ctx.loading = false; ctx.issued = Date.now(); onDone(true); }
+        function bad() { if (settled) return; settled = true; cleanup(); fail('error'); }
+        v.addEventListener('loadeddata', ok);
+        v.addEventListener('error', bad);
+        timer = setTimeout(function () { if (settled) return; settled = true; cleanup(); fail('stall'); }, STALL_MS + 2000);
+        v.src = url;
+        v.load();
+    }
+
+    function go() {
+        if (token !== playToken) return;
+        var ctl = ('AbortController' in window) ? new AbortController() : null;
+        var to = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+        fetch(ep.worker + '/token', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+            .then(function (r) { clearTimeout(to); if (!r.ok) throw new Error('token ' + r.status); return r.json(); })
+            .then(function (d) {
+                if (token !== playToken) return;
+                var url = ep.worker + '/play?t=' + encodeURIComponent(d.token) + '&ts=' + d.ts + (direct ? '&direct=1' : '');
+                if (direct) noReferrer();
+                load(url);
+            })
+            .catch(function () { clearTimeout(to); fail('token'); });
+    }
+    go();
+}
+
+// تجديد التوكن وإكمال من نفس المكان (انتهاء التوكن / خطأ اثناء التشغيل / pause طويل)
+function reloadWorker() {
+    var ctx = workerCtx;
+    if (!ctx || ctx.loading || !videoElement) return;
+    if (ctx.reloads >= 3) { showNotification('❌ تعذّر إكمال التشغيل. المرجو المحاولة مرة أخرى'); return; }
+    var at = videoElement.currentTime || 0, token = playToken;
+    showMiniLoader('⏳ جاري استئناف الفيلم...');
+    var before = ctx.reloads + 1;
+    playWorkerEpisode(ctx.ep, token, function (ok) {
+        hideMiniLoader();
+        if (token !== playToken) return;
+        if (workerCtx) workerCtx.reloads = before;
+        if (!ok) { showNotification('❌ تعذّر إكمال التشغيل. المرجو المحاولة مرة أخرى'); return; }
+        try { videoElement.currentTime = at; } catch (e) {}
+        var p = videoElement.play(); if (p && p.catch) p.catch(function () {});
+    }, true);
+    workerCtx.reloads = before;
+}
+
+/* ---------------------------------------------------------------------
+   🎬 تريلر تحت الصورة (كيما نتفلكس): يبدا لوحدو بدون صوت
+   --------------------------------------------------------------------- */
+var heroFrame = null, heroTimer = null, heroGuard = null;
+
+function youtubeId(url) {
+    var m = String(url || '').match(/(?:embed\/|[?&]v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+}
+
+function stopHeroTrailer() {
+    clearTimeout(heroTimer); clearTimeout(heroGuard);
+    if (heroFrame) {
+        if (heroFrame.parentNode) heroFrame.parentNode.removeChild(heroFrame);
+        heroFrame = null;
+    }
+}
+
+function scheduleHeroTrailer(movie) {
+    stopHeroTrailer();
+    if (!CONFIG.HERO_TRAILER || !movie || !movie.trailer) return;
+    var id = youtubeId(movie.trailer);
+    if (!id) return;
+    heroTimer = setTimeout(function () {
+        if (currentMovie !== movie || !$('details-screen').classList.contains('active')) return;
+        var f = document.createElement('iframe');
+        f.className = 'hero-trailer';
+        f.tabIndex = -1;
+        f.setAttribute('aria-hidden', 'true');
+        f.allow = 'autoplay; encrypted-media';
+        var q = 'autoplay=1&mute=1&controls=0&loop=1&playlist=' + id + '&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&fs=0&enablejsapi=1';
+        if (/^https?:$/.test(location.protocol)) q += '&origin=' + encodeURIComponent(location.origin);
+        f.onload = function () {
+            try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
+        };
+        f.src = 'https://www.youtube.com/embed/' + id + '?' + q;
+        $('details-hero').insertBefore(f, $('details-hero').firstChild);
+        heroFrame = f;
+        // كان ما بداش يخدم في 10 ثواني (محظور/غير متاح) نحيوه
+        heroGuard = setTimeout(function () { if (heroFrame === f && !f.classList.contains('on')) stopHeroTrailer(); }, 10000);
+    }, CONFIG.HERO_TRAILER_DELAY);
+}
+
+function onTrailerMessage(e) {
+    if (!heroFrame || e.source !== heroFrame.contentWindow) return;
+    var d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
+    if (!d) return;
+    var st = null;
+    if (d.event === 'onStateChange') st = d.info;
+    else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') st = d.info.playerState;
+    if (d.event === 'onError') { stopHeroTrailer(); return; }
+    if (st === 1) heroFrame.classList.add('on');
+    else if (st === 0) heroFrame.classList.remove('on');
+}
+
 function playTrailer(url) {
+    stopHeroTrailer();
     $('details-screen').classList.remove('active');
     var ps = $('player-screen');
     ps.classList.add('active');
@@ -2329,6 +2490,13 @@ function playEpisode(index) {
         if (p && p.catch) p.catch(function () { showNotification('اضغط OK للتشغيل - مشاهدة ممتعة'); });
     }
 
+    stopHeroTrailer();
+    if (ep.worker) {
+        showMiniLoader('المرجو الانتظار قليلا...');
+        playWorkerEpisode(ep, token, function (ok) { if (ok) start(); else fail(); });
+        return;
+    }
+
     showMiniLoader(/video\.wixstatic\.com/i.test(ep.baseURL) ? 'المرجو الانتظار قليلا...' : 'جاري التحميل...');
 
     if (!/video\.wixstatic\.com/i.test(ep.baseURL)) {
@@ -2354,6 +2522,7 @@ function updateEpisodeNavigation() {
 
 function togglePlay() {
     if (!videoElement || videoElement.style.display === 'none') return;
+    if (videoElement.paused && workerCtx && Date.now() - workerCtx.issued > 110 * 60 * 1000) { reloadWorker(); return; }
     if (videoElement.paused) { var p = videoElement.play(); if (p && p.catch) p.catch(function () {}); }
     else videoElement.pause();
     showControls();
@@ -2385,6 +2554,7 @@ function hideControls() {
 
 function closePlayer() {
     playToken++;
+    workerCtx = null;
     saveProgress();
     var ps = $('player-screen');
     ps.classList.remove('active', 'controls-hidden');
@@ -2410,6 +2580,7 @@ function closePlayer() {
         setPlayLabel(prog ? 'واصل المشاهدة' + (currentEpisodes.length > 1 ? ' (الحلقة ' + currentEpisodes[prog.ep < currentEpisodes.length ? prog.ep : 0].id + ')' : '') : 'مشاهدة الآن');
         resumeIndex = prog && prog.ep < currentEpisodes.length ? prog.ep : 0;
     }
+    if (currentMovie) scheduleHeroTrailer(currentMovie);
 }
 
 function initPlayer() {
@@ -2466,6 +2637,10 @@ function initPlayer() {
         }
     });
     v.addEventListener('click', togglePlay);
+    v.addEventListener('error', function () {
+        if (workerCtx && !workerCtx.loading && workerCtx.token === playToken && v.getAttribute('src')) reloadWorker();
+    });
+    window.addEventListener('message', onTrailerMessage);
     ps.addEventListener('mousemove', function () { showControls(); });
 }
 
