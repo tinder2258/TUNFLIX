@@ -989,7 +989,7 @@
         .player-screen.controls-hidden .player-controls { opacity: 0; pointer-events: none; }
         .player-screen.controls-hidden { cursor: none; }
         .player-container:focus { outline: none; }
-        .player-container iframe { position: absolute; inset: 0; }
+        .player-container iframe { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
 
         .tv-card.no-poster { background: linear-gradient(160deg, #3a0a10 0%, #151515 70%); }
         .tv-card-fallback { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 90px; color: rgba(255,255,255,0.12); }
@@ -1008,6 +1008,7 @@
         .details-hero { isolation: isolate; overflow: hidden; }
         .hero-trailer { position: absolute; top: 50%; left: 50%; width: max(100vw, 115.5vh); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); border: 0; z-index: -1; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
         .hero-trailer.on { opacity: 1; }
+            .player-brand { position: absolute; top: 22px; left: 40px; z-index: 5; direction: ltr; pointer-events: none; font-size: 30px; font-weight: 900; letter-spacing: 1px; color: #e50914; opacity: 0.92; text-shadow: 0 0 12px rgba(0,0,0,0.95), 0 2px 6px rgba(0,0,0,0.95); }
     </style>
 </head>
 <body>
@@ -1029,7 +1030,7 @@
         <div class="tv-logo" onclick="location.reload()">🎬 TunFlix TV</div>
         
         <div class="tv-search">
-            <input type="text" class="search-input" id="search-input" placeholder="ابحث عن فيلم أو مسلسل..." autocomplete="off">
+            <input type="text" class="search-input" id="search-input" placeholder="ابحث عن فيلم أو مسلسل..." autocomplete="off" inputmode="search" enterkeyhint="search" autocapitalize="off">
             <button class="search-btn" id="search-btn">
                 <i class="fa-solid fa-search"></i>
             </button>
@@ -1101,6 +1102,7 @@
     </div>
     
     <div class="player-screen" id="player-screen">
+        <div class="player-brand">TUNFLIX</div>
         <div class="player-header">
             <button class="player-back-btn" id="player-back-btn" tabindex="0">
                 <i class="fa-solid fa-arrow-right"></i>
@@ -1197,7 +1199,9 @@ var CONFIG = {
 
     ADS_ENABLED: false,             // الإعلانات موقوفة مؤقتا. بدّلها true كي تحب ترجّعها
     HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
-    HERO_TRAILER_DELAY: 1800,       // مدة الانتظار قبل ما يبدا التريلر (ms)
+    HERO_TRAILER_DELAY: 2500,       // الانتظار قبل ما يبدا التريلر (ms)
+    HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
+    MAX_CONTINUE: 30,               // عدد العناوين في واصل المشاهدة
 
     PAGE_SIZE: 150,                 // عدد المنشورات في كل طلب
     MAX_POSTS: 3000,                // سقف أقصى
@@ -1593,16 +1597,21 @@ function scheduleRefresh() {
    --------------------------------------------------------------------- */
 function getAllProgress() { return lsGet(LS_PROGRESS, {}); }
 function getProgress(key) { return getAllProgress()[key] || null; }
-function saveProgress() {
-    if (!currentMovie || !videoElement || !isFinite(videoElement.duration) || videoElement.duration < 60) return;
-    var all = getAllProgress();
-    var t = videoElement.currentTime, d = videoElement.duration;
-    if (t / d > 0.95) { delete all[currentMovie.key]; }
-    else if (t > 15) { all[currentMovie.key] = { ep: currentEpisodeIndex, t: Math.floor(t), d: Math.floor(d), ts: Date.now() }; }
-    var keys = Object.keys(all);
-    if (keys.length > 30) {
+function saveProgress(finished) {
+    if (!currentMovie || !videoElement || !currentEpisodes.length) return;
+    var d = videoElement.duration, t = videoElement.currentTime;
+    if (!isFinite(d) || d < 60) return;
+    var all = getAllProgress(), key = currentMovie.key;
+    if (finished || t / d > 0.95) {
+        if (currentEpisodeIndex < currentEpisodes.length - 1) all[key] = { ep: currentEpisodeIndex + 1, t: 0, d: 0, ts: Date.now() };
+        else delete all[key];
+    } else if (t > 15) {
+        all[key] = { ep: currentEpisodeIndex, t: Math.floor(t), d: Math.floor(d), ts: Date.now() };
+    } else return;
+    var keys = Object.keys(all), max = CONFIG.MAX_CONTINUE || 30;
+    if (keys.length > max) {
         keys.sort(function (a, b) { return all[a].ts - all[b].ts; });
-        for (var i = 0; i < keys.length - 30; i++) delete all[keys[i]];
+        for (var i = 0; i < keys.length - max; i++) delete all[keys[i]];
     }
     lsSet(LS_PROGRESS, all);
 }
@@ -1836,6 +1845,10 @@ function extractMovieData(content) {
         if (!other && !/wixstatic|workers\.dev/i.test(iu)) other = iu;
     }
     if (!data.trailer) data.trailer = other;
+    if (!youtubeId(data.trailer)) {
+        var ym = content.match(/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+        if (ym) data.trailer = 'https://www.youtube.com/embed/' + ym[1];
+    }
 
     var storyPatterns = [
         { p: /<p[^>]*>[\s\S]*?<span[^>]*color:\s*#f1c232[^>]*>[\s\S]*?The\s*story\s*:?\s*<\/b>?\s*<\/span>\s*([\s\S]*?)<\/p>/i },
@@ -2308,6 +2321,19 @@ function stopHeroTrailer() {
     }
 }
 
+function sizeHero() {
+    if (!heroFrame) return;
+    var h = $('details-hero'), W = h.clientWidth, H = h.clientHeight;
+    var w = Math.max(W, H * 16 / 9);
+    heroFrame.style.width = w + 'px';
+    heroFrame.style.height = (w * 9 / 16) + 'px';
+}
+window.addEventListener('resize', sizeHero);
+
+function ytCmd(f, func, args) {
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); } catch (e) {}
+}
+
 function scheduleHeroTrailer(movie) {
     stopHeroTrailer();
     if (!CONFIG.HERO_TRAILER || !movie || !movie.trailer) return;
@@ -2320,16 +2346,18 @@ function scheduleHeroTrailer(movie) {
         f.tabIndex = -1;
         f.setAttribute('aria-hidden', 'true');
         f.allow = 'autoplay; encrypted-media';
-        var q = 'autoplay=1&mute=1&controls=0&loop=1&playlist=' + id + '&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&fs=0&enablejsapi=1';
+        var q = 'autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&fs=0&enablejsapi=1';
+        if (CONFIG.HERO_TRAILER_LOOP) q += '&loop=1&playlist=' + id;
         if (/^https?:$/.test(location.protocol)) q += '&origin=' + encodeURIComponent(location.origin);
         f.onload = function () {
             try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
+            setTimeout(function () { ytCmd(f, 'mute'); ytCmd(f, 'playVideo'); }, 600);
         };
         f.src = 'https://www.youtube.com/embed/' + id + '?' + q;
         $('details-hero').insertBefore(f, $('details-hero').firstChild);
         heroFrame = f;
-        // كان ما بداش يخدم في 10 ثواني (محظور/غير متاح) نحيوه
-        heroGuard = setTimeout(function () { if (heroFrame === f && !f.classList.contains('on')) stopHeroTrailer(); }, 10000);
+        sizeHero();
+        heroGuard = setTimeout(function () { if (heroFrame === f && !f.classList.contains('on')) stopHeroTrailer(); }, 12000);
     }, CONFIG.HERO_TRAILER_DELAY);
 }
 
@@ -2338,10 +2366,10 @@ function onTrailerMessage(e) {
     var d = e.data;
     if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
     if (!d) return;
+    if (d.event === 'onError') { stopHeroTrailer(); return; }
     var st = null;
     if (d.event === 'onStateChange') st = d.info;
     else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') st = d.info.playerState;
-    if (d.event === 'onError') { stopHeroTrailer(); return; }
     if (st === 1) heroFrame.classList.add('on');
     else if (st === 0) heroFrame.classList.remove('on');
 }
@@ -2630,7 +2658,7 @@ function initPlayer() {
     v.addEventListener('playing', hideMiniLoader);
     v.addEventListener('canplay', hideMiniLoader);
     v.addEventListener('ended', function () {
-        saveProgress();
+        saveProgress(true);
         if (currentEpisodeIndex < currentEpisodes.length - 1) {
             showNotification('▶ الحلقة التالية...');
             playEpisode(currentEpisodeIndex + 1);
@@ -2641,6 +2669,7 @@ function initPlayer() {
         if (workerCtx && !workerCtx.loading && workerCtx.token === playToken && v.getAttribute('src')) reloadWorker();
     });
     window.addEventListener('message', onTrailerMessage);
+    window.addEventListener('pagehide', function () { saveProgress(); });
     ps.addEventListener('mousemove', function () { showControls(); });
 }
 
@@ -2897,8 +2926,13 @@ function registerTvKeys() {
 function bindUi() {
     $('search-btn').addEventListener('click', function () { runSearch(true); });
     $('search-input').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); e.stopPropagation(); clearTimeout(searchTimer); runSearch(true); }
+        if (e.key === 'Enter' || e.keyCode === 13) {
+            e.stopPropagation();
+            if (this.value.trim().length < 2) return;   // خلّي كيبورد التلفاز يطلع
+            e.preventDefault(); clearTimeout(searchTimer); runSearch(true);
+        }
     });
+    $('search-input').addEventListener('click', function () { this.focus(); });
     $('search-input').addEventListener('input', function () {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () { runSearch(false); }, 450);
