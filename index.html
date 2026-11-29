@@ -4290,6 +4290,7 @@ function isBackKey(e, typing) {
 }
 
 function tryExitApp() {
+    try { if (window.AndroidApp && AndroidApp.exit) { AndroidApp.exit(); return; } } catch (e) {}
     try { if (window.tizen && tizen.application) { tizen.application.getCurrentApplication().exit(); return; } } catch (e) {}
     try { if (window.webOS && window.close) { window.close(); return; } } catch (e) {}
     try { window.close(); } catch (e) {}
