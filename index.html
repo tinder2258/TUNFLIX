@@ -1339,10 +1339,9 @@
         @media (max-width: 820px) {
             .details-back-btn { position: fixed; }
             .details-hero { transition: padding-top 0.35s ease; }
-            .details-hero.trailing { background-image: none !important; background-color: #000; padding-top: calc(env(safe-area-inset-top) + 56.25vw); }
-            .details-hero.trailing::before { display: none; }
-            .hero-trailer { top: env(safe-area-inset-top); height: 56.25vw; }
-            .details-hero.trailing .hero-sound-btn { top: calc(env(safe-area-inset-top) + 56.25vw - 48px); right: 10px; }
+            /* التريلر يعمر نفس مساحة البوستر (68vw): الصفحة ما تتحركش وقت يبدا/يوفى، والبوستر يبقى تحتو (ما فماش وميض) */
+            .hero-trailer { top: 0; height: 68vw; max-height: 100%; }
+            .details-hero.trailing .hero-sound-btn { top: calc(68vw - 54px); right: 12px; }
         }
 
         /* ===== 🖥️ الفيديو على كامل الشاشة: الشريط الفوقاني يجي فوق الصورة (ما ياخذش بلاصة) ===== */
@@ -1395,6 +1394,12 @@
     .episode-card.resume { border-color: rgba(229,9,20,0.65); }
     .ep-tag { display: inline-block; margin-inline-start: 8px; padding: 2px 10px; font-size: 12px; font-weight: 700; border-radius: 20px; background: #e50914; color: #fff; vertical-align: middle; }
     .ep-tag i { font-size: 10px; margin-inline-end: 3px; }
+
+    /* ===== كروت واصل المشاهدة (الرئيسية) ===== */
+    .card-ep { position: absolute; top: 8px; left: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; }
+    .card-ep i { font-size: 9px; color: #e50914; }
+    .card-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; z-index: 3; background: rgba(255,255,255,0.28); direction: ltr; pointer-events: none; }
+    .card-progress-fill { height: 100%; background: linear-gradient(90deg, #e50914, #ff5252); }
 </style>
 </head>
 <body>
@@ -1623,7 +1628,7 @@ var CONFIG = {
     HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
     HERO_TRAILER_DELAY: 1200,       // الانتظار قبل ما يبدا التريلر (ms)
     HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
-    HERO_TRAILER_RESUME_ON_PHONE: false, // في الهاتف: كي تنزل وترجع لفوق التريلر يبقى واقف (false = يمنع التجمد). true = يكمل وحدو
+    HERO_TRAILER_REPLAY_ON_PHONE: true, // في الهاتف: كي تنزل التريلر يتمسح (باش ما يجمّدش)، وكي ترجع لفوق يتعاود من الأول. false = ما يتعاودش
     HERO_TRAILER_MAX: 30,           // أقصى مدة للتريلر بالثواني (0 = كامل). غيّرها كيما تحب
     MAX_CONTINUE: 30,               // عدد العناوين في واصل المشاهدة
 
@@ -2293,10 +2298,10 @@ function saveProgress(finished) {
     if (!isFinite(d) || d < 60) return;
     var all = getAllProgress(), key = currentMovie.key;
     if (finished || t / d > 0.95) {
-        if (currentEpisodeIndex < currentEpisodes.length - 1) all[key] = { ep: currentEpisodeIndex + 1, t: 0, d: 0, ts: Date.now() };
+        if (currentEpisodeIndex < currentEpisodes.length - 1) all[key] = { ep: currentEpisodeIndex + 1, t: 0, d: 0, eid: currentEpisodes[currentEpisodeIndex + 1].id, n: currentEpisodes.length, ts: Date.now() };
         else delete all[key];
     } else if (t > 15) {
-        all[key] = { ep: currentEpisodeIndex, t: Math.floor(t), d: Math.floor(d), ts: Date.now() };
+        all[key] = { ep: currentEpisodeIndex, t: Math.floor(t), d: Math.floor(d), eid: currentEpisodes[currentEpisodeIndex].id, n: currentEpisodes.length, ts: Date.now() };
     } else return;
     var keys = Object.keys(all), max = CONFIG.MAX_CONTINUE || 30;
     if (keys.length > max) {
@@ -2392,12 +2397,34 @@ function setSection(section) {
 
 var ROW_CHUNK = 30;
 
+// كروت "واصل المشاهدة": رقم الحلقة + شريط يوري وين وصل
+function addResumeBadge(card, movie) {
+    var p = getProgress(movie.key);
+    if (!p) return;
+    if (p.n > 1 || p.ep > 0) {
+        var b = document.createElement('span');
+        b.className = 'card-ep';
+        b.innerHTML = '<i class="fa-solid fa-play"></i>';
+        b.appendChild(document.createTextNode('الحلقة ' + (p.eid || (p.ep + 1))));
+        card.appendChild(b);
+    }
+    if (p.d > 0) {
+        var bar = document.createElement('div');
+        bar.className = 'card-progress';
+        var f = document.createElement('div');
+        f.className = 'card-progress-fill';
+        f.style.width = Math.min(100, Math.round(p.t / p.d * 100)) + '%';
+        bar.appendChild(f);
+        card.appendChild(bar);
+    }
+}
+
 function appendCards(cont, n) {
     var all = cont._all || [], from = cont._n || 0, to = Math.min(all.length, from + n);
     if (from >= to) return false;
     var frag = document.createDocumentFragment();
     for (var i = from; i < to; i++) {
-        (function (m) { frag.appendChild(createMovieCard(m, function () { showDetails(m); })); })(all[i]);
+        (function (m) { var c = createMovieCard(m, function () { showDetails(m); }); if (cont.id === 'row-continue') addResumeBadge(c, m); frag.appendChild(c); })(all[i]);
     }
     cont._n = to;
     if (cont._sent && cont._sent.parentNode === cont) cont.insertBefore(frag, cont._sent);
@@ -3515,8 +3542,11 @@ function heroHidden(v) {
 }
 
 // ينزل لتحت = يوقف التريلر ويتكتم الصوت. يرجع لفوق = يكمل بلا صوت (كيما نتفلكس)
-// ملاحظة: في الهاتف play() وقت السكرول يجمّد الشاشة، لذلك نستنى السكرول يوقف (500ms) قبل ما نشغّلو
-var heroSyncTimer = 0;
+// الهاتف: كي تنزل نمسحو الفيديو كامل (فيديو واقف داخل صفحة تتسكرل يجمّد الشاشة)، وكي ترجع لفوق نعاودوه من الأول بفيديو جديد
+var heroSyncTimer = 0, heroReplayTimer = 0, heroRestartMovie = null;
+function heroPhone() { try { return window.matchMedia('(max-width: 820px)').matches; } catch (e) { return false; } }
+function heroScrolledAway(f) { return $('details-screen').scrollTop > window.innerWidth * f; }
+
 function syncHeroTrailer(fromScroll) {
     var v = heroFrame;
     if (!v || v._done) return;
@@ -3529,15 +3559,16 @@ function syncHeroTrailer(fromScroll) {
 
     if (hidden) {
         clearTimeout(heroSyncTimer);
+        if (away && heroPhone() && !document.hidden) {
+            heroRestartMovie = currentMovie;
+            stopHeroTrailer();
+            return;
+        }
         if (!v.muted) { v.muted = true; if (v.classList.contains('on')) heroSoundUI(true); }
         if (!v.paused) v.pause();
         return;
     }
     if (!v.paused || v.ended) return;
-
-    var phone = false;
-    try { phone = window.matchMedia('(max-width: 820px)').matches; } catch (e) {}
-    if (v._away && phone && !CONFIG.HERO_TRAILER_RESUME_ON_PHONE) return;   // الهاتف: يبقى واقف
 
     function go() {
         if (heroFrame !== v || v._done || !v.paused || heroHidden(v)) return;
@@ -3546,6 +3577,20 @@ function syncHeroTrailer(fromScroll) {
     }
     clearTimeout(heroSyncTimer);
     if (fromScroll === true) heroSyncTimer = setTimeout(go, 500); else go();
+}
+
+// الهاتف: رجع لفوق بعد ما تمسح التريلر = نعاودوه (من الأول) بعد ما السكرول يوقف
+function heroMaybeReplay() {
+    var m = heroRestartMovie;
+    if (!m || !CONFIG.HERO_TRAILER_REPLAY_ON_PHONE) return;
+    clearTimeout(heroReplayTimer);
+    if (m !== currentMovie || m._heroDone) { heroRestartMovie = null; return; }
+    if (heroScrolledAway(0.08)) return;
+    heroReplayTimer = setTimeout(function () {
+        if (heroRestartMovie !== m || m !== currentMovie || heroFrame || heroScrolledAway(0.08)) return;
+        heroRestartMovie = null;
+        scheduleHeroTrailer(m, true);
+    }, 600);
 }
 
 // جودة أخف للتريلر باش ما تجمدش الشاشة (كان الرابط متاع Wix فيه الجودة)
@@ -3584,7 +3629,7 @@ function restoreReferrer() {
 }
 
 function stopHeroTrailer() {
-    clearTimeout(heroTimer); clearTimeout(heroGuard); clearTimeout(heroSyncTimer);
+    clearTimeout(heroTimer); clearTimeout(heroGuard); clearTimeout(heroSyncTimer); clearTimeout(heroReplayTimer);
     heroSoundUI(false);
     $('details-hero').classList.remove('trailing');
     if (heroFrame) {
@@ -3603,11 +3648,14 @@ function toggleHeroSound() {
 }
 
 /* تريلر تحت الصورة: فيديو Wix مكتوم، يبدا وحدو بعد ما تبان القصة */
-function scheduleHeroTrailer(movie) {
+function scheduleHeroTrailer(movie, isRestart) {
     stopHeroTrailer();
+    if (!isRestart) { heroRestartMovie = null; if (movie) movie._heroDone = false; }
     if (!CONFIG.HERO_TRAILER || !movie || !movie.heroVideo) return;
     heroTimer = setTimeout(function () {
         if (currentMovie !== movie || !$('details-screen').classList.contains('active')) return;
+        // الهاتف: كان المشاهد نازل تحت ما نبداوش التريلر (يتعاود وقت يرجع لفوق)
+        if (heroPhone() && heroScrolledAway(0.27)) { heroRestartMovie = movie; return; }
         restoreReferrer();
 
         var v = document.createElement('video');
@@ -3630,13 +3678,18 @@ function scheduleHeroTrailer(movie) {
         function finish() {
             if (v._done) return;
             v._done = true;
+            movie._heroDone = true;
             v.pause();
             hideVideo();
             setTimeout(function () { if (heroFrame === v) stopHeroTrailer(); }, 900);
         }
         v.addEventListener('playing', function () {
             if (heroFrame !== v || v._done) return;
-            if (heroHidden(v)) { v.pause(); return; }
+            if (heroHidden(v)) {
+                if (heroPhone() && heroScrolledAway(0.27) && !document.hidden) { heroRestartMovie = movie; stopHeroTrailer(); }
+                else v.pause();
+                return;
+            }
             v.classList.add('on');
             $('details-hero').classList.add('trailing');
             heroSoundUI(true);
@@ -4385,7 +4438,7 @@ function bindUi() {
     $('details-screen').addEventListener('scroll', function () {
         if (heroScrollTick) return;
         heroScrollTick = true;
-        requestAnimationFrame(function () { heroScrollTick = false; syncHeroTrailer(true); });
+        requestAnimationFrame(function () { heroScrollTick = false; if (heroFrame) syncHeroTrailer(true); else heroMaybeReplay(); });
     }, { passive: true });
     document.addEventListener('visibilitychange', syncHeroTrailer);
     $('seasons-panel').addEventListener('click', function (e) { if (e.target === this) closeSeasons(true); });
