@@ -1624,7 +1624,7 @@ var CONFIG = {
 
     SITE_URL: '',                   // رابط موقعك الرسمي (مثال: https://tunflix.xyz/) — يستعمل في زر المشاركة. فارغ = يستعمل رابط الصفحة الحالية
     MOBILE_AUTO_LANDSCAPE: true,    // الهاتف: المشغل يفتح ملء الشاشة وأفقي لوحدو (false = يبقى عمودي صغير)
-    ADS_ENABLED: false,            // الإعلانات موقوفة مؤقتا. بدّلها true كي تحب ترجّعها
+    ADS_ENABLED: true,             // مفتاح الإعلانات الرئيسي. false = كل الإعلانات تتوقف
     HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
     HERO_TRAILER_DELAY: 1200,       // الانتظار قبل ما يبدا التريلر (ms)
     HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
@@ -1643,7 +1643,27 @@ var CONFIG = {
     LOCAL_BLOG_FEED: 'data/blog-feed.xml',
     LOCAL_WATCH_FEED: 'data/watch-pages-feed.xml',
 
-    ADSTERRA_DIRECT_LINK: 'https://directsinew.com/rmvbk9teg?key=1aaad5ef3989779105b95c97df3ef447',
+    ADSTERRA_DIRECT_LINK: 'https://directyp.org/4/73e0f669606063b5fd505bc71a85e77a',
+
+    // ===== إعدادات Adsterra =====
+    // التلفاز: بانر فقط، داخل إطار معزول وغير قابل للضغط → المشاهد ما يخرجش من التطبيق ومستحيل يعلق
+    // (تجرب التلفاز في الكمبيوتر: زيد ?tv=1 في آخر الرابط)
+    ADS: {
+        POPUNDER: true,            // هاتف + كمبيوتر فقط
+        POPUNDER_PHONE: true,      // false = نوقفوه في الهاتف (يبقى في الكمبيوتر)
+        POPUNDER_DELAY_SEC: 20,    // ما يتحملش كان بعد 20 ثانية من دخول المشاهد (باش ما يطيّرهش من أول ضغطة)
+        SOCIAL_BAR: true,          // هاتف + كمبيوتر فقط
+        NATIVE: true,              // صفحة التفاصيل (هاتف + كمبيوتر)
+        BANNER: true,              // الرئيسية (هاتف + كمبيوتر) + آخر صفحة التفاصيل (الكل حتى التلفاز)
+        SMARTLINK_ON_PLAY: false,  // true = يفتح الـ Smartlink عند ضغطة تشغيل، مرة كل SMARTLINK_EVERY_MIN دقيقة (هاتف + كمبيوتر فقط، والفيلم يخدم عادي)
+        SMARTLINK_EVERY_MIN: 20,
+        POPUNDER_SRC: 'https://aarems.org/1/02a8621ac1812dc6b28b301a0289a914',
+        SOCIAL_BAR_SRC: 'https://bancadeltempoidea.org/14/6412b03d35120ac2e00774b19b92864f',
+        NATIVE_SRC: 'https://bancadeltempoidea.org/21/b699e4f387d1afab3270e06070de578d',
+        NATIVE_ID: 'b699e4f387d1afab3270e06070de578d',
+        BANNER_KEY: '0305f044170a7d609c0cbad40e95a27d',
+        BANNER_SRC: 'https://bancadeltempoidea.org/22/0305f044170a7d609c0cbad40e95a27d'
+    },
 
     // الأقسام: labels = التصنيفات في بلوجر. بلا labels = الكل. limit = عدد الكروت في الصفحة الرئيسية
     ROWS: [
@@ -2329,7 +2349,7 @@ function buildLayout() {
     var sb = $('sidebar'), content = $('content');
     sb.innerHTML = ''; content.innerHTML = '';
     sb.appendChild(menuItem('all', 'الرئيسية', 'fa-house'));
-    CONFIG.ROWS.forEach(function (r) {
+    CONFIG.ROWS.forEach(function (r, ri) {
         var mi = menuItem(r.id, r.menu, r.icon);
         mi.style.display = 'none';
         sb.appendChild(mi);
@@ -2347,6 +2367,7 @@ function buildLayout() {
         c.id = 'row-' + r.id;
         wrap.appendChild(h); wrap.appendChild(c);
         content.appendChild(wrap);
+        if (ri === 1 && CONFIG.ADS_ENABLED && CONFIG.ADS && CONFIG.ADS.BANNER && !IS_TV) content.appendChild(makeAdSlot('banner'));
     });
     var gw = document.createElement('div');
     gw.className = 'tv-row expanded all-grid';
@@ -3303,21 +3324,16 @@ function displayEpisodes(episodes, movie) {
 
 // بوابة الإعلان (نفس منطقك: ضغطة أولى تفتح الإعلان، الثانية تشغّل)
 function gateAd(msg, proceed) {
-    if (!CONFIG.ADS_ENABLED) { proceed(); return; }
-    if (!adClicked) {
-        var link = document.createElement('a');
-        link.href = CONFIG.ADSTERRA_DIRECT_LINK;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        adClicked = true;
-        showNotification(msg);
-        setTimeout(function () { adClicked = false; }, 10 * 60 * 1000);
-    } else {
-        proceed();
+    // الفيلم يخدم دايما من أول ضغطة. الـ Smartlink (كان مفعّل) يتفتح مرة كل فترة، وما يتفتحش في التلفاز أبدا
+    var A = CONFIG.ADS || {};
+    if (CONFIG.ADS_ENABLED && A.SMARTLINK_ON_PLAY && !IS_TV) {
+        var last = lsGet('tf_smartlink_at', 0);
+        if (Date.now() - last > (A.SMARTLINK_EVERY_MIN || 20) * 60000) {
+            lsSet('tf_smartlink_at', Date.now());
+            try { window.open(CONFIG.ADSTERRA_DIRECT_LINK, '_blank', 'noopener'); } catch (e) {}
+        }
     }
+    proceed();
 }
 
 /* ---------------------------------------------------------------------
@@ -4463,7 +4479,127 @@ function bindUi() {
     setTimeout(function () { var h = qs('.tv-hint'); if (h) h.style.opacity = '0.35'; }, 30000);
 }
 
+
+/* ---------------------------------------------------------------------
+   💰 الإعلانات (Adsterra) — مصمّمة باش ما يتعلقش المشاهد في التلفاز
+   --------------------------------------------------------------------- */
+function detectTV() {
+    try {
+        if (/[?&]tv=1\b/.test(location.search)) return true;    // للتجربة في الكمبيوتر
+        if (/[?&]tv=0\b/.test(location.search)) return false;
+    } catch (e) {}
+    var ua = navigator.userAgent || '';
+    if (/SmartTV|Smart-TV|SMART-TV|Tizen|Web0S|WebOS|NetCast|HbbTV|BRAVIA|Android TV|GoogleTV|Google TV|AFT[A-Z]+\b|CrKey|Viera|AquosBrowser|VIDAA|Roku|TV Safari|NETTV|Hisense/i.test(ua)) return true;
+    try { if (window.matchMedia('(hover: none) and (pointer: none)').matches) return true; } catch (e) {}
+    return false;
+}
+var IS_TV = detectTV();
+
+function adLoad(src, attrs) {
+    var sc = document.createElement('script');
+    sc.src = src; sc.async = true;
+    sc.setAttribute('data-cfasync', 'false');
+    if (attrs) Object.keys(attrs).forEach(function (k) { sc.setAttribute(k, attrs[k]); });
+    document.body.appendChild(sc);
+}
+
+function makeAdSlot(type) {
+    var w = document.createElement('div');
+    w.className = 'ad-slot' + (IS_TV ? ' tv' : '');
+    w.setAttribute('data-ad', type);
+    if (IS_TV) { w.setAttribute('inert', ''); w.setAttribute('aria-hidden', 'true'); }
+    var l = document.createElement('div'); l.className = 'ad-label'; l.textContent = 'إعلان';
+    var b = document.createElement('div'); b.className = 'ad-body';
+    w.appendChild(l); w.appendChild(b);
+    return w;
+}
+
+function fillAdSlot(slot) {
+    var A = CONFIG.ADS, body = slot.querySelector('.ad-body');
+    if (slot._filled) return;
+    slot._filled = true;
+    if (slot.getAttribute('data-ad') === 'native') {
+        body.innerHTML = '<div id="container-' + A.NATIVE_ID + '"></div>';
+        adLoad(A.NATIVE_SRC, { fetchpriority: 'high' });
+        return;
+    }
+    // Banner 320x50 داخل iframe (السكريبت متاعو يستعمل document.write)
+    var f = document.createElement('iframe');
+    f.width = 320; f.height = 50;
+    f.setAttribute('frameborder', '0'); f.setAttribute('scrolling', 'no');
+    f.tabIndex = -1; f.title = 'إعلان';
+    f.style.cssText = 'border:0;max-width:100%;display:block;background:transparent';
+    // التلفاز: معزول — ما ينجمش يحل صفحة جديدة ولا يخرّج المشاهد
+    if (IS_TV) f.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}
+    /* ===== 💰 الإعلانات ===== */
+    .ad-slot { display: flex; flex-direction: column; align-items: center; margin: 22px auto; max-width: 100%; }
+    .ad-label { font-size: 11px; color: #777; margin-bottom: 6px; letter-spacing: 0.5px; }
+    .ad-body { max-width: 100%; display: flex; justify-content: center; direction: ltr; min-height: 50px; }
+    .ad-slot[data-ad="native"] { width: 100%; padding: 0 60px; box-sizing: border-box; }
+    .ad-slot[data-ad="native"] .ad-body { width: 100%; min-height: 0; }
+    .ad-slot.tv { pointer-events: none; }
+    @media (max-width: 820px) { .ad-slot[data-ad="native"] { padding: 0 14px; } .ad-slot { margin: 16px auto; } }
+    /* وقت المشاهدة: نخبّيو أي عنصر زادو سكريبت الإعلانات */
+    body.in-player .ad-injected { display: none !important; }
+</style></head><body>'
+        + '<script>atOptions={"key":"' + A.BANNER_KEY + '","format":"iframe","height":50,"width":320,"params":{}};<\/script>'
+        + '<script data-cfasync="false" src="' + A.BANNER_SRC + '"><\/script></body></html>';
+    body.appendChild(f);
+}
+
+// الإعلان يتحمل كان قرب يبان في الشاشة (يوفّر الإنترنت ويعطي مشاهدات حقيقية)
+function observeAdSlot(slot) {
+    if (slot._obs) return;
+    slot._obs = true;
+    if (!('IntersectionObserver' in window)) { setTimeout(function () { fillAdSlot(slot); }, 2000); return; }
+    var io = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { io.disconnect(); fillAdSlot(slot); }
+    }, { rootMargin: '200px' });
+    io.observe(slot);
+}
+
+function initAdSlots() {
+    var A = CONFIG.ADS;
+    if (!CONFIG.ADS_ENABLED || !A) return;
+    var rel = $('related-section');
+    if (A.NATIVE && !IS_TV) rel.parentNode.insertBefore(makeAdSlot('native'), rel);
+    if (A.BANNER) rel.parentNode.appendChild(makeAdSlot('banner'));
+    qsa('.ad-slot').forEach(observeAdSlot);
+}
+
+// السكريبتات اللي تزيد عناصر في الصفحة (Social Bar...) نخبّيوها وقت المشاهدة
+function watchInjectedAds() {
+    try {
+        new MutationObserver(function (muts) {
+            muts.forEach(function (m) {
+                Array.prototype.forEach.call(m.addedNodes, function (n) {
+                    if (n.nodeType !== 1 || /^(SCRIPT|STYLE|LINK|META)$/.test(n.tagName) || n.id === 'tv-app') return;
+                    n.classList.add('ad-injected');
+                });
+            });
+        }).observe(document.body, { childList: true });
+    } catch (e) {}
+}
+
+function initAds() {
+    var A = CONFIG.ADS;
+    if (!CONFIG.ADS_ENABLED || !A) return;
+    var ps = $('player-screen');
+    function sync() { document.body.classList.toggle('in-player', ps.classList.contains('active')); }
+    try { new MutationObserver(sync).observe(ps, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+    sync();
+    if (IS_TV) return;                       // التلفاز: بانرات معزولة فقط (فوق)
+    watchInjectedAds();
+    var phone = false;
+    try { phone = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    if (A.SOCIAL_BAR) adLoad(A.SOCIAL_BAR_SRC);
+    if (A.POPUNDER && (!phone || A.POPUNDER_PHONE)) {
+        setTimeout(function () { adLoad(A.POPUNDER_SRC); }, (A.POPUNDER_DELAY_SEC || 0) * 1000);
+    }
+}
 buildLayout();
+initAdSlots();
 initPlayer();
 bindUi();
 registerTvKeys();
@@ -4471,6 +4607,7 @@ updateTime();
 setInterval(updateTime, 1000);
 scheduleRefresh();
 startLoad();
+setTimeout(initAds, 2500);
 
 })();
 //]]>
