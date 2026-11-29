@@ -1350,7 +1350,7 @@
     
     /* ===== ✨ تحسينات: تجمد التريلر في الهاتف + لمسات جمالية (خفيفة على التلفاز والهاتف) ===== */
     .emo { margin-inline-end: 8px; font-size: 0.9em; vertical-align: -1px; }
-    .hero-trailer { transform: translateZ(0); backface-visibility: hidden; will-change: opacity; contain: paint; }
+    .details-screen { overflow-anchor: none; }
     @media (max-width: 820px) {
         /* كان الـ padding يتحرك 0.35s كامل الصفحة تتعاود حسابها وقت يبدا الفيديو = تجمد */
         .details-hero { transition: none !important; }
@@ -1383,6 +1383,18 @@
 
     /* مدة الحلقة */
     .episode-duration i { color: #e50914; margin-inline-end: 4px; }
+
+    /* ===== ▶ واصل المشاهدة ===== */
+    .resume-line { margin: 0 0 16px; max-width: 520px; }
+    .resume-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 16px; font-weight: 700; color: #fff; }
+    .resume-label i { color: #e50914; margin-inline-end: 8px; }
+    .resume-time { color: #bbb; font-weight: 400; font-size: 14px; direction: ltr; }
+    .resume-bar, .ep-progress { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.22); overflow: hidden; direction: ltr; }
+    .resume-fill, .ep-progress-fill { height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #e50914, #ff5252); }
+    .ep-progress { margin-top: 8px; }
+    .episode-card.resume { border-color: rgba(229,9,20,0.65); }
+    .ep-tag { display: inline-block; margin-inline-start: 8px; padding: 2px 10px; font-size: 12px; font-weight: 700; border-radius: 20px; background: #e50914; color: #fff; vertical-align: middle; }
+    .ep-tag i { font-size: 10px; margin-inline-end: 3px; }
 </style>
 </head>
 <body>
@@ -1445,6 +1457,13 @@
                 <p class="details-description" id="details-description">
                     وصف الفيلم...
                 </p>
+                <div class="resume-line" id="resume-line" style="display:none">
+                    <div class="resume-row">
+                        <span class="resume-label"><i class="fa-solid fa-clock-rotate-left"></i><span id="resume-text"></span></span>
+                        <span class="resume-time" id="resume-time"></span>
+                    </div>
+                    <div class="resume-bar" id="resume-bar"><div class="resume-fill" id="resume-fill"></div></div>
+                </div>
                 <div class="details-buttons">
                     <button class="btn-play" id="btn-play" tabindex="0">
                         <i class="fa-solid fa-play"></i>
@@ -1604,6 +1623,7 @@ var CONFIG = {
     HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
     HERO_TRAILER_DELAY: 1200,       // الانتظار قبل ما يبدا التريلر (ms)
     HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
+    HERO_TRAILER_RESUME_ON_PHONE: false, // في الهاتف: كي تنزل وترجع لفوق التريلر يبقى واقف (false = يمنع التجمد). true = يكمل وحدو
     HERO_TRAILER_MAX: 30,           // أقصى مدة للتريلر بالثواني (0 = كامل). غيّرها كيما تحب
     MAX_CONTINUE: 30,               // عدد العناوين في واصل المشاهدة
 
@@ -2899,6 +2919,52 @@ function setPlayLabel(text) {
     $('btn-play').innerHTML = '<i class="fa-solid fa-play"></i> ' + text;
 }
 
+
+// سطر "واصل المشاهدة": أي حلقة + وين وصل (وقت + شريط) + علامة على كارت الحلقة
+function updateResumeUI() {
+    var line = $('resume-line');
+    if (!line) return;
+    var eps = currentEpisodes || [];
+    var prog = currentMovie ? getProgress(currentMovie.key) : null;
+    var grid = $('episodes-grid');
+    var idx = prog ? (prog.ep < eps.length ? prog.ep : 0) : -1;
+
+    // كروت الحلقات
+    Array.prototype.forEach.call(grid.children, function (card, i) {
+        var on = idx === i && eps.length > 1;
+        card.classList.toggle('resume', on);
+        var bar = card.querySelector('.ep-progress'), tag = card.querySelector('.ep-tag');
+        if (!on) { if (bar) bar.parentNode.removeChild(bar); if (tag) tag.parentNode.removeChild(tag); return; }
+        var info = card.querySelector('.episode-info');
+        if (!tag) {
+            tag = document.createElement('span'); tag.className = 'ep-tag';
+            tag.innerHTML = '<i class="fa-solid fa-play"></i> واصل';
+            card.querySelector('.episode-number').appendChild(tag);
+        }
+        if (prog.d > 0) {
+            if (!bar) {
+                bar = document.createElement('div'); bar.className = 'ep-progress';
+                bar.innerHTML = '<div class="ep-progress-fill"></div>';
+                info.appendChild(bar);
+            }
+            bar.firstChild.style.width = Math.min(100, Math.round(prog.t / prog.d * 100)) + '%';
+        } else if (bar) bar.parentNode.removeChild(bar);
+    });
+
+    // السطر الفوقاني
+    if (!prog || !eps.length) { line.style.display = 'none'; return; }
+    $('resume-text').textContent = eps.length > 1 ? ('واصل المشاهدة • الحلقة ' + eps[idx].id) : 'واصل المشاهدة';
+    if (prog.d > 0) {
+        $('resume-time').textContent = formatTime(prog.t) + ' / ' + formatTime(prog.d);
+        $('resume-fill').style.width = Math.min(100, Math.round(prog.t / prog.d * 100)) + '%';
+        $('resume-bar').style.display = 'block';
+    } else {
+        $('resume-time').textContent = 'جاهزة';
+        $('resume-bar').style.display = 'none';
+    }
+    line.style.display = 'block';
+}
+
 function setEpisodes(episodes, movie, emptyMsg) {
     if (currentMovie !== movie) return;
     if (!heroFrame && movie.heroVideo && $('details-screen').classList.contains('active') && !isPlayerActive()) scheduleHeroTrailer(movie);
@@ -2921,6 +2987,7 @@ function setEpisodes(episodes, movie, emptyMsg) {
         section.style.display = 'block';
         displayEpisodes(episodes, movie);
     }
+    updateResumeUI();
 }
 
 /* ---------------------------------------------------------------------
@@ -3126,6 +3193,7 @@ function showDetails(movie) {
     $('episodes-section').style.display = 'none';
     currentEpisodes = [];
     setPlayLabel('مشاهدة الآن');
+    $('resume-line').style.display = 'none';
     closeSeasons(false);
     var sbtn = $('btn-seasons'), grp = getSeriesGroup(movie);
     if (grp && grp.length > 1) {
@@ -3447,15 +3515,37 @@ function heroHidden(v) {
 }
 
 // ينزل لتحت = يوقف التريلر ويتكتم الصوت. يرجع لفوق = يكمل بلا صوت (كيما نتفلكس)
-function syncHeroTrailer() {
+// ملاحظة: في الهاتف play() وقت السكرول يجمّد الشاشة، لذلك نستنى السكرول يوقف (500ms) قبل ما نشغّلو
+var heroSyncTimer = 0;
+function syncHeroTrailer(fromScroll) {
     var v = heroFrame;
     if (!v || v._done) return;
-    if (heroHidden(v)) {
+    var h = v.offsetHeight || $('details-hero').offsetHeight;
+    var st = $('details-screen').scrollTop;
+    // هامش (hysteresis): ينزل عند 40% ويرجع عند 15% باش ما يتعاودش التشغيل/الإيقاف على الحد
+    var away = st > h * (v._away ? 0.15 : 0.4);
+    if (away) v._away = true;
+    var hidden = away || document.hidden || $('seasons-panel').classList.contains('active') || !$('details-screen').classList.contains('active');
+
+    if (hidden) {
+        clearTimeout(heroSyncTimer);
         if (!v.muted) { v.muted = true; if (v.classList.contains('on')) heroSoundUI(true); }
         if (!v.paused) v.pause();
-    } else if (v.paused && !v.ended) {
+        return;
+    }
+    if (!v.paused || v.ended) return;
+
+    var phone = false;
+    try { phone = window.matchMedia('(max-width: 820px)').matches; } catch (e) {}
+    if (v._away && phone && !CONFIG.HERO_TRAILER_RESUME_ON_PHONE) return;   // الهاتف: يبقى واقف
+
+    function go() {
+        if (heroFrame !== v || v._done || !v.paused || heroHidden(v)) return;
+        v._away = false;
         var q = v.play(); if (q && q.catch) q.catch(function () {});
     }
+    clearTimeout(heroSyncTimer);
+    if (fromScroll === true) heroSyncTimer = setTimeout(go, 500); else go();
 }
 
 // جودة أخف للتريلر باش ما تجمدش الشاشة (كان الرابط متاع Wix فيه الجودة)
@@ -3494,7 +3584,7 @@ function restoreReferrer() {
 }
 
 function stopHeroTrailer() {
-    clearTimeout(heroTimer); clearTimeout(heroGuard);
+    clearTimeout(heroTimer); clearTimeout(heroGuard); clearTimeout(heroSyncTimer);
     heroSoundUI(false);
     $('details-hero').classList.remove('trailing');
     if (heroFrame) {
@@ -3860,6 +3950,7 @@ function closePlayer() {
         var prog = getProgress(currentMovie.key);
         setPlayLabel(prog ? 'واصل المشاهدة' + (currentEpisodes.length > 1 ? ' (الحلقة ' + currentEpisodes[prog.ep < currentEpisodes.length ? prog.ep : 0].id + ')' : '') : 'مشاهدة الآن');
         resumeIndex = prog && prog.ep < currentEpisodes.length ? prog.ep : 0;
+        updateResumeUI();
     }
     if (currentMovie) scheduleHeroTrailer(currentMovie);
 }
@@ -4294,7 +4385,7 @@ function bindUi() {
     $('details-screen').addEventListener('scroll', function () {
         if (heroScrollTick) return;
         heroScrollTick = true;
-        requestAnimationFrame(function () { heroScrollTick = false; syncHeroTrailer(); });
+        requestAnimationFrame(function () { heroScrollTick = false; syncHeroTrailer(true); });
     }, { passive: true });
     document.addEventListener('visibilitychange', syncHeroTrailer);
     $('seasons-panel').addEventListener('click', function (e) { if (e.target === this) closeSeasons(true); });
