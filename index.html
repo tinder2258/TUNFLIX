@@ -1829,8 +1829,19 @@ var searchTimer = null;
 function $(id) { return document.getElementById(id); }
 function qs(sel, root) { return (root || document).querySelector(sel); }
 function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-function lsGet(k, def) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
-function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function lsGet(k, def) {
+    try {
+        var v = null;
+        try { if (window.AndroidApp && AndroidApp.getPref) v = AndroidApp.getPref(k); } catch (e) {}
+        if (!v) v = localStorage.getItem(k);
+        return v ? JSON.parse(v) : def;
+    } catch (e) { return def; }
+}
+function lsSet(k, v) {
+    var str; try { str = JSON.stringify(v); } catch (e) { return; }
+    try { if (window.AndroidApp && AndroidApp.setPref) AndroidApp.setPref(k, str); } catch (e) {}
+    try { localStorage.setItem(k, str); } catch (e) {}
+}
 
 
 // ===== أيقونات Font Awesome بدل الإيموجي =====
@@ -4568,5 +4579,15 @@ startLoad();
 </script>
 <!-- =================== /TunFlix Ads Module =================== -->
 
+
+<script>
+(function(){
+  var p=document.getElementById('player-screen');
+  if(!p||!window.AndroidApp||!AndroidApp.setLandscape) return;
+  function sync(){ try{ AndroidApp.setLandscape(p.classList.contains('active')); }catch(e){} }
+  try{ new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['class']}); }catch(e){}
+  sync();
+})();
+</script>
 </body>
 </html>
