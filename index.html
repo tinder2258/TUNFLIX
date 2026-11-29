@@ -1309,6 +1309,18 @@
         .cc-btn span { position: absolute; font-size: 11px; font-weight: 900; font-family: Arial, sans-serif; top: 50%; left: 50%; transform: translate(-50%, -42%); }
         .cc-play { width: 78px; height: 78px; font-size: 34px; background: rgba(0,0,0,0.55); }
 
+        /* ⏸ الهاتف أفقي: وقت القصة (pause) نبعدو الأزرار على القصة — الزر الوسطاني يمشي لليسار والتقديم/التأخير يتخبّاو */
+        .center-controls { transition: opacity 0.3s, left 0.3s, transform 0.3s; }
+        @media (orientation: landscape) {
+            .pause-overlay.show ~ .player-container .center-controls { left: 14px; transform: translate(0, -50%); gap: 0; }
+            .pause-overlay.show ~ .player-container .center-controls #cc-back,
+            .pause-overlay.show ~ .player-container .center-controls #cc-fwd { display: none; }
+            .pause-overlay.show ~ .player-container .center-controls .cc-play { width: 56px; height: 56px; font-size: 24px; }
+        }
+        @media (max-height: 500px) and (orientation: landscape) {
+            .player-screen.touch-ui .pause-overlay { padding-left: 90px; }
+        }
+
         /* ===== ⏸ القصة تظهر كاملة بلا قص (الخط يصغر وحدو كان لازم) ===== */
         .player-header { position: relative; z-index: 7; }
         .pause-overlay { overflow: hidden; }
