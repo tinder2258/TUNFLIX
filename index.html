@@ -1546,6 +1546,16 @@
     .req-status { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; text-align: center; font-weight: 700; font-size: 15px; }
     .req-status.ok { display: block; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4); color: #4ade80; }
     .req-status.bad { display: block; background: rgba(229,9,20,0.12); border: 1px solid rgba(229,9,20,0.4); color: #ff7b7b; }
+    .req-note { margin-top: 6px; font-size: 13px; line-height: 1.5; color: #9a9a9a; font-weight: 600; }
+    .req-popup { position: fixed; inset: 0; z-index: 10050; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 20px; direction: rtl; }
+    .req-popup.active { display: flex; }
+    .req-popup-box { width: 100%; max-width: 440px; background: #151515; border: 2px solid #2c2c2c; border-radius: 18px; padding: 26px 22px 22px; text-align: center; box-shadow: 0 20px 80px rgba(0,0,0,0.95); animation: reqPop .22s ease-out; }
+    .req-popup-box.ok { border-color: rgba(34,197,94,0.6); }
+    .req-popup-box.bad { border-color: rgba(229,9,20,0.7); }
+    .req-popup-ico { font-size: 46px; line-height: 1; margin-bottom: 12px; }
+    .req-popup-msg { font-size: 20px; font-weight: 800; line-height: 1.6; margin-bottom: 20px; }
+    .req-popup-ok { margin-top: 0; }
+    @keyframes reqPop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     .req-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
     .app-banner { display: none; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 90; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(20,20,20,0.97); border: 1px solid #333; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.7); direction: rtl; }
     .app-banner.show { display: flex; }
@@ -1680,6 +1690,14 @@
         </div>
     </div>
 
+    <div class="req-popup" id="req-popup" role="alertdialog" aria-live="assertive">
+        <div class="req-popup-box" id="req-popup-box">
+            <div class="req-popup-ico" id="req-popup-ico"></div>
+            <div class="req-popup-msg" id="req-popup-msg"></div>
+            <button type="button" class="req-submit req-popup-ok" id="req-popup-ok" tabindex="0">حسنا</button>
+        </div>
+    </div>
+
     <div class="app-panel" id="req-panel">
         <div class="app-box req-box">
             <div class="app-top">
@@ -1705,6 +1723,7 @@
             <div class="req-field">
                 <label class="req-label" for="req-contact">الإيميل *</label>
                 <input class="req-input" id="req-contact" type="email" inputmode="email" required maxlength="80" autocomplete="email" placeholder="name@example.com" style="direction:ltr;text-align:left">
+                <div class="req-note">سيتم ارسال رسالة على البريد فور اضافة المحتوى المطلوب يرجى وضع بريد الكتروني صحيح</div>
             </div>
             <input class="req-hp" id="req-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button type="button" class="req-submit" id="req-submit" tabindex="0">📨 إرسال الطلب</button>
@@ -4696,6 +4715,7 @@ function navigate(dir) {
         if (nx) { nx.focus(); try { nx.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
         return;
     }
+    if ($('req-popup').classList.contains('active')) { try { $('req-popup-ok').focus(); } catch (e) {} return; }
     if ($('req-panel').classList.contains('active')) {
         var ri = qsa('#req-panel input, #req-panel button').filter(function (x) { return x.tabIndex >= 0 && isVisible(x); });
         if (ri.indexOf(cur) < 0) { if (ri[0]) ri[0].focus(); return; }
@@ -4753,6 +4773,7 @@ function tryExitApp() {
 }
 
 function handleBack(typing, act) {
+    if ($('req-popup').classList.contains('active')) { closeReqPopup(); return; }
     if ($('req-panel').classList.contains('active')) {
         if (typing) { try { act.blur(); } catch (e) {} return; }
         closeReq(true); return;
@@ -4886,16 +4907,28 @@ function inApp() {
 var LS_REQ = 'tunflix_req_v1';
 var reqType = 'فيلم', reqBusy = false;
 
-function reqStatus(msg, ok) {
-    var el = $('req-status');
-    if (!msg) { el.className = 'req-status'; el.textContent = ''; return; }
-    el.className = 'req-status ' + (ok ? 'ok' : 'bad');
-    el.textContent = msg;
+var reqPopupOk = false, reqFocusId = 'req-title';
+function reqStatus(msg, ok, focusId) {
+    reqFocusId = focusId || 'req-title';
+    var pop = $('req-popup');
+    if (!msg) { pop.classList.remove('active'); return; }
+    reqPopupOk = !!ok;
+    $('req-popup-box').className = 'req-popup-box ' + (ok ? 'ok' : 'bad');
+    $('req-popup-ico').textContent = ok ? '✅' : '⚠️';
+    $('req-popup-msg').textContent = String(msg).replace(/^[⚠️✅⏳\s]+/, '');
+    pop.classList.add('active');
+    try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
+    try { $('req-popup-ok').focus(); } catch (e) {}
+}
+function closeReqPopup() {
+    $('req-popup').classList.remove('active');
+    if (reqPopupOk) { reqPopupOk = false; closeReq(true); }
+    else { try { $(reqFocusId).focus(); } catch (e) {} }
 }
 function openReq() {
     $('req-panel').classList.add('active');
     armBack();
-    reqStatus('');
+    $('req-popup').classList.remove('active');
     try { $('req-title').focus(); } catch (e) {}
 }
 function closeReq(refocus) {
@@ -4913,9 +4946,9 @@ function submitReq() {
     var details = $('req-details').value.replace(/\s+/g, ' ').trim();
     var contact = $('req-contact').value.trim();
     if ($('req-hp').value) { reqStatus('شكرا على اقتراحك ، سيتم اضافة المحتوى في اقرب وقت', true); return; }   // بوت: نتصنّعو إنو نجح
-    if (title.length < 2) { reqStatus('⚠️ اكتب اسم الفيلم أو المسلسل', false); try { $('req-title').focus(); } catch (e) {} return; }
-    if (!contact) { reqStatus('⚠️ الإيميل إجباري', false); try { $('req-contact').focus(); } catch (e) {} return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact)) { reqStatus('⚠️ اكتب إيميل صحيح', false); try { $('req-contact').focus(); } catch (e) {} return; }
+    if (title.length < 2) { reqStatus('⚠️ اكتب اسم الفيلم أو المسلسل', false, 'req-title'); return; }
+    if (!contact) { reqStatus('⚠️ الإيميل إجباري', false, 'req-contact'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact)) { reqStatus('⚠️ اكتب إيميل صحيح', false, 'req-contact'); return; }
 
     var now = Date.now(), log = lsGet(LS_REQ, []);
     if (!Array.isArray(log)) log = [];
@@ -4956,7 +4989,6 @@ function submitReq() {
             log.push(Date.now()); lsSet(LS_REQ, log);
             $('req-title').value = ''; $('req-details').value = ''; $('req-contact').value = '';
             reqStatus('شكرا على اقتراحك ، سيتم اضافة المحتوى في اقرب وقت', true);
-            setTimeout(function () { if ($('req-panel').classList.contains('active')) closeReq(true); }, 2200);
         } else {
             reqStatus('⚠️ صار مشكل. تأكد من الإنترنت وعاود', false);
         }
@@ -4964,6 +4996,8 @@ function submitReq() {
 }
 function setupRequest() {
     $('req-btn').addEventListener('click', openReq);
+    $('req-popup-ok').addEventListener('click', closeReqPopup);
+    $('req-popup').addEventListener('click', function (e) { if (e.target === this) closeReqPopup(); });
     $('req-close').addEventListener('click', function () { closeReq(true); });
     $('req-panel').addEventListener('click', function (e) { if (e.target === this) closeReq(true); });
     $('req-submit').addEventListener('click', submitReq);
