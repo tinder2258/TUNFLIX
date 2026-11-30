@@ -1599,6 +1599,21 @@
     @media (max-width: 820px) and (pointer: coarse) {
         .app-qr, .app-qr-hint { display: none; }
     }
+
+    /* التفاصيل في الحاسوب والتلفاز: الـ hero يكبر مع النص الطويل والعنوان ما يخرجش من الشاشة */
+    @media (min-width: 821px) {
+        .details-hero { height: auto; min-height: max(500px, 65vh); padding-top: 120px; display: flex; flex-direction: column; justify-content: flex-end; }
+        .details-content { position: relative; left: auto; right: auto; bottom: auto; width: 100%; box-sizing: border-box; padding: 40px 60px 60px; }
+        .details-meta { flex-wrap: wrap; align-items: center; row-gap: 10px; }
+    }
+    .details-meta { flex-wrap: wrap; align-items: center; }
+    .details-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .details-cats:empty { display: none; }
+    .details-cat { background: rgba(229,9,20,0.9); color: #fff; padding: 3px 12px; border-radius: 20px; font-size: 0.8em; font-weight: 700; border: 1px solid rgba(255,255,255,0.3); }
+    .details-cat.category-trending { background: rgba(255,165,0,0.95); }
+    .details-cat.category-ramadan { background: rgba(138,43,226,0.95); }
+    .details-cat.category-tunisian { background: rgba(34,139,34,0.95); }
+    .details-cat.category-latest { background: rgba(0,191,255,0.95); }
 </style>
 </head>
 <body>
@@ -1660,6 +1675,7 @@
                     <span><i class="fa-solid fa-calendar"></i> <span id="details-year">2026</span></span>
                     <span><i class="fa-solid fa-film"></i> <span id="details-type">فيلم</span></span>
                     <span><i class="fa-solid fa-star"></i> HD</span>
+                    <span class="details-cats" id="details-cats"></span>
                 </div>
                 <p class="details-description" id="details-description">
                     وصف الفيلم...
@@ -3654,6 +3670,19 @@ function showDetails(movie) {
     $('details-title').textContent = movie.title;
     $('details-year').textContent = movie.year || '';
     $('details-year').parentNode.style.display = movie.year ? '' : 'none';
+    (function () {
+        var box = $('details-cats'); box.innerHTML = '';
+        (movie.categories || []).filter(function (c) { return !/^\s*(?:سلسلة|سلسله|series)\s*[:：\-–]/i.test(c); }).slice(0, 3).forEach(function (c) {
+            var b = document.createElement('span'), l = c.toLowerCase();
+            b.className = 'details-cat';
+            if (l.indexOf('trending') > -1) b.classList.add('category-trending');
+            else if (l.indexOf('ramadan') > -1 || l.indexOf('رمضان') > -1) b.classList.add('category-ramadan');
+            else if (l.indexOf('tunisian') > -1 || l.indexOf('تونسي') > -1) b.classList.add('category-tunisian');
+            else if (l.indexOf('latest') > -1 || l.indexOf('جديد') > -1) b.classList.add('category-latest');
+            b.textContent = c;
+            box.appendChild(b);
+        });
+    })();
     renderRelated(movie);
     $('details-type').textContent = 'جاري التحميل...';
     $('details-description').textContent = data.story || ('استمتع بمشاهدة ' + movie.title);
