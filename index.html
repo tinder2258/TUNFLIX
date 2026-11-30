@@ -14,8 +14,8 @@
     <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAACyklEQVR42u3dwU1UURTH4XsPY5CVgSpswI3NsGFNAyxoxIUNkFAAVmEFVECiEHBgMq7dqDPMPO457/uWxuS9jD//OUgivY1h3aigz/UFBCzw9A8UsbjTP0TETNpdFzKVwg4xU+kfA7qQqbTWIWYqrXUXMpXWOsRMpbUOMVMp6hAzlaIOMVMp6hAzlaIOMVMp6hAzlaIOnxGVxGv/RsBIKx1iplLUTg5mcXJYZ1KudIiZSlE7OSh9clhnUq+0hWYWXxRC+qCdG6Q/Oyw0Tg4YPWjnBiXODguNkwMEDRPo7mcsNAgaBA2CRtAgaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgQdAgaAQNaSwyvvTHOGjfDo/TvO/p8ke7WS3/+LWTHu37+5Ph3vV8+bNdrX5ZaBA0CBoEjaBB0CBoEDQImupm+zNWrg8/tE/x7p+/73a9ap+f7nb+/E2+U/jl5bFdPj+o1UIjaBA0CBoEDYJG0CBoEDQIGgSNoEHQIGgQNAgaQYOgYXILH8H4zhZH7WxxtPfnfH15ahfP9xYaBA2CBkEjaBA0CBoEDYJmDnynMAH/WaOFRtAgaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgQdAgaAQNOfTW2trHgIUGQYOgQdAIGgQNggZBg6ARNAgaBA2CBkEjaBA0CBoEDYJG0CBoEDQIGgSNoCFN0N3HQBHdQuPkAEHDhEG7o0l/P1tonByQJWhnB6nPDQuNkwMyBe3sIO25YaGZxclhpUm5zn9baFGTLmYnB7M4Oaw0Kdf5fxZa1KSJ2cnBrE4OK02qdd5koUXN8DFvenKImqFj3uaGFjXDxrztF4WiZsiYtw1a1AwZ82uCFjXDxbzLKNf+DHjLkHex0NaaoWLeV4jWmjdrMEZ/QcQ8UnzWmkm7m3JNxS3iGg8Rt4jLPlDgAt6n34FEVDz9GPcNAAAAAElFTkSuQmCC">
     <title>TunFlix TV</title>
     
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" class="ext-css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;700;800&display=swap" rel="stylesheet" class="ext-css" media="print" onload="this.media='all'">
     
     <style>
         * {
@@ -2320,24 +2320,43 @@ function startLoad() {
     qs('.tv-loader-text').innerHTML = '';
     $('loader').classList.remove('failed');
     var firstShown = false;
-    fetchAllPosts(function (list, final, partial) {
-        if (!list.length) { if (final && !firstShown) showFatal(); return; }
+
+    // الإنترنت بطيء/مقطوع: بعد 12 ثانية نعطيو رسالة + زر إعادة المحاولة (ما نخليوش شاشة سوداء)
+    var slowTimer = setTimeout(function () { if (!firstShown) showFatal('slow'); }, 12000);
+
+    function handle(list, final, partial) {
+        if (!list.length) { if (final && !firstShown) { clearTimeout(slowTimer); showFatal(); } return; }
         applyMovies(list.slice(), final, partial);
         state.lastLoad = Date.now();
         if (!firstShown) {
             firstShown = true;
+            clearTimeout(slowTimer);
             $('loader').style.display = 'none';
             if (!state.firstRenderDone) { state.firstRenderDone = true; if (!$('details-screen').classList.contains('active')) focusDefault(); }
         }
-    });
+    }
+
+    // بلا إنترنت: ما نستناوش، نجرّبو النسخة المحلية (كان موجودة) وإلا نوريو الرسالة فورا
+    if (navigator.onLine === false) {
+        loadLocalPosts(function (list) {
+            if (list.length) handle(list, true, 'local');
+            else { clearTimeout(slowTimer); showFatal(); }
+        });
+        return;
+    }
+    fetchAllPosts(handle);
 }
 
-function showFatal() {
+function showFatal(kind) {
+    if ($('loader').style.display === 'none') return;      // التطبيق تحمّل بالفعل
+    var off = navigator.onLine === false;
+    var msg = off ? 'ما فماش إنترنت. تأكد من الاتصال وعاود المحاولة'
+            : (kind === 'slow' ? 'الإنترنت بطيء برشا... تنجم تستنى شوية ولا تعاود المحاولة' : 'تعذّر تحميل المحتوى. تأكد من الإنترنت');
     $('loader').classList.add('failed');
-    qs('.tv-loader-text').innerHTML = '<i class="fa-solid fa-triangle-exclamation emo" style="color:#f5b041"></i>تعذّر تحميل المحتوى. تأكد من الإنترنت';
+    qs('.tv-loader-text').innerHTML = '<i class="fa-solid ' + (off ? 'fa-wifi' : 'fa-triangle-exclamation') + ' emo" style="color:#f5b041"></i>' + msg;
     var b = $('retry-btn');
     b.style.display = 'inline-block';
-    b.focus();
+    try { b.focus(); } catch (e) {}
 }
 
 function refreshData() {
@@ -2358,7 +2377,17 @@ function scheduleRefresh() {
     document.addEventListener('visibilitychange', function () {
         if (!document.hidden && Date.now() - state.lastLoad > 5 * 60 * 1000 && !isPlayerActive()) refreshData();
     });
-    window.addEventListener('online', function () { refreshData(); });
+    window.addEventListener('online', function () {
+        // الخط والأيقونات اللي ما تحمّلوش وقت ما كانش فما إنترنت: نعاودو نجيبوهم
+        document.querySelectorAll('link.ext-css[media="print"]').forEach(function (l) {
+            var c = l.cloneNode(); l.parentNode.replaceChild(c, l);
+        });
+        if (!state.firstRenderDone) startLoad();           // كنا في شاشة الخطأ: نعاودو اوتوماتيكيا
+        else { refreshData(); showNotification('✅ رجع الإنترنت'); }
+    });
+    window.addEventListener('offline', function () {
+        if (state.firstRenderDone) showNotification('📡 ما فماش إنترنت');
+    });
 }
 
 /* ---------------------------------------------------------------------
