@@ -1516,6 +1516,17 @@
     .app-other > i { font-size: 22px; color: #e50914; }
     .app-other p { flex: 1; font-size: 13px; line-height: 1.6; color: #bbb; }
     .app-other .app-dl { width: auto; margin: 0; font-size: 14px; padding: 8px 14px; }
+    .app-allow { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #151515; border: 2px solid rgba(229,9,20,0.45); }
+    .app-allow-title { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .app-allow-title i { color: #e50914; margin-inline-end: 8px; }
+    .app-allow-sub { font-size: 13px; color: #bbb; line-height: 1.6; margin-bottom: 10px; }
+    .app-allow-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .app-allow-fig { position: relative; margin: 0; border-radius: 10px; overflow: hidden; background: #000; border: 2px solid #2c2c2c; }
+    .app-allow-fig img { display: block; width: 100%; height: auto; }
+    .app-allow-fig figcaption { padding: 6px 8px; font-size: 13px; font-weight: 700; text-align: center; color: #fff; background: #1c1c1c; }
+    .app-allow-num { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: #e50914; color: #fff; font-weight: 800; font-size: 15px; line-height: 28px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.7); }
+    .app-short { direction: ltr; font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 700; color: #fff; background: #0a0a0a; border: 1px dashed #555; border-radius: 8px; padding: 6px 10px; user-select: all; word-break: break-all; }
+    @media (max-width: 560px) { .app-allow-imgs { grid-template-columns: 1fr; } }
     .app-banner { display: none; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 90; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(20,20,20,0.97); border: 1px solid #333; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.7); direction: rtl; }
     .app-banner.show { display: flex; }
     .app-banner > i { color: #e50914; font-size: 22px; }
@@ -1668,12 +1679,26 @@
                         <div class="app-code-label">كود Downloader</div>
                         <div class="app-code" id="app-code"></div>
                     </div>
+                    <div class="app-hint">⚡ أسرع: في Downloader اكتب هذا الرابط القصير بدل الكود</div>
+                    <div class="app-short" id="app-short"></div>
                     <ol class="app-steps">
                         <li><span>في التلفاز ولا الـ Box، ثبّت تطبيق <b>Downloader</b> (متاع AFTVnews) من المتجر.</span></li>
                         <li><span>حلّو، أكتب الكود في خانة العنوان واضغط <b>Go</b>.</span></li>
                         <li><span>كي يكمل التحميل اضغط <b>Install</b>، وكان طلب منك اسمح لـ Downloader بالتثبيت.</span></li>
                     </ol>
                     <a class="app-dl app-apk-link" id="app-dl-tv" tabindex="0" href="#" rel="noopener"><i class="fa-solid fa-download"></i>تحميل مباشر</a>
+                </div>
+            </div>
+            <div class="app-allow">
+                <div class="app-allow-title"><i class="fa-solid fa-shield-halved"></i>كي يطلب منك السماح بالتثبيت: لازم تعمل "سماح"</div>
+                <div class="app-allow-sub">هذا طبيعي لأي تطبيق ما جاش من Google Play. اتبع الخطوتين كيما في الصور:</div>
+                <div class="app-allow-imgs">
+                    <figure class="app-allow-fig"><span class="app-allow-num">1</span>
+                        <img loading="lazy" referrerpolicy="no-referrer" alt="الخطوة 1: اضغط على الإعدادات (Settings)" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhzaWna4WvNU3AnZ5Ks0AEtPYsPZCAr1D_jdtt2vr2rHbLa4NXYk1GLwm4jHH_hS0-CYd9W_t3VSTaC-EoXWeONSohNR7T6bpdMgROadWgxibcjPVjTEP3SxsRHxtdbqz_1i3WTBTCMQE11skHMgAUDasQdcmP-sEh1RlI188Bb90Q81yf1VWBgFYxsOkLN/s1528/941f0846-01ce-401d-800b-3304a93deb1b.jpg">
+                        <figcaption>الخطوة 1</figcaption></figure>
+                    <figure class="app-allow-fig"><span class="app-allow-num">2</span>
+                        <img loading="lazy" referrerpolicy="no-referrer" alt="الخطوة 2: فعّل السماح بهذا المصدر" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiJwHlylaSowpBAbCJDFvMKIf6HbOJG1HYee5pUKbfjWn_U9kdZyL0vmC5pPE1zfEXcXqeXRAJColFRZ5FDOyOzZqWYetJVXXYngC0Tadt0erIBQ_yxoT4GaMbWOzSqZLOG17ufM2rz3jPs8S6h9IaPo_i11b1MZLJji7pgYQC19-t4sZ1nlgS-S9Dykjgz/s1798/77a5da92-9c17-4fb7-812c-a2bba52710d0.jpg">
+                        <figcaption>الخطوة 2: فعّل "سماح"</figcaption></figure>
                 </div>
             </div>
             <div class="app-other">
@@ -1812,6 +1837,8 @@ var CONFIG = {
     APP_PROMPT: true,               // false = يخفي زر/شريط تحميل التطبيق كامل
     APP_APK_URL: 'https://github.com/tinder2258/tunflix-app/releases/latest/download/TunFlix.apk',   // ⚠️ كان بدّلتو: لازم تعاود تعمل صورة الـ QR (في #app-panel) وكود Downloader
     APP_TV_CODE: '1161145',         // 📺 كود Downloader للتلفاز والـ Box (يتصنع من https://go.aftvnews.com/ )
+    APP_SHARE_URL: '',              // 🔗 الرابط اللي يتبعث كي تضغط مشاركة من داخل التطبيق. فارغ = رابط تحميل التطبيق (APP_APK_URL) وماهوش الموقع
+    APP_TV_SHORT: '',               // 📺 رابط قصير للتلفاز في Downloader (مثال: tunflix.vercel.app/tv). فارغ = يستعمل دومين الموقع + /tv
     APP_PC_URL: '',                 // رابط نسخة الحاسوب (كان عندك) — فارغ = تظهر طريقة التثبيت من المتصفح
     APP_BANNER_DAYS: 7,             // الشريط السفلي في الهاتف: كي يتسكّر ما يرجعش قبل هالمدة (أيام)
     MOBILE_AUTO_LANDSCAPE: true,    // الهاتف: المشغل يفتح ملء الشاشة وأفقي لوحدو (false = يبقى عمودي صغير)
@@ -3680,6 +3707,17 @@ function copyText(t) {
 function shareCurrent() {
     var m = currentMovie;
     if (!m) return;
+    // داخل التطبيق: نشاركو رابط تحميل التطبيق (ماشي رابط الموقع)
+    if (inApp()) {
+        var appUrl = CONFIG.APP_SHARE_URL || CONFIG.APP_APK_URL || shareUrl(m);
+        var msg = 'شاهد ' + m.title + ' على TunFlix 🎬\nحمّل التطبيق: ' + appUrl;
+        try { if (window.AndroidApp && AndroidApp.share) { AndroidApp.share(msg); return; } } catch (e) {}
+        if (navigator.share) {
+            navigator.share({ title: m.title, text: msg })
+                .catch(function (e) { if (!e || e.name !== 'AbortError') copyText(msg); });
+        } else copyText(msg);
+        return;
+    }
     var url = shareUrl(m), coarse = false;
     try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
     if (navigator.share && coarse) {
@@ -4795,6 +4833,9 @@ function setupAppPromo() {
     qsa('.app-apk-link').forEach(function (a) { a.href = CONFIG.APP_APK_URL; });
     $('app-code').textContent = CONFIG.APP_TV_CODE || '';
     if (!CONFIG.APP_TV_CODE) qs('.app-code-box').style.display = 'none';
+    var shortTxt = CONFIG.APP_TV_SHORT || (location.host ? location.host + '/tv' : '');
+    $('app-short').textContent = shortTxt;
+    if (!shortTxt) { $('app-short').style.display = 'none'; var sh = $('app-short').previousElementSibling; if (sh) sh.style.display = 'none'; }
     if (CONFIG.APP_PC_URL) {
         var pc = $('app-dl-pc'); pc.href = CONFIG.APP_PC_URL; pc.style.display = '';
     }
