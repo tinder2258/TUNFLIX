@@ -1484,7 +1484,6 @@
     .app-btn { display: none; position: relative; overflow: hidden; flex-shrink: 0; align-items: center; gap: 10px; margin-inline-end: 22px; padding: 6px 8px; padding-inline-end: 22px; border-radius: 40px; border: 2px solid rgba(229,9,20,0.75); background: rgba(229,9,20,0.14); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform 0.2s, background 0.2s, border-color 0.2s; }
     .app-btn.show { display: flex; }
     .req-btn { display: flex; flex-shrink: 0; align-items: center; gap: 10px; margin-inline-end: 16px; padding: 6px 8px; padding-inline-end: 22px; border-radius: 40px; border: 2px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.1); color: #fff; font-family: 'Changa', sans-serif; font-size: 17px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform 0.2s, background 0.2s, border-color 0.2s; }
-    .lbl-short { display: none; }
     .req-btn-ico { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #e50914; font-size: 16px; }
     .req-btn:hover, .req-btn:focus { transform: scale(1.08); background: #e50914; border-color: #fff; box-shadow: 0 0 28px rgba(229,9,20,0.8); outline: none; }
     .req-btn:hover .req-btn-ico, .req-btn:focus .req-btn-ico { background: #fff; color: #e50914; }
@@ -1583,12 +1582,16 @@
     .tv-logo { white-space: nowrap; flex-shrink: 0; }
     @media (max-width: 560px) {
         .tv-header { column-gap: 6px; }
-        .tv-logo { font-size: 18px; gap: 6px; }
-        .lbl-long { display: none; }
-        .lbl-short { display: inline; }
-        .req-btn, .app-btn { padding: 3px 3px; padding-inline-end: 10px; font-size: 12px; gap: 5px; }
-        .req-btn-ico, .app-btn-ico { width: 24px; height: 24px; font-size: 11px; }
+        .tv-logo { font-size: 17px; gap: 5px; }
+        .req-btn, .app-btn { padding: 2px 3px; padding-inline-end: 9px; font-size: 12px; gap: 5px; letter-spacing: -0.2px; }
+        .req-btn-ico, .app-btn-ico { width: 22px; height: 22px; font-size: 10px; }
         .app-btn { margin-inline-start: 0; }
+    }
+    @media (max-width: 390px) {
+        .tv-header { column-gap: 4px; }
+        .tv-logo { font-size: 15px; gap: 4px; }
+        .req-btn, .app-btn { font-size: 11px; gap: 4px; padding-inline-end: 7px; }
+        .req-btn-ico, .app-btn-ico { width: 20px; height: 20px; font-size: 9px; }
     }
     .tv-search, .search-input { min-width: 0; } .search-btn, .tv-time { flex-shrink: 0; }
     @media (min-width: 821px) and (max-width: 1100px) { .tv-header { padding: 0 32px; } .tv-search { margin: 0 20px; } }
@@ -1624,8 +1627,8 @@
             </button>
         </div>
         
-        <button class="req-btn" id="req-btn" tabindex="0" title="اطلب فيلم ولا مسلسل"><span class="req-btn-ico"><i class="fa-solid fa-circle-plus"></i></span><span class="lbl-long">اطلب فيلم</span><span class="lbl-short">اطلب</span></button>
-        <button class="app-btn" id="app-btn" tabindex="0" title="حمّل التطبيق"><span class="app-btn-ico"><i class="fa-solid fa-download"></i></span><span class="lbl-long">حمّل التطبيق</span><span class="lbl-short">التطبيق</span></button>
+        <button class="req-btn" id="req-btn" tabindex="0" title="اطلب فيلم ولا مسلسل"><span class="req-btn-ico"><i class="fa-solid fa-circle-plus"></i></span><span>اطلب فيلم</span></button>
+        <button class="app-btn" id="app-btn" tabindex="0" title="حمّل التطبيق"><span class="app-btn-ico"><i class="fa-solid fa-download"></i></span><span>حمّل التطبيق</span></button>
         <div class="tv-time" id="current-time">12:30</div>
     </div>
     
