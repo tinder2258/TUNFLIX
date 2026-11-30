@@ -1962,7 +1962,7 @@ var CONFIG = {
     HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
     HERO_TRAILER_REPLAY_ON_PHONE: true, // في الهاتف: كي تنزل التريلر يتمسح (باش ما يجمّدش)، وكي ترجع لفوق يتعاود من الأول. false = ما يتعاودش
     HERO_TRAILER_MAX: 30,           // أقصى مدة للتريلر بالثواني (0 = كامل). غيّرها كيما تحب
-    MAX_CONTINUE: 30,               // عدد العناوين في واصل المشاهدة
+    MAX_CONTINUE: 10,               // عدد العناوين في واصل المشاهدة
 
     PAGE_SIZE: 150,                 // عدد المنشورات في كل طلب
     MAX_POSTS: 3000,                // سقف أقصى
@@ -4577,7 +4577,7 @@ function initPlayer() {
     v.addEventListener('timeupdate', function () {
         if (isFinite(v.duration) && v.duration > 0) $('progress-filled').style.width = (v.currentTime / v.duration * 100) + '%';
         $('current-time-display').textContent = formatTime(v.currentTime);
-        if (Date.now() - lastSaveAt > 5000) { lastSaveAt = Date.now(); saveProgress(); }
+        if (Date.now() - lastSaveAt > 15000) { lastSaveAt = Date.now(); saveProgress(); }
     });
     v.addEventListener('loadedmetadata', function () { $('duration-display').textContent = formatTime(v.duration); });
     v.addEventListener('play', function () { playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; showControls(); });
