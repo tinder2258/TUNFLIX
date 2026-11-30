@@ -3081,6 +3081,21 @@ function updateResumeUI() {
     line.style.display = 'block';
 }
 
+// عدد الحلقات المعروض فوق: يتبع ترقيم الحلقات (آخر رقم) باش يطابق اللي تشوفو تحت، حتى كان رقم ناقص ولا مكرر
+function episodeTotal(eps) {
+    var ids = {}, n = 0, min = Infinity, max = 0;
+    eps.forEach(function (e) {
+        var id = parseInt(e.id, 10);
+        if (!isFinite(id) || id < 0) return;
+        if (!ids[id]) { ids[id] = 1; n++; }
+        if (id < min) min = id;
+        if (id > max) max = id;
+    });
+    if (!n) return eps.length;
+    if (min <= 1 && max <= n + 10) return Math.max(max, n);
+    return n;
+}
+
 function setEpisodes(episodes, movie, emptyMsg) {
     if (currentMovie !== movie) return;
     if (!heroFrame && movie.heroVideo && $('details-screen').classList.contains('active') && !isPlayerActive()) scheduleHeroTrailer(movie);
@@ -3099,7 +3114,7 @@ function setEpisodes(episodes, movie, emptyMsg) {
         typeEl.textContent = 'فيلم';
         section.style.display = 'none';
     } else {
-        typeEl.textContent = 'مسلسل (' + episodes.length + ' حلقات)';
+        typeEl.textContent = 'مسلسل (' + episodeTotal(episodes) + ' حلقات)';
         section.style.display = 'block';
         displayEpisodes(episodes, movie);
     }
