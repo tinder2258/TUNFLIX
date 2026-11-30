@@ -3082,29 +3082,58 @@ function episodeTotal(eps) {
 }
 
 /* ---------------------------------------------------------------------
-   🎞️ Worker متعدد الحلقات: كان الـ Worker عندو /list بأكثر من حلقة، المحتوى يتعامل كمسلسل (مش فيلم)
+   🎞️ Worker متعدد الحلقات (بلا تعديل في الـ Worker):
+   نسأل /token?ep=1 و ep=2 و ep=3... الـ Worker يرد 404 كان الحلقة ما هيش موجودة.
+   حلقة وحدة = فيلم، أكثر من حلقة = مسلسل
    --------------------------------------------------------------------- */
 var workerListCache = {};
+function probeWorkerEp(w, n, cb) {
+    // cb('yes' | 'no' | 'err')
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    fetch(w + '/token?ep=' + n, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { clearTimeout(to); cb(r.ok ? 'yes' : (r.status === 404 ? 'no' : 'err')); })
+        .catch(function () { clearTimeout(to); cb('err'); });
+}
+function probeWorkerRange(w, from, to, cb) {
+    var res = {}, left = to - from + 1;
+    for (var n = from; n <= to; n++) (function (n) {
+        probeWorkerEp(w, n, function (st) { res[n] = st; if (--left === 0) cb(res); });
+    })(n);
+}
 function expandWorkerEpisodes(eps, cb) {
     if (!eps || eps.length !== 1 || !eps[0].worker) { cb(eps); return; }
-    var w = eps[0].worker;
+    var w = eps[0].worker, MAXN = 60;
     function build(nums) {
         if (!nums || nums.length < 2) { cb(eps); return; }
         cb(nums.map(function (n) { return { id: n, title: 'الحلقة ' + n, baseURL: w, worker: w, workerEp: n, isDirectUrl: false }; }));
     }
     if (workerListCache.hasOwnProperty(w)) { build(workerListCache[w]); return; }
     showMiniLoader('المرجو الانتظار قليلا...');
-    var ctl = ('AbortController' in window) ? new AbortController() : null;
-    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 7000);
-    fetch(w + '/list', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { if (!r.ok) throw new Error('list ' + r.status); return r.json(); })
-        .then(function (d) {
-            clearTimeout(to); hideMiniLoader();
-            var nums = ((d && d.episodes) || []).map(Number).filter(function (n) { return isFinite(n) && n > 0; }).sort(function (a, b) { return a - b; });
-            workerListCache[w] = nums;
-            build(nums);
-        })
-        .catch(function () { clearTimeout(to); hideMiniLoader(); cb(eps); });
+    var found = [];
+    function finish(ok) {
+        hideMiniLoader();
+        if (!ok) { cb(eps); return; }              // ما نجمناش نتأكدو: نخليوه فيلم كيما كان
+        workerListCache[w] = found.slice();
+        build(found);
+    }
+    // أول دفعة صغيرة (1..3): كان كان الحلقة 1 برك موجودة = فيلم وخلاص (سريع)
+    probeWorkerRange(w, 1, 3, function (r) {
+        if (r[1] !== 'yes') { finish(false); return; }
+        [1, 2, 3].forEach(function (n) { if (r[n] === 'yes') found.push(n); });
+        if (found.length < 2 && r[2] !== 'err' && r[3] !== 'err') { finish(true); return; }
+        // مسلسل: نكملو بدفعات من 10 لين نوصلو آخر حلقة
+        (function next(from) {
+            if (from > MAXN) { finish(true); return; }
+            var to = Math.min(from + 9, MAXN);
+            probeWorkerRange(w, from, to, function (rr) {
+                var lastYes = 0;
+                for (var n = from; n <= to; n++) if (rr[n] === 'yes') { found.push(n); lastYes = n; }
+                // نكملو كان آخر حلقة في الدفعة قريبة من الآخر (تسامح مع حلقة ناقصة)
+                if (lastYes && lastYes >= to - 2) next(to + 1); else finish(true);
+            });
+        })(4);
+    });
 }
 
 function setEpisodes(episodes, movie, emptyMsg) {
