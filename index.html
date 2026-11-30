@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="description" content="TunFlix TV">
     <meta name="theme-color" content="#000000">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1139,13 +1139,13 @@
         html, body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
         @media (max-width: 820px) {
             #tv-app { height: 100dvh; }
-            .tv-header { padding-top: calc(8px + env(safe-area-inset-top)); height: calc(112px + env(safe-area-inset-top)); background: linear-gradient(180deg, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.85) 100%); }
-            .tv-sidebar { top: calc(112px + env(safe-area-inset-top)); background: rgba(10,10,10,0.97); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+            .tv-header { padding-top: calc(8px + min(env(safe-area-inset-top), 12px)); height: calc(112px + min(env(safe-area-inset-top), 12px)); background: linear-gradient(180deg, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.85) 100%); }
+            .tv-sidebar { top: calc(112px + min(env(safe-area-inset-top), 12px)); background: rgba(10,10,10,0.97); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
             .tv-sidebar::-webkit-scrollbar { display: none; }
             .tv-menu-item { border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); background: transparent; font-size: 14px; padding: 6px 16px; }
             .tv-menu-item.active { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
             .tv-menu-item:hover, .tv-menu-item:focus { transform: none; box-shadow: none; }
-            .tv-content { top: calc(166px + env(safe-area-inset-top)); padding: 6px 12px calc(30px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+            .tv-content { top: calc(166px + min(env(safe-area-inset-top), 12px)); padding: 6px 12px calc(30px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
             .tv-row-title { font-size: 17px; margin-bottom: 4px; }
             .tv-row-content { scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 8px 2px 14px; }
             .tv-row-content::-webkit-scrollbar { display: none; }
@@ -1159,7 +1159,7 @@
             .tv-card-title { font-size: 11px; -webkit-line-clamp: 2; }
             .tv-card-meta { display: none; }
             .search-input { font-size: 16px; }
-            .search-results { top: calc(120px + env(safe-area-inset-top)); border-radius: 12px; }
+            .search-results { top: calc(120px + min(env(safe-area-inset-top), 12px)); border-radius: 12px; }
             .search-results-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
             .search-results-grid .tv-card { height: auto; aspect-ratio: 2 / 3; }
             .details-screen { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
@@ -5210,6 +5210,19 @@ startLoad();
   }
   try{ new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['class']}); }catch(e){}
   document.addEventListener('visibilitychange',sync);
+})();
+</script>
+<script>
+(function(){
+  var inp=document.getElementById('search-input'), vv=window.visualViewport;
+  if(!inp) return;
+  function pin(){
+    if(document.activeElement!==inp) return;
+    try{ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; }catch(e){}
+  }
+  inp.addEventListener('focus',function(){ setTimeout(pin,50); setTimeout(pin,300); });
+  inp.addEventListener('input',pin);
+  if(vv){ vv.addEventListener('resize',pin); vv.addEventListener('scroll',pin); }
 })();
 </script>
 </body>
