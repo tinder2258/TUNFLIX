@@ -1,0 +1,12 @@
+{
+  "redirects": [
+    { "source": "/tv",  "destination": "https://github.com/tinder2258/tunflix-app/releases/latest/download/TunFlix.apk", "permanent": false },
+    { "source": "/apk", "destination": "https://github.com/tinder2258/tunflix-app/releases/latest/download/TunFlix.apk", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ]}
+  ]
+}
