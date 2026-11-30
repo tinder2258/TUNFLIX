@@ -1483,6 +1483,10 @@
     /* ===== 📲 تحميل التطبيق ===== */
     .app-btn { display: none; position: relative; overflow: hidden; flex-shrink: 0; align-items: center; gap: 10px; margin-inline-end: 22px; padding: 6px 8px; padding-inline-end: 22px; border-radius: 40px; border: 2px solid rgba(229,9,20,0.75); background: rgba(229,9,20,0.14); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform 0.2s, background 0.2s, border-color 0.2s; }
     .app-btn.show { display: flex; }
+    .req-btn { display: flex; flex-shrink: 0; align-items: center; gap: 10px; margin-inline-end: 16px; padding: 6px 8px; padding-inline-end: 22px; border-radius: 40px; border: 2px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.1); color: #fff; font-family: 'Changa', sans-serif; font-size: 17px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform 0.2s, background 0.2s, border-color 0.2s; }
+    .req-btn-ico { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #e50914; font-size: 16px; }
+    .req-btn:hover, .req-btn:focus { transform: scale(1.08); background: #e50914; border-color: #fff; box-shadow: 0 0 28px rgba(229,9,20,0.8); outline: none; }
+    .req-btn:hover .req-btn-ico, .req-btn:focus .req-btn-ico { background: #fff; color: #e50914; }
     .app-btn-ico { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #ff2a35, #b20710); font-size: 16px; }
     .app-btn::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.28), transparent); transform: translateX(-120%); animation: appShine 4.5s ease-in-out infinite; pointer-events: none; }
     @keyframes appShine { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
@@ -1551,7 +1555,9 @@
     .app-banner-x { background: transparent; border: 0; color: #aaa; font-size: 18px; padding: 6px; cursor: pointer; }
     @media (max-width: 820px) {
         .tv-logo { order: 1; }
-        .app-btn { order: 2; margin-inline-end: 0; margin-inline-start: auto; padding: 3px 4px; padding-inline-end: 14px; font-size: 13px; gap: 7px; border-width: 1px; }
+        .req-btn { order: 2; margin-inline-end: 0; margin-inline-start: auto; padding: 3px 4px; padding-inline-end: 12px; font-size: 13px; gap: 6px; border-width: 1px; }
+        .req-btn-ico { width: 26px; height: 26px; font-size: 12px; }
+        .app-btn { order: 2; margin-inline-end: 0; margin-inline-start: 8px; padding: 3px 4px; padding-inline-end: 14px; font-size: 13px; gap: 7px; border-width: 1px; }
         .app-btn-ico { width: 26px; height: 26px; font-size: 12px; }
         .tv-search { order: 3; }
         .app-panel { align-items: flex-end; }
@@ -1598,6 +1604,7 @@
             </button>
         </div>
         
+        <button class="req-btn" id="req-btn" tabindex="0" title="اطلب فيلم ولا مسلسل"><span class="req-btn-ico"><i class="fa-solid fa-circle-plus"></i></span><span>اطلب فيلم</span></button>
         <button class="app-btn" id="app-btn" tabindex="0" title="حمّل التطبيق"><span class="app-btn-ico"><i class="fa-solid fa-download"></i></span><span>حمّل التطبيق</span></button>
         <div class="tv-time" id="current-time">12:30</div>
     </div>
@@ -1696,8 +1703,8 @@
                 <input class="req-input" id="req-details" type="text" maxlength="200" autocomplete="off">
             </div>
             <div class="req-field">
-                <label class="req-label" for="req-contact">إيميل أو تيليجرام باش نعلموك (اختياري)</label>
-                <input class="req-input" id="req-contact" type="text" maxlength="80" autocomplete="off" style="direction:ltr;text-align:left">
+                <label class="req-label" for="req-contact">الإيميل *</label>
+                <input class="req-input" id="req-contact" type="email" inputmode="email" required maxlength="80" autocomplete="email" placeholder="name@example.com" style="direction:ltr;text-align:left">
             </div>
             <input class="req-hp" id="req-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button type="button" class="req-submit" id="req-submit" tabindex="0">📨 إرسال الطلب</button>
@@ -4894,7 +4901,7 @@ function openReq() {
 function closeReq(refocus) {
     $('req-panel').classList.remove('active');
     try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
-    if (refocus) { var m = qs('.tv-menu-item[data-req]'); if (m && isVisible(m)) m.focus(); }
+    if (refocus) { var m = $('req-btn'); if (m && isVisible(m)) m.focus(); }
 }
 function setReqType(t) {
     reqType = t;
@@ -4905,8 +4912,10 @@ function submitReq() {
     var title = $('req-title').value.replace(/\s+/g, ' ').trim();
     var details = $('req-details').value.replace(/\s+/g, ' ').trim();
     var contact = $('req-contact').value.trim();
-    if ($('req-hp').value) { reqStatus('✅ تم إرسال طلبك', true); return; }   // بوت: نتصنّعو إنو نجح
+    if ($('req-hp').value) { reqStatus('شكرا على اقتراحك ، سيتم اضافة المحتوى في اقرب وقت', true); return; }   // بوت: نتصنّعو إنو نجح
     if (title.length < 2) { reqStatus('⚠️ اكتب اسم الفيلم أو المسلسل', false); try { $('req-title').focus(); } catch (e) {} return; }
+    if (!contact) { reqStatus('⚠️ الإيميل إجباري', false); try { $('req-contact').focus(); } catch (e) {} return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact)) { reqStatus('⚠️ اكتب إيميل صحيح', false); try { $('req-contact').focus(); } catch (e) {} return; }
 
     var now = Date.now(), log = lsGet(LS_REQ, []);
     if (!Array.isArray(log)) log = [];
@@ -4926,15 +4935,15 @@ function submitReq() {
     if (useWorker) {
         p = fetch(CONFIG.REQUEST_WORKER_URL, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title: title, type: reqType, details: details, contact: contact, source: source }),
+            body: JSON.stringify({ title: title, type: reqType, details: details, contact: contact, email: contact, source: source }),
             signal: ctl ? ctl.signal : undefined
         }).then(function (r) { return r.json().then(function (d) { return !!(r.ok && d && d.ok); }, function () { return false; }); });
     } else {
         var fd = new FormData();
         fd.append('_subject', 'طلب محتوى جديد — ' + source);
         fd.append('title', title); fd.append('type', reqType);
-        fd.append('details', details); fd.append('contact', contact); fd.append('source', source);
-        if (/@/.test(contact) && /^\S+@\S+\.\S+$/.test(contact)) fd.append('_replyto', contact);
+        fd.append('details', details); fd.append('contact', contact); fd.append('email', contact); fd.append('source', source);
+        fd.append('_replyto', contact);
         p = fetch(CONFIG.REQUEST_FORM_URL, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
             .then(function (r) { return r.ok; });
     }
@@ -4946,7 +4955,7 @@ function submitReq() {
         if (ok) {
             log.push(Date.now()); lsSet(LS_REQ, log);
             $('req-title').value = ''; $('req-details').value = ''; $('req-contact').value = '';
-            reqStatus('✅ وصلنا طلبك! نزيدوه في أقرب وقت', true);
+            reqStatus('شكرا على اقتراحك ، سيتم اضافة المحتوى في اقرب وقت', true);
             setTimeout(function () { if ($('req-panel').classList.contains('active')) closeReq(true); }, 2200);
         } else {
             reqStatus('⚠️ صار مشكل. تأكد من الإنترنت وعاود', false);
@@ -4954,15 +4963,7 @@ function submitReq() {
     });
 }
 function setupRequest() {
-    var sb = $('sidebar');
-    if (!qs('.tv-menu-item[data-req]', sb)) {
-        var d = document.createElement('div');
-        d.className = 'tv-menu-item'; d.tabIndex = 0; d.setAttribute('data-req', '1');
-        d.innerHTML = '<i class="fa-solid fa-circle-plus"></i><span></span>';
-        d.lastChild.textContent = 'اطلب فيلم';
-        d.addEventListener('click', openReq);
-        sb.appendChild(d);
-    }
+    $('req-btn').addEventListener('click', openReq);
     $('req-close').addEventListener('click', function () { closeReq(true); });
     $('req-panel').addEventListener('click', function (e) { if (e.target === this) closeReq(true); });
     $('req-submit').addEventListener('click', submitReq);
