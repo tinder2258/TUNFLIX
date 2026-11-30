@@ -1527,6 +1527,22 @@
     .app-allow-num { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: #e50914; color: #fff; font-weight: 800; font-size: 15px; line-height: 28px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.7); }
     .app-short { direction: ltr; font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 700; color: #fff; background: #0a0a0a; border: 1px dashed #555; border-radius: 8px; padding: 6px 10px; user-select: all; word-break: break-all; }
     @media (max-width: 560px) { .app-allow-imgs { grid-template-columns: 1fr; } }
+    .req-box { max-width: 620px; }
+    .req-field { margin-bottom: 14px; }
+    .req-label { display: block; font-size: 14px; font-weight: 700; color: #bbb; margin-bottom: 6px; }
+    .req-input { width: 100%; background: #181818; border: 2px solid #2c2c2c; border-radius: 10px; padding: 12px 14px; color: #fff; font-family: 'Changa', sans-serif; font-size: 18px; outline: none; transition: .2s; direction: rtl; }
+    .req-input:focus { border-color: #e50914; box-shadow: 0 0 0 3px rgba(229,9,20,0.3); }
+    .req-types { display: flex; gap: 10px; }
+    .req-type { flex: 1; padding: 11px 8px; background: #181818; border: 3px solid #2c2c2c; border-radius: 10px; color: #fff; font-family: 'Changa', sans-serif; font-size: 17px; font-weight: 700; cursor: pointer; transition: .2s; }
+    .req-type.sel { background: rgba(229,9,20,0.18); border-color: #e50914; }
+    .req-type:focus { border-color: #fff; box-shadow: 0 0 20px rgba(229,9,20,0.7); outline: none; }
+    .req-submit { width: 100%; padding: 14px; background: #e50914; color: #fff; border: 3px solid transparent; border-radius: 10px; font-family: 'Changa', sans-serif; font-size: 20px; font-weight: 800; cursor: pointer; }
+    .req-submit:focus, .req-submit:hover { border-color: #fff; box-shadow: 0 0 26px rgba(229,9,20,0.7); outline: none; }
+    .req-submit:disabled { opacity: .6; }
+    .req-status { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; text-align: center; font-weight: 700; font-size: 15px; }
+    .req-status.ok { display: block; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4); color: #4ade80; }
+    .req-status.bad { display: block; background: rgba(229,9,20,0.12); border: 1px solid rgba(229,9,20,0.4); color: #ff7b7b; }
+    .req-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
     .app-banner { display: none; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 90; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(20,20,20,0.97); border: 1px solid #333; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.7); direction: rtl; }
     .app-banner.show { display: flex; }
     .app-banner > i { color: #e50914; font-size: 22px; }
@@ -1657,6 +1673,38 @@
         </div>
     </div>
 
+    <div class="app-panel" id="req-panel">
+        <div class="app-box req-box">
+            <div class="app-top">
+                <div class="app-heading"><i class="fa-solid fa-circle-plus"></i>اطلب فيلم ولا مسلسل</div>
+                <button class="seasons-close" id="req-close" tabindex="0" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="req-field">
+                <label class="req-label" for="req-title">اسم الفيلم أو المسلسل *</label>
+                <input class="req-input" id="req-title" type="text" maxlength="80" autocomplete="off" placeholder="مثال: Money Heist">
+            </div>
+            <div class="req-field">
+                <span class="req-label">النوع</span>
+                <div class="req-types" id="req-types">
+                    <button type="button" class="req-type sel" data-type="فيلم" tabindex="0">🎥 فيلم</button>
+                    <button type="button" class="req-type" data-type="مسلسل" tabindex="0">📺 مسلسل</button>
+                    <button type="button" class="req-type" data-type="أنيمي" tabindex="0">⚡ أنيمي</button>
+                </div>
+            </div>
+            <div class="req-field">
+                <label class="req-label" for="req-details">تفاصيل (اختياري): السنة، البلد...</label>
+                <input class="req-input" id="req-details" type="text" maxlength="200" autocomplete="off">
+            </div>
+            <div class="req-field">
+                <label class="req-label" for="req-contact">إيميل أو تيليجرام باش نعلموك (اختياري)</label>
+                <input class="req-input" id="req-contact" type="text" maxlength="80" autocomplete="off" style="direction:ltr;text-align:left">
+            </div>
+            <input class="req-hp" id="req-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button type="button" class="req-submit" id="req-submit" tabindex="0">📨 إرسال الطلب</button>
+            <div class="req-status" id="req-status"></div>
+        </div>
+    </div>
+
     <div class="app-panel" id="app-panel">
         <div class="app-box">
             <div class="app-top">
@@ -1679,7 +1727,7 @@
                         <div class="app-code-label">كود Downloader</div>
                         <div class="app-code" id="app-code"></div>
                     </div>
-                    <div class="app-hint">⚡ أسرع: في Downloader اكتب هذا الرابط القصير في بلاصة  الكود</div>
+                    <div class="app-hint">⚡ أسرع: في Downloader اكتب هذا الرابط القصير بدل الكود</div>
                     <div class="app-short" id="app-short"></div>
                     <ol class="app-steps">
                         <li><span>في التلفاز ولا الـ Box، ثبّت تطبيق <b>Downloader</b> (متاع AFTVnews) من المتجر.</span></li>
@@ -1839,6 +1887,9 @@ var CONFIG = {
     APP_TV_CODE: '1161145',         // 📺 كود Downloader للتلفاز والـ Box (يتصنع من https://go.aftvnews.com/ )
     APP_SHARE_URL: '',              // 🔗 الرابط اللي يتبعث كي تضغط مشاركة من داخل التطبيق. فارغ = رابط تحميل التطبيق (APP_APK_URL) وماهوش الموقع
     APP_TV_SHORT: 'tunflix-tv.vercel.app/tv',               // 📺 رابط قصير للتلفاز في Downloader (مثال: tunflix.vercel.app/tv). فارغ = يستعمل دومين الموقع + /tv
+    // 📝 طلب فيلم/مسلسل من الموقع والتطبيق والتلفاز
+    REQUEST_FORM_URL: 'https://formspree.io/f/mnjyqwdz',   // الطلبات توصل لـ Formspree (إيميل)
+    REQUEST_WORKER_URL: '',         // اختياري: رابط الـ Worker (https://tunflixbot.tntelvza.workers.dev/api/request) باش الطلب يوصلك في تيليجرام مباشرة. فارغ = Formspree. (لازم تزيد الكود متاع worker-request-patch.js الأول)
     APP_PC_URL: '',                 // رابط نسخة الحاسوب (كان عندك) — فارغ = تظهر طريقة التثبيت من المتصفح
     APP_BANNER_DAYS: 7,             // الشريط السفلي في الهاتف: كي يتسكّر ما يرجعش قبل هالمدة (أيام)
     MOBILE_AUTO_LANDSCAPE: true,    // الهاتف: المشغل يفتح ملء الشاشة وأفقي لوحدو (false = يبقى عمودي صغير)
@@ -2450,7 +2501,7 @@ function restoreHome(snap) {
    --------------------------------------------------------------------- */
 var backArmed = false;
 function overlayOpen() {
-    return ['app-panel', 'seasons-panel', 'search-results', 'details-screen', 'player-screen'].some(function (id) { return $(id).classList.contains('active'); });
+    return ['req-panel', 'app-panel', 'seasons-panel', 'search-results', 'details-screen', 'player-screen'].some(function (id) { return $(id).classList.contains('active'); });
 }
 function armBack() {
     try {
@@ -4638,6 +4689,13 @@ function navigate(dir) {
         if (nx) { nx.focus(); try { nx.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
         return;
     }
+    if ($('req-panel').classList.contains('active')) {
+        var ri = qsa('#req-panel input, #req-panel button').filter(function (x) { return x.tabIndex >= 0 && isVisible(x); });
+        if (ri.indexOf(cur) < 0) { if (ri[0]) ri[0].focus(); return; }
+        var rn = pickNext(cur, ri, dir);
+        if (rn) { rn.focus(); try { rn.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+        return;
+    }
     if ($('app-panel').classList.contains('active')) {
         var ai = qsa('#app-panel a[tabindex="0"], #app-panel button[tabindex="0"]').filter(isVisible);
         if (ai.indexOf(cur) < 0) { if (ai[0]) ai[0].focus(); return; }
@@ -4688,6 +4746,10 @@ function tryExitApp() {
 }
 
 function handleBack(typing, act) {
+    if ($('req-panel').classList.contains('active')) {
+        if (typing) { try { act.blur(); } catch (e) {} return; }
+        closeReq(true); return;
+    }
     if ($('app-panel').classList.contains('active')) { closeAppPanel(true); return; }
     if ($('seasons-panel').classList.contains('active')) { closeSeasons(true); return; }
     if (typing) {
@@ -4778,6 +4840,7 @@ function onKeyDown(e) {
     }
 
     if (k === 'Enter' || c === 13) {
+        if (typing && act.closest && act.closest('#req-panel')) { e.preventDefault(); navigate('down'); return; }
         if (act && act.classList && (act.classList.contains('tv-card') || act.classList.contains('episode-card') || act.classList.contains('tv-menu-item'))) {
             e.preventDefault();
             act.click();
@@ -4808,6 +4871,102 @@ function inApp() {
     try { if (/[?&]app=1(?:&|$)/.test(location.search)) { try { localStorage.setItem('tf_inapp', '1'); } catch (e) {} return true; } } catch (e) {}
     try { if (localStorage.getItem('tf_inapp') === '1') return true; } catch (e) {}
     return !!(window.tizen || window.webOS);
+}
+
+/* ---------------------------------------------------------------------
+   📝 طلب فيلم/مسلسل
+   --------------------------------------------------------------------- */
+var LS_REQ = 'tunflix_req_v1';
+var reqType = 'فيلم', reqBusy = false;
+
+function reqStatus(msg, ok) {
+    var el = $('req-status');
+    if (!msg) { el.className = 'req-status'; el.textContent = ''; return; }
+    el.className = 'req-status ' + (ok ? 'ok' : 'bad');
+    el.textContent = msg;
+}
+function openReq() {
+    $('req-panel').classList.add('active');
+    armBack();
+    reqStatus('');
+    try { $('req-title').focus(); } catch (e) {}
+}
+function closeReq(refocus) {
+    $('req-panel').classList.remove('active');
+    try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
+    if (refocus) { var m = qs('.tv-menu-item[data-req]'); if (m && isVisible(m)) m.focus(); }
+}
+function setReqType(t) {
+    reqType = t;
+    qsa('.req-type').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-type') === t); });
+}
+function submitReq() {
+    if (reqBusy) return;
+    var title = $('req-title').value.replace(/\s+/g, ' ').trim();
+    var details = $('req-details').value.replace(/\s+/g, ' ').trim();
+    var contact = $('req-contact').value.trim();
+    if ($('req-hp').value) { reqStatus('✅ تم إرسال طلبك', true); return; }   // بوت: نتصنّعو إنو نجح
+    if (title.length < 2) { reqStatus('⚠️ اكتب اسم الفيلم أو المسلسل', false); try { $('req-title').focus(); } catch (e) {} return; }
+
+    var now = Date.now(), log = lsGet(LS_REQ, []);
+    if (!Array.isArray(log)) log = [];
+    log = log.filter(function (t) { return now - t < 86400000; });
+    if (log.length && now - log[log.length - 1] < 20000) { reqStatus('⏳ استنى شوية قبل الطلب الجاي', false); return; }
+    if (log.length >= 5) { reqStatus('⚠️ وصلت الحد اليومي (5 طلبات). جرّب غدوة', false); return; }
+
+    var source = inApp() ? 'التطبيق/التلفاز' : 'الموقع';
+    reqBusy = true;
+    $('req-submit').disabled = true;
+    $('req-submit').textContent = '⏳ جاري الإرسال...';
+    reqStatus('');
+
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+    var useWorker = !!CONFIG.REQUEST_WORKER_URL, p;
+    if (useWorker) {
+        p = fetch(CONFIG.REQUEST_WORKER_URL, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: title, type: reqType, details: details, contact: contact, source: source }),
+            signal: ctl ? ctl.signal : undefined
+        }).then(function (r) { return r.json().then(function (d) { return !!(r.ok && d && d.ok); }, function () { return false; }); });
+    } else {
+        var fd = new FormData();
+        fd.append('_subject', 'طلب محتوى جديد — ' + source);
+        fd.append('title', title); fd.append('type', reqType);
+        fd.append('details', details); fd.append('contact', contact); fd.append('source', source);
+        if (/@/.test(contact) && /^\S+@\S+\.\S+$/.test(contact)) fd.append('_replyto', contact);
+        p = fetch(CONFIG.REQUEST_FORM_URL, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
+            .then(function (r) { return r.ok; });
+    }
+    p.catch(function () { return false; }).then(function (ok) {
+        clearTimeout(to);
+        reqBusy = false;
+        $('req-submit').disabled = false;
+        $('req-submit').textContent = '📨 إرسال الطلب';
+        if (ok) {
+            log.push(Date.now()); lsSet(LS_REQ, log);
+            $('req-title').value = ''; $('req-details').value = ''; $('req-contact').value = '';
+            reqStatus('✅ وصلنا طلبك! نزيدوه في أقرب وقت', true);
+            setTimeout(function () { if ($('req-panel').classList.contains('active')) closeReq(true); }, 2200);
+        } else {
+            reqStatus('⚠️ صار مشكل. تأكد من الإنترنت وعاود', false);
+        }
+    });
+}
+function setupRequest() {
+    var sb = $('sidebar');
+    if (!qs('.tv-menu-item[data-req]', sb)) {
+        var d = document.createElement('div');
+        d.className = 'tv-menu-item'; d.tabIndex = 0; d.setAttribute('data-req', '1');
+        d.innerHTML = '<i class="fa-solid fa-circle-plus"></i><span></span>';
+        d.lastChild.textContent = 'اطلب فيلم';
+        d.addEventListener('click', openReq);
+        sb.appendChild(d);
+    }
+    $('req-close').addEventListener('click', function () { closeReq(true); });
+    $('req-panel').addEventListener('click', function (e) { if (e.target === this) closeReq(true); });
+    $('req-submit').addEventListener('click', submitReq);
+    qsa('.req-type').forEach(function (b) { b.addEventListener('click', function () { setReqType(b.getAttribute('data-type')); }); });
 }
 
 function openAppPanel() {
@@ -4916,6 +5075,7 @@ function bindUi() {
 buildLayout();
 initPlayer();bindUi();
 setupAppPromo();
+setupRequest();
 registerTvKeys();
 updateTime();
 setInterval(updateTime, 1000);
