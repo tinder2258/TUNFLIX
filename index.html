@@ -1484,6 +1484,7 @@
     .app-btn { display: none; position: relative; overflow: hidden; flex-shrink: 0; align-items: center; gap: 10px; margin-inline-end: 22px; padding: 6px 8px; padding-inline-end: 22px; border-radius: 40px; border: 2px solid rgba(229,9,20,0.75); background: rgba(229,9,20,0.14); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform 0.2s, background 0.2s, border-color 0.2s; }
     .app-btn.show { display: flex; }
     .req-btn { display: flex; flex-shrink: 0; align-items: center; gap: 10px; margin-inline-end: 16px; padding: 6px 8px; padding-inline-end: 22px; border-radius: 40px; border: 2px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.1); color: #fff; font-family: 'Changa', sans-serif; font-size: 17px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform 0.2s, background 0.2s, border-color 0.2s; }
+    .lbl-short { display: none; }
     .req-btn-ico { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #e50914; font-size: 16px; }
     .req-btn:hover, .req-btn:focus { transform: scale(1.08); background: #e50914; border-color: #fff; box-shadow: 0 0 28px rgba(229,9,20,0.8); outline: none; }
     .req-btn:hover .req-btn-ico, .req-btn:focus .req-btn-ico { background: #fff; color: #e50914; }
@@ -1580,6 +1581,15 @@
     }
     @media (min-width: 821px) and (max-height: 600px) { .app-box { padding: 10px 20px 12px; } .app-top { margin-bottom: 6px; } .app-qr { width: 144px; height: 144px; } .app-card { gap: 7px; padding-top: 8px; padding-bottom: 12px; } .app-name { margin-top: 4px; } .app-other { margin-top: 8px; padding: 6px 14px; } }
     .tv-logo { white-space: nowrap; flex-shrink: 0; }
+    @media (max-width: 560px) {
+        .tv-header { column-gap: 6px; }
+        .tv-logo { font-size: 18px; gap: 6px; }
+        .lbl-long { display: none; }
+        .lbl-short { display: inline; }
+        .req-btn, .app-btn { padding: 3px 3px; padding-inline-end: 10px; font-size: 12px; gap: 5px; }
+        .req-btn-ico, .app-btn-ico { width: 24px; height: 24px; font-size: 11px; }
+        .app-btn { margin-inline-start: 0; }
+    }
     .tv-search, .search-input { min-width: 0; } .search-btn, .tv-time { flex-shrink: 0; }
     @media (min-width: 821px) and (max-width: 1100px) { .tv-header { padding: 0 32px; } .tv-search { margin: 0 20px; } }
     /* في الهاتف ما ينجمش يصوّر شاشتو: نخبّيو الـ QR ويبقى زر التحميل */
@@ -1614,8 +1624,8 @@
             </button>
         </div>
         
-        <button class="req-btn" id="req-btn" tabindex="0" title="اطلب فيلم ولا مسلسل"><span class="req-btn-ico"><i class="fa-solid fa-circle-plus"></i></span><span>اطلب فيلم</span></button>
-        <button class="app-btn" id="app-btn" tabindex="0" title="حمّل التطبيق"><span class="app-btn-ico"><i class="fa-solid fa-download"></i></span><span>حمّل التطبيق</span></button>
+        <button class="req-btn" id="req-btn" tabindex="0" title="اطلب فيلم ولا مسلسل"><span class="req-btn-ico"><i class="fa-solid fa-circle-plus"></i></span><span class="lbl-long">اطلب فيلم</span><span class="lbl-short">اطلب</span></button>
+        <button class="app-btn" id="app-btn" tabindex="0" title="حمّل التطبيق"><span class="app-btn-ico"><i class="fa-solid fa-download"></i></span><span class="lbl-long">حمّل التطبيق</span><span class="lbl-short">التطبيق</span></button>
         <div class="tv-time" id="current-time">12:30</div>
     </div>
     
@@ -1687,6 +1697,14 @@
                 <button class="seasons-close" id="seasons-close" tabindex="0" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="seasons-list" id="seasons-list"></div>
+        </div>
+    </div>
+
+    <div class="req-popup" id="iab-popup" role="alertdialog">
+        <div class="req-popup-box ok" id="iab-box">
+            <div class="req-popup-ico">🌐</div>
+            <div class="req-popup-msg">للحصول على أفضل تجربة، المرجو فتح الموقع في متصفح Chrome أو أي متصفح آخر من الثلاث نقاط ⋮ في الأعلى</div>
+            <button type="button" class="req-submit req-popup-ok" id="iab-ok" tabindex="0">حسنا</button>
         </div>
     </div>
 
@@ -5111,6 +5129,20 @@ buildLayout();
 initPlayer();bindUi();
 setupAppPromo();
 setupRequest();
+
+/* 🌐 متصفح داخلي (Instagram / Facebook / TikTok ...): نوصّيو يحل الموقع في Chrome */
+(function () {
+    var ua = navigator.userAgent || '';
+    if (!/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|Twitter|LinkedInApp|Pinterest/i.test(ua)) return;
+    try { if (inApp()) return; } catch (e) {}
+    try { if (sessionStorage.getItem('tf_iab_seen') === '1') return; } catch (e) {}
+    var pop = document.getElementById('iab-popup'), ok = document.getElementById('iab-ok');
+    if (!pop || !ok) return;
+    function close() { pop.classList.remove('active'); try { sessionStorage.setItem('tf_iab_seen', '1'); } catch (e) {} }
+    ok.addEventListener('click', close);
+    pop.addEventListener('click', function (e) { if (e.target === pop) close(); });
+    setTimeout(function () { pop.classList.add('active'); }, 600);
+})();
 registerTvKeys();
 updateTime();
 setInterval(updateTime, 1000);
