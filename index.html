@@ -3081,6 +3081,32 @@ function episodeTotal(eps) {
     return n;
 }
 
+/* ---------------------------------------------------------------------
+   🎞️ Worker متعدد الحلقات: كان الـ Worker عندو /list بأكثر من حلقة، المحتوى يتعامل كمسلسل (مش فيلم)
+   --------------------------------------------------------------------- */
+var workerListCache = {};
+function expandWorkerEpisodes(eps, cb) {
+    if (!eps || eps.length !== 1 || !eps[0].worker) { cb(eps); return; }
+    var w = eps[0].worker;
+    function build(nums) {
+        if (!nums || nums.length < 2) { cb(eps); return; }
+        cb(nums.map(function (n) { return { id: n, title: 'الحلقة ' + n, baseURL: w, worker: w, workerEp: n, isDirectUrl: false }; }));
+    }
+    if (workerListCache.hasOwnProperty(w)) { build(workerListCache[w]); return; }
+    showMiniLoader('المرجو الانتظار قليلا...');
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 7000);
+    fetch(w + '/list', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error('list ' + r.status); return r.json(); })
+        .then(function (d) {
+            clearTimeout(to); hideMiniLoader();
+            var nums = ((d && d.episodes) || []).map(Number).filter(function (n) { return isFinite(n) && n > 0; }).sort(function (a, b) { return a - b; });
+            workerListCache[w] = nums;
+            build(nums);
+        })
+        .catch(function () { clearTimeout(to); hideMiniLoader(); cb(eps); });
+}
+
 function setEpisodes(episodes, movie, emptyMsg) {
     if (currentMovie !== movie) return;
     if (!heroFrame && movie.heroVideo && $('details-screen').classList.contains('active') && !isPlayerActive()) scheduleHeroTrailer(movie);
@@ -3326,7 +3352,7 @@ function showDetails(movie) {
     focusEl($('btn-play'));
     scheduleHeroTrailer(movie);
 
-    function fromMain(msg) { setEpisodes(extractEpisodesFromContent(movie.content), movie, msg); }
+    function fromMain(msg) { expandWorkerEpisodes(extractEpisodesFromContent(movie.content), function (list) { setEpisodes(list, movie, msg); }); }
 
     if (data.watchPageUrl) {
         showMiniLoader('المرجو الانتظار قليلا...');
@@ -3334,7 +3360,7 @@ function showDetails(movie) {
             hideMiniLoader();
             if (currentMovie !== movie) return;
             var eps = content ? extractEpisodesFromContent(content) : [];
-            if (eps.length) setEpisodes(eps, movie);
+            if (eps.length) expandWorkerEpisodes(eps, function (list) { setEpisodes(list, movie); });
             else fromMain('⚠️ هذا المحتوى غير متاح');
         });
     } else {
@@ -3573,11 +3599,11 @@ function playWorkerEpisode(ep, token, onDone, quiet) {
         if (token !== playToken) return;
         var ctl = ('AbortController' in window) ? new AbortController() : null;
         var to = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
-        fetch(ep.worker + '/token', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        fetch(ep.worker + '/token' + (ep.workerEp ? '?ep=' + ep.workerEp : ''), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
             .then(function (r) { clearTimeout(to); if (!r.ok) throw new Error('token ' + r.status); return r.json(); })
             .then(function (d) {
                 if (token !== playToken) return;
-                var url = ep.worker + '/play?t=' + encodeURIComponent(d.token) + '&ts=' + d.ts + (direct ? '&direct=1' : '');
+                var url = ep.worker + '/play?t=' + encodeURIComponent(d.token) + '&ts=' + d.ts + (ep.workerEp ? '&ep=' + ep.workerEp : '') + (direct ? '&direct=1' : '');
                 if (direct) noReferrer();
                 load(url);
             })
