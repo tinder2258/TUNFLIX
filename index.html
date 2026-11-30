@@ -2957,19 +2957,16 @@ function extractEpisodesFromContent(content) {
         return [{ id: 1, title: 'فيلم', baseURL: wk[1], worker: wk[1].replace(/\/+$/, ''), isDirectUrl: false }];
     }
 
-    // أزرار الحلقات: ترتيب الخصائص ما يهمش، والرقم ينجم يكون في الزر أو في خاصية أو بعد الزر
-    var pb = /<button\b[^>]*\bdata-embed-url\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/button>/gi, lastNum = 0;
-    while ((m = pb.exec(content)) !== null) {
-        var bu = decodeEntities(m[1]);
-        if (!bu || bu.length <= 20) continue;
-        var tag = m[0].slice(0, m[0].indexOf('>') + 1), inner = m[2].replace(/<[^>]*>/g, ' ');
-        var after = content.slice(pb.lastIndex, pb.lastIndex + 160).split(/<button\b/i)[0].replace(/<[^>]*>/g, ' ');
-        var nm = tag.match(/data-embed-id\s*=\s*["'](\d+)["']/i) || tag.match(/data-(?:ep|episode|num|number)\s*=\s*["'](\d+)["']/i)
-              || inner.match(/(?:EP|E|الحلقة|حلقة|episode)\s*[:\-#]?\s*(\d+)/i) || inner.match(/(\d+)/)
-              || after.match(/(?:EP|E|الحلقة|حلقة|episode)\s*[:\-#]?\s*(\d+)/i);
-        var num = nm ? parseInt(nm[1], 10) : lastNum + 1;
-        lastNum = num;
-        episodes.push({ id: num, title: 'الحلقة ' + num, baseURL: bu, isDirectUrl: true });
+    var p1 = /<button[^>]+class=["']watchButton["'][^>]+data-embed-url=["']([^"']+)["'][^>]*>[\s\S]*?EP\s*(\d+)/gi;
+    while ((m = p1.exec(content)) !== null) {
+        if (m[1] && m[1].length > 20) episodes.push({ id: parseInt(m[2], 10), title: 'الحلقة ' + parseInt(m[2], 10), baseURL: decodeEntities(m[1]), isDirectUrl: true });
+    }
+
+    if (!episodes.length) {
+        var p2 = /<button[^>]+data-embed-id=["'](\d+)["'][^>]+data-embed-url=["']([^"']+)["'][^>]*>/gi;
+        while ((m = p2.exec(content)) !== null) {
+            if (m[2] && m[2].length > 20) episodes.push({ id: parseInt(m[1], 10), title: 'الحلقة ' + parseInt(m[1], 10), baseURL: decodeEntities(m[2]), isDirectUrl: true });
+        }
     }
 
     if (!episodes.length) {
@@ -2982,13 +2979,9 @@ function extractEpisodesFromContent(content) {
         for (var a = 0; a < arrPatterns.length && !episodes.length; a++) {
             var am = content.match(arrPatterns[a]);
             if (!am || !am[1]) continue;
-            var objs = am[1].match(/\{[^{}]*\}/g) || [], oi;
-            for (oi = 0; oi < objs.length; oi++) {
-                var o = objs[oi];
-                var oid = o.match(/\bid\s*:\s*["']?(\d+)/i), ot = o.match(/\btitle\s*:\s*["']([^"']*)["']/i), ou = o.match(/\bbaseURL\s*:\s*["']([^"']*)["']/i);
-                if (!ou || ou[1].length <= 20 || ou[1] === 'LLLLLLL') continue;
-                var onum = oid ? parseInt(oid[1], 10) : oi + 1;
-                episodes.push({ id: onum, title: (ot && ot[1]) || ('الحلقة ' + onum), baseURL: ou[1], isDirectUrl: false });
+            var ep = /\{\s*id\s*:\s*(\d+)\s*,\s*title\s*:\s*["']([^"']*)["']\s*,\s*baseURL\s*:\s*["']([^"']*)["']\s*\}/gi, em;
+            while ((em = ep.exec(am[1])) !== null) {
+                if (em[3] && em[3].length > 20 && em[3] !== 'LLLLLLL') episodes.push({ id: parseInt(em[1], 10), title: em[2], baseURL: em[3], isDirectUrl: false });
             }
         }
     }
@@ -3014,17 +3007,9 @@ function extractEpisodesFromContent(content) {
         });
     }
 
-    // نحذف فقط المكرر الحقيقي (نفس الرابط). كان في حلقتين لهم نفس الرقم نحافظو على الثنتين
-    var seen = {}, uniq = [], cnt = {};
-    episodes.forEach(function (e, i) {
-        if (seen[e.baseURL]) return;
-        seen[e.baseURL] = 1;
-        e._o = i;
-        cnt[e.id] = (cnt[e.id] || 0) + 1;
-        if (cnt[e.id] > 1) e.title = e.title + ' (' + cnt[e.id] + ')';
-        uniq.push(e);
-    });
-    uniq.sort(function (a, b) { return (a.id - b.id) || (a._o - b._o); });
+    var seen = {}, uniq = [];
+    episodes.forEach(function (e) { if (!seen[e.id]) { seen[e.id] = 1; uniq.push(e); } });
+    uniq.sort(function (a, b) { return a.id - b.id; });
     return uniq;
 }
 
