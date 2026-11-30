@@ -4165,20 +4165,6 @@ function initPlayer() {
             }
         } catch (e) {}
     };
-    // 📱 نقرتين على جنب الشاشة = تقديم/رجوع 10 ثواني (كيما نتفلكس)
-    (function () {
-        var lastT = 0, lastX = 0, box = $('player-container');
-        box.addEventListener('touchend', function (e) {
-            if (!isPhoneUI() || !e.changedTouches.length) return;
-            var t = Date.now(), x = e.changedTouches[0].clientX;
-            if (t - lastT < 320 && Math.abs(x - lastX) < 90) {
-                var w = window.innerWidth;
-                if (x < w * 0.4) { seek(-10); showNotification('⏪ -10'); }
-                else if (x > w * 0.6) { seek(10); showNotification('⏩ +10'); }
-                lastT = 0;
-            } else { lastT = t; lastX = x; }
-        }, { passive: true });
-    })();
     document.addEventListener('webkitfullscreenchange', placeOverlays);
     document.addEventListener('fullscreenchange', function () {
         placeOverlays();
