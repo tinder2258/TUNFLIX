@@ -17,26 +17,22 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" class="ext-css" media="print" onload="this.media='all'">
     <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;700;800&display=swap" rel="stylesheet" class="ext-css" media="print" onload="this.media='all'">
     
-    <style>
-        * {
+    <style>        * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
         body {
             background: #000;
             color: #fff;
             font-family: 'Changa', Arial, sans-serif;
             overflow: hidden;
         }
-        
         #tv-app {
             width: 100vw;
             height: 100vh;
             position: relative;
         }
-        
         .tv-header {
             position: fixed;
             top: 0;
@@ -50,7 +46,6 @@
             padding: 0 60px;
             z-index: 100;
         }
-        
         .tv-logo {
             font-size: 36px;
             font-weight: 900;
@@ -58,7 +53,6 @@
             text-shadow: 0 0 20px rgba(229, 9, 20, 0.5);
             cursor: pointer;
         }
-        
         .tv-search {
             display: flex;
             align-items: center;
@@ -67,18 +61,13 @@
             max-width: 500px;
             margin: 0 40px;
         }
-        
-		
-		
-		
 		.tv-card:focus, .episode-card:focus, .control-btn:focus {
     transform: scale(1.15);
-    border: 5px solid #e50914; /* أحمر أوضح من الأبيض */
+    border: 5px solid #e50914; 
     box-shadow: 0 0 50px rgba(229, 9, 20, 1);
     outline: none;
     z-index: 100;
 }
-		
         .search-input {
             flex: 1;
             background: rgba(255, 255, 255, 0.1);
@@ -91,17 +80,14 @@
             transition: 0.3s;
             outline: none;
         }
-        
         .search-input:focus {
             background: rgba(255, 255, 255, 0.15);
             border-color: #e50914;
             box-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
         }
-        
         .search-input::placeholder {
             color: rgba(255, 255, 255, 0.5);
         }
-        
         .search-btn {
             background: #e50914;
             border: none;
@@ -116,7 +102,6 @@
             align-items: center;
             justify-content: center;
         }
-        
         .search-btn:hover,
         .search-btn:focus {
             background: #ff0a16;
@@ -124,12 +109,10 @@
             box-shadow: 0 0 20px rgba(229, 9, 20, 0.6);
             outline: none;
         }
-        
         .tv-time {
             font-size: 24px;
             color: #ccc;
         }
-        
         .search-results {
             position: fixed;
             top: 100px;
@@ -146,33 +129,27 @@
             overflow-y: auto;
             border: 2px solid #e50914;
         }
-        
         .search-results.active {
             display: block;
         }
-        
         .search-results::-webkit-scrollbar {
             width: 8px;
         }
-        
         .search-results::-webkit-scrollbar-thumb {
             background: #e50914;
             border-radius: 10px;
         }
-        
         .search-results-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
         }
-        
         .search-results-title {
             font-size: 24px;
             font-weight: 700;
             color: #e50914;
         }
-        
         .close-search {
             background: transparent;
             border: none;
@@ -181,18 +158,15 @@
             cursor: pointer;
             transition: 0.3s;
         }
-        
         .close-search:hover {
             color: #e50914;
             transform: scale(1.2);
         }
-        
         .search-results-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
             gap: 20px;
         }
-        
         .tv-sidebar {
             position: fixed;
             left: 0;
@@ -204,16 +178,13 @@
             z-index: 50;
             overflow-y: auto;
         }
-        
         .tv-sidebar::-webkit-scrollbar {
             width: 6px;
         }
-        
         .tv-sidebar::-webkit-scrollbar-thumb {
             background: #e50914;
             border-radius: 10px;
         }
-        
         .tv-menu-item {
             padding: 20px 30px;
             margin-bottom: 15px;
@@ -227,17 +198,14 @@
             background: transparent;
             border: 3px solid transparent;
         }
-        
         .tv-menu-item.active {
             background: #e50914;
             border-color: #fff;
         }
-        
         .tv-menu-item i {
             font-size: 28px;
             width: 40px;
         }
-        
         .tv-menu-item:hover,
         .tv-menu-item:focus {
             background: #e50914;
@@ -246,7 +214,6 @@
             box-shadow: 0 0 30px rgba(229, 9, 20, 0.6);
             outline: none;
         }
-        
         .tv-content {
             position: absolute;
             right: 0;
@@ -257,27 +224,22 @@
             overflow-y: auto;
             scroll-behavior: smooth;
         }
-        
         .tv-content::-webkit-scrollbar {
             width: 8px;
         }
-        
         .tv-content::-webkit-scrollbar-thumb {
             background: #e50914;
             border-radius: 10px;
         }
-        
         .tv-row {
             margin-bottom: 60px;
         }
-        
         .tv-row-title {
             font-size: 28px;
             font-weight: 700;
             margin-bottom: 25px;
             color: #fff;
         }
-        
         .tv-row-content {
             display: flex;
             flex-wrap: nowrap;
@@ -288,16 +250,13 @@
             margin: -24px -24px 0;
             scroll-behavior: smooth;
         }
-        
         .tv-row-content::-webkit-scrollbar {
             height: 6px;
         }
-        
         .tv-row-content::-webkit-scrollbar-thumb {
             background: #e50914;
             border-radius: 10px;
         }
-        
       .tv-card {
     min-width: 280px;
     max-width: 280px;
@@ -311,8 +270,6 @@
     flex-shrink: 0;
     background: #1a1a1a;
 }
-
-/* 🔥 التصنيفات على الكروت */
 .tv-card-categories {
     position: absolute;
     top: 10px;
@@ -324,7 +281,6 @@
     z-index: 2;
     pointer-events: none;
 }
-
 .tv-card-category-badge {
     background: rgba(229, 9, 20, 0.95);
     color: #fff;
@@ -338,23 +294,18 @@
     border: 1px solid rgba(255, 255, 255, 0.3);
     transition: 0.3s;
 }
-
 .tv-card-category-badge.category-trending {
     background: rgba(255, 165, 0, 0.95);
 }
-
 .tv-card-category-badge.category-ramadan {
     background: rgba(138, 43, 226, 0.95);
 }
-
 .tv-card-category-badge.category-tunisian {
     background: rgba(34, 139, 34, 0.95);
 }
-
 .tv-card-category-badge.category-latest {
     background: rgba(0, 191, 255, 0.95);
 }
-
 .tv-card:hover,
 .tv-card:focus {
     transform: scale(1.15);
@@ -363,18 +314,15 @@
     z-index: 10;
     outline: none;
 }
-
 .tv-card:hover .tv-card-category-badge,
 .tv-card:focus .tv-card-category-badge {
     transform: scale(1.05);
 }
-
 .tv-card img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
-
 .tv-card-info {
     position: absolute;
     bottom: 0;
@@ -382,23 +330,19 @@
     right: 0;
     padding: 20px;
     background: linear-gradient(transparent, rgba(0,0,0,0.95));
-    /* 🔥 تغيير: إظهار دائماً */
     opacity: 1;
     transition: 0.3s;
 }
-
 .tv-card:hover .tv-card-info,
 .tv-card:focus .tv-card-info {
     background: linear-gradient(transparent, rgba(0,0,0,1));
     padding-bottom: 30px;
 }
-
 .tv-card-title {
     font-size: 18px;
     font-weight: 700;
     margin-bottom: 5px;
     color: #fff;
-    /* 🔥 جديد: قص النص الطويل */
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -406,12 +350,10 @@
     text-overflow: ellipsis;
     line-height: 1.3;
 }
-
 .tv-card-meta {
     font-size: 14px;
     color: #aaa;
 }
-
 .tv-card-play {
     position: absolute;
     top: 50%;
@@ -427,20 +369,15 @@
     transition: 0.3s;
     box-shadow: 0 0 30px rgba(229, 9, 20, 0.6);
 }
-
 .tv-card-play i {
     font-size: 36px;
     margin-right: -5px;
     color: #fff;
 }
-
 .tv-card:hover .tv-card-play,
 .tv-card:focus .tv-card-play {
     transform: translate(-50%, -50%) scale(1);
 }
-        
-      
-        
         .tv-loader {
             position: fixed;
             top: 0;
@@ -454,7 +391,6 @@
             justify-content: center;
             z-index: 9999;
         }
-        
         .tv-loader-spinner {
             width: 80px;
             height: 80px;
@@ -464,7 +400,6 @@
             animation: spin 1s linear infinite;
             margin-bottom: 20px;
         }
-        
         .tv-loader-text {
             font-size: 24px;
             color: #e50914;
@@ -473,23 +408,19 @@
             max-width: 600px;
             padding: 0 20px;
         }
-        
         .tv-loader-subtitle {
             font-size: 16px;
             color: #999;
             margin-top: 15px;
             text-align: center;
         }
-        
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
-        
         @keyframes pulse {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.5; }
         }
-        
         .details-screen {
             position: fixed;
             top: 0;
@@ -501,11 +432,9 @@
             display: none;
             overflow-y: auto;
         }
-        
         .details-screen.active {
             display: block;
         }
-        
         .details-hero {
             position: relative;
             height: 65vh;
@@ -514,7 +443,6 @@
             background-position: center;
             margin-top: 0;
         }
-        
         .details-hero::before {
             content: '';
             position: absolute;
@@ -524,7 +452,6 @@
             height: 100%;
             background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.9));
         }
-        
         .details-content {
             position: absolute;
             bottom: 0;
@@ -533,7 +460,6 @@
             padding: 60px;
             z-index: 2;
         }
-        
         .details-back-btn {
             position: absolute;
             top: 20px;
@@ -552,7 +478,6 @@
             transition: 0.3s;
             z-index: 3;
         }
-        
         .details-back-btn:hover,
         .details-back-btn:focus {
             background: #e50914;
@@ -560,14 +485,12 @@
             box-shadow: 0 0 30px rgba(229, 9, 20, 0.8);
             outline: none;
         }
-        
         .details-title {
             font-size: 48px;
             font-weight: 900;
             margin-bottom: 15px;
             text-shadow: 0 2px 10px rgba(0,0,0,0.8);
         }
-        
         .details-meta {
             display: flex;
             gap: 20px;
@@ -575,13 +498,11 @@
             font-size: 18px;
             color: #ccc;
         }
-        
         .details-meta span {
             display: flex;
             align-items: center;
             gap: 8px;
         }
-        
         .details-description {
             font-size: 20px;
             line-height: 1.6;
@@ -589,12 +510,10 @@
             margin-bottom: 30px;
             color: #ddd;
         }
-        
         .details-buttons {
             display: flex;
             gap: 20px;
         }
-        
         .btn-play,
         .btn-trailer {
             padding: 20px 50px;
@@ -609,12 +528,10 @@
             align-items: center;
             gap: 15px;
         }
-        
         .btn-play {
             background: #e50914;
             color: #fff;
         }
-        
         .btn-play:hover,
         .btn-play:focus {
             background: #ff0a16;
@@ -622,36 +539,30 @@
             box-shadow: 0 0 30px rgba(229, 9, 20, 0.6);
             outline: none;
         }
-        
         .btn-trailer {
             background: rgba(255, 255, 255, 0.2);
             color: #fff;
             border: 2px solid #fff;
         }
-        
         .btn-trailer:hover,
         .btn-trailer:focus {
             background: rgba(255, 255, 255, 0.3);
             outline: none;
         }
-        
         .episodes-section {
             padding: 60px;
             background: #0a0a0a;
         }
-        
         .episodes-title {
             font-size: 32px;
             font-weight: 700;
             margin-bottom: 30px;
         }
-        
         .episodes-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             gap: 25px;
         }
-        
         .episode-card {
             background: #1a1a1a;
             border-radius: 12px;
@@ -660,7 +571,6 @@
             transition: 0.3s;
             border: 3px solid transparent;
         }
-        
         .episode-card:hover,
         .episode-card:focus {
             border-color: #e50914;
@@ -668,36 +578,30 @@
             box-shadow: 0 0 30px rgba(229, 9, 20, 0.5);
             outline: none;
         }
-        
         .episode-thumbnail {
             width: 100%;
             height: 180px;
             object-fit: cover;
             background: #1a1a1a;
         }
-        
         .episode-info {
             padding: 20px;
         }
-        
         .episode-number {
             font-size: 18px;
             font-weight: 700;
             color: #e50914;
             margin-bottom: 8px;
         }
-        
         .episode-title {
             font-size: 20px;
             font-weight: 700;
             margin-bottom: 10px;
         }
-        
         .episode-duration {
             font-size: 14px;
             color: #888;
         }
-        
         .player-screen {
             position: fixed;
             top: 0;
@@ -709,11 +613,9 @@
             display: none;
             flex-direction: column;
         }
-        
         .player-screen.active {
             display: flex;
         }
-        
         .player-header {
             height: 80px;
             min-height: 80px;
@@ -724,7 +626,6 @@
             gap: 30px;
             transition: opacity 0.3s;
         } 
-        
         .player-back-btn {
             width: 60px;
             height: 60px;
@@ -739,20 +640,17 @@
             justify-content: center;
             transition: 0.3s;
         }
-        
         .player-back-btn:hover,
         .player-back-btn:focus {
             background: #e50914;
             transform: scale(1.1);
             outline: none;
         }
-        
         .player-title {
             font-size: 24px;
             font-weight: 700;
             flex: 1;
         }
-        
         .player-container {
             flex: 1;
             display: flex;
@@ -763,7 +661,6 @@
             min-height: 0;
             overflow: hidden;
         }
-        
         .player-video {
             width: 100%;
             height: 100%;
@@ -772,7 +669,6 @@
             object-fit: contain;
             background: #000;
         }
-        
         .player-controls {
             position: absolute;
             bottom: 0;
@@ -783,7 +679,6 @@
             transition: opacity 0.3s;
             direction: ltr;
         } 
-        
         .progress-bar {
             width: 100%;
             height: 10px;
@@ -793,7 +688,6 @@
             cursor: pointer;
             position: relative;
         }
-        
         .progress-filled {
             height: 100%;
             background: #e50914;
@@ -801,7 +695,6 @@
             width: 0%;
             transition: width 0.1s;
         }
-        
         .controls-row {
             display: flex;
             align-items: center;
@@ -809,14 +702,12 @@
             gap: 30px;
             margin-bottom: 15px;
         }
-        
         .controls-left,
         .controls-right {
             display: flex;
             align-items: center;
             gap: 25px;
         }
-        
         .control-btn {
             background: transparent;
             border: none;
@@ -826,20 +717,17 @@
             transition: 0.2s;
             padding: 10px;
         }
-        
         .control-btn:hover,
         .control-btn:focus {
             color: #e50914;
             transform: scale(1.3);
             outline: none;
         }
-        
         .time-display {
             font-size: 18px;
             color: #ccc;
             min-width: 120px;
         }
-        
         .speed-selector {
             background: rgba(255, 255, 255, 0.15);
             border: 2px solid rgba(255, 255, 255, 0.3);
@@ -851,7 +739,6 @@
             cursor: pointer;
             transition: 0.3s;
         }
-        
         .speed-selector:hover,
         .speed-selector:focus {
             background: rgba(229, 9, 20, 0.9);
@@ -859,7 +746,6 @@
             transform: scale(1.05);
             outline: 3px solid #e50914;
         }
-        
         .episode-navigation {
             display: none;
             align-items: center;
@@ -867,11 +753,9 @@
             gap: 20px;
             padding: 10px 0;
         }
-        
         .episode-navigation.show {
             display: flex;
         }
-        
         .prev-episode-btn,
         .next-episode-btn {
             background: rgba(229, 9, 20, 0.9);
@@ -888,7 +772,6 @@
             align-items: center;
             gap: 8px;
         }
-        
         .prev-episode-btn:hover,
         .prev-episode-btn:focus,
         .next-episode-btn:hover,
@@ -897,7 +780,6 @@
             transform: scale(1.05);
             outline: none;
         }
-        
         .tv-notification {
             position: fixed;
             top: 100px;
@@ -914,12 +796,10 @@
             text-align: center;
             max-width: 90%;
         }
-        
         .tv-notification.show {
             transform: translateX(-50%) translateY(0);
             opacity: 1;
         }
-
         .tv-hint {
             position: fixed;
             bottom: 30px;
@@ -932,14 +812,12 @@
             border: 1px solid #333;
             z-index: 10;
         }
-        
         .empty-message {
             color: #888;
             padding: 40px 20px;
             text-align: center;
             font-size: 18px;
         }
-        
         .mini-loader {
             position: fixed;
             top: 50%;
@@ -955,11 +833,9 @@
             gap: 15px;
             border: 2px solid #e50914;
         }
-        
         .mini-loader.show {
             display: flex;
         }
-        
         .mini-loader-spinner {
             width: 50px;
             height: 50px;
@@ -968,26 +844,11 @@
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
         }
-        
         .mini-loader-text {
             color: #e50914;
             font-size: 18px;
             font-weight: 700;
         }
-		
-	
-		
-		
-		
-		
-		
-		
-		
-		
-		
-		
-
-        /* ===== إضافات التلفاز ===== */
         .tv-header { padding: 0 60px; }
         .player-header, .player-controls { transition: opacity 0.3s; }
         .player-screen.controls-hidden .player-header,
@@ -995,22 +856,17 @@
         .player-screen.controls-hidden { cursor: none; }
         .player-container:focus { outline: none; }
         .player-container iframe { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
-
         .tv-card.no-poster { background: linear-gradient(160deg, #3a0a10 0%, #151515 70%); }
         .tv-card-fallback { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 90px; color: rgba(255,255,255,0.12); }
-
         .tv-row.expanded .tv-row-content { flex-wrap: wrap; overflow: visible; margin: 0; padding: 30px 24px; }
         .tv-row.expanded .tv-row-content .tv-card { margin-bottom: 10px; }
-
         .search-results-grid .tv-card { min-width: 0; max-width: none; width: 100%; }
         .close-search:focus { color: #e50914; transform: scale(1.3); outline: none; }
-
         .retry-btn { margin-top: 30px; padding: 18px 50px; background: #e50914; color: #fff; border: 3px solid transparent; border-radius: 12px; font-size: 22px; font-weight: 700; font-family: 'Changa', sans-serif; cursor: pointer; }
         .retry-btn:focus, .retry-btn:hover { border-color: #fff; box-shadow: 0 0 30px rgba(229,9,20,0.8); outline: none; }
         .tv-hint { transition: opacity 1s; }
         .episode-card:focus { z-index: 5; }
         #btn-play:focus, #btn-trailer:focus { border: 3px solid #fff; }
-        /* ترتيب الطبقات: الفيديو (0) ثم التعتيم (1) ثم النص والأزرار (2+) */
         .details-hero { isolation: isolate; overflow: hidden; z-index: 0; }
         .details-hero::before { z-index: 1; pointer-events: none; }
         .hero-trailer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; border: 0; z-index: 0; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; }
@@ -1020,8 +876,6 @@
             .hero-sound-btn { position: absolute; bottom: 60px; left: 60px; width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,0.55); border: 2px solid rgba(255,255,255,0.7); color: #fff; font-size: 26px; cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 3; transition: 0.2s; }
         .hero-sound-btn:hover, .hero-sound-btn:focus { transform: scale(1.15); border-color: #fff; background: rgba(229,9,20,0.9); box-shadow: 0 0 30px rgba(229,9,20,0.7); outline: none; }
         .time-display { min-width: 160px; }
-    
-        /* ===== 📱 الهاتف (الشاشات الصغيرة). التلفاز (960px وفوق) ما يتأثرش ===== */
         .player-screen { height: 100dvh; }
         @media (max-width: 820px) {
             .tv-hint { display: none !important; }
@@ -1076,7 +930,6 @@
             .prev-episode-btn, .next-episode-btn { padding: 8px 14px; font-size: 14px; }
             .tv-notification { top: 70px; font-size: 16px; padding: 12px 20px; }
         }
-    
         .btn-seasons { padding: 20px 40px; border: 2px solid #fff; border-radius: 10px; background: rgba(255,255,255,0.2); color: #fff; font-size: 22px; font-weight: 700; font-family: 'Changa', sans-serif; cursor: pointer; transition: 0.3s; align-items: center; gap: 15px; }
         .btn-seasons:hover, .btn-seasons:focus { background: rgba(229,9,20,0.9); transform: scale(1.05); box-shadow: 0 0 30px rgba(229,9,20,0.6); outline: none; }
         .seasons-panel { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); z-index: 9999; display: none; align-items: center; justify-content: center; }
@@ -1098,7 +951,6 @@
         .pause-story { font-size: 20px; line-height: 1.6; color: #ddd; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
         .pause-brand { text-align: center; font-size: 20px; font-weight: 700; color: #fff; }
         .pause-brand b { color: #e50914; font-weight: 900; letter-spacing: 1px; }
-        /* ⏸ تأثير الـ pause: تعتيم + blur + أيقونة متحركة */
         .pause-overlay { background: radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.75) 100%), linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0.3) 100%); }
         .pause-overlay.show .pause-main { animation: pauseSlide 0.5s ease both; }
         @keyframes pauseSlide { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1115,9 +967,6 @@
             .pause-label { font-size: 14px; }
             .pause-brand { font-size: 15px; }
         }
-
-        /* ===== 🎞️ نافذة المواسم (بالصور) ===== */
-        /* بلا blur: يرزّن الأجهزة الضعيفة */
         .seasons-panel { background: rgba(0,0,0,0.94); }
         .seasons-box { width: 94%; max-width: 1250px; max-height: 88vh; max-height: 88dvh; padding: 26px 30px 34px; background: #0f0f0f; border: 1px solid #2a2a2a; border-radius: 18px; box-shadow: 0 20px 80px rgba(0,0,0,0.9); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
         .seasons-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
@@ -1134,8 +983,6 @@
         .season-badge { position: absolute; top: 8px; right: 8px; background: #e50914; color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; z-index: 2; }
         .season-item.current { border-color: #e50914; background: #1a1a1a; }
         .season-item:hover, .season-item:focus { border-color: #fff; background: #1a1a1a; transform: scale(1.06); box-shadow: 0 0 36px rgba(229,9,20,0.75); outline: none; z-index: 3; }
-
-        /* ===== 📱 تجربة الهاتف (على طريقة نتفلكس) ===== */
         html, body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
         @media (max-width: 820px) {
             #tv-app { height: 100dvh; }
@@ -1217,8 +1064,6 @@
             .pause-title { font-size: 22px; }
             .pause-story { -webkit-line-clamp: 2; font-size: 13px; }
         }
-
-        /* ===== ♻️ تحميل تدريجي + قسم مشابه ===== */
         .tv-sentinel { flex: 0 0 1px; width: 1px; height: 1px; pointer-events: none; }
         .tv-row.expanded .tv-sentinel { grid-column: 1 / -1; }
         .related-section { padding: 10px 60px 70px; background: #0a0a0a; }
@@ -1226,8 +1071,6 @@
         .related-row::-webkit-scrollbar { height: 6px; }
         .related-row::-webkit-scrollbar-thumb { background: #e50914; border-radius: 10px; }
         .related-row .tv-card { min-width: 220px; max-width: 220px; height: 330px; }
-
-        /* ===== ⏸ الـ pause: blur + القصة (بلا دائرة حمراء) ===== */
         .pause-overlay { background: linear-gradient(to left, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.6) 100%); }
         .pause-overlay.show .pause-main { animation: none; }
         .pause-main { position: relative; padding-right: 22px; border-right: 4px solid #e50914; }
@@ -1239,10 +1082,7 @@
         .pause-overlay.show .pause-main > *:nth-child(4) { animation-delay: 0.24s; }
         .pause-overlay.show .pause-brand { animation: pauseUp 0.6s ease 0.3s both; }
         @keyframes pauseUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-
-        /* ===== 📱 إصلاحات الهاتف (الرئيسية + التفاصيل + المشغل) ===== */
         @media (max-width: 820px) {
-            /* الرئيسية: كروت متناسقة بنسبة الشاشة وبلا تداخل */
             .tv-row { margin-bottom: 20px; }
             .tv-row-title { font-size: 16px; margin-bottom: 2px; }
             .tv-row-content { gap: 8px; padding: 8px 0 10px; }
@@ -1251,7 +1091,6 @@
             .tv-card-info { padding: 18px 6px 6px; }
             .tv-card-title { font-size: 11px; line-height: 1.25; }
             .tv-row.expanded .tv-row-content { gap: 8px; }
-            /* التفاصيل: بوستر فوق والمحتوى تحتو بلا فراغ */
             .details-hero { height: auto; min-height: 0; padding-top: 68vw; display: flex; flex-direction: column; justify-content: flex-end; background-size: cover; background-position: top center; }
             .details-hero::before { background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.1) 30%, rgba(0,0,0,0.75) 62%, #000 100%); }
             .details-content { position: relative; left: auto; right: auto; bottom: auto; padding: 8px 16px 18px; }
@@ -1268,7 +1107,6 @@
             .tv-card { min-width: calc((100vw - 40px) / 4.2); max-width: calc((100vw - 40px) / 4.2); }
             .related-row .tv-card { min-width: calc((100vw - 38px) / 4.2); max-width: calc((100vw - 38px) / 4.2); }
         }
-        /* المشغل (هاتف عمودي): الفيديو في الوسط والأزرار فوقو، بلا فراغ */
         @media (max-width: 820px) and (orientation: portrait) {
             .player-screen { justify-content: center; }
             .player-header { position: absolute; top: 0; left: 0; right: 0; z-index: 8; height: calc(52px + env(safe-area-inset-top)); min-height: 0; padding: env(safe-area-inset-top) 12px 0; background: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 100%); }
@@ -1294,8 +1132,6 @@
         @media (max-width: 820px) { .tv-card:hover, .tv-card:focus { border: 0; box-shadow: none; transform: none; } .tv-card:focus-visible { outline: 2px solid #e50914; outline-offset: -2px; } }
         @media (max-width: 400px) and (orientation: portrait) { .speed-selector { display: none; } }
         @media (max-height: 500px) and (orientation: landscape) { .pause-main { padding-right: 14px; } .pause-label { font-size: 11px; margin-bottom: 4px; } }
-
-        /* ===== ⏩ مؤشر التقديم/التأخير (+10 / -10) ===== */
         .skip-ind { position: absolute; top: 50%; width: 112px; height: 112px; margin-top: -56px; border-radius: 50%; background: rgba(255,255,255,0.16); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; font-weight: 900; font-size: 24px; direction: ltr; opacity: 0; transform: scale(0.7); pointer-events: none; z-index: 5; transition: opacity 0.25s, transform 0.25s; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
         .skip-ind i { font-size: 30px; }
         .skip-back { left: 9%; }
@@ -1306,8 +1142,6 @@
         @keyframes skipSpinF { from { transform: rotate(-60deg); } to { transform: none; } }
         @keyframes skipSpinB { from { transform: rotate(60deg); } to { transform: none; } }
         @media (max-width: 820px) { .skip-ind { width: 78px; height: 78px; margin-top: -39px; font-size: 17px; } .skip-ind i { font-size: 20px; } }
-
-        /* 🎬 أزرار الوسط كيما نتفلكس (هاتف/تابلت لمس فقط): تأخير 10 | تشغيل/إيقاف | تقديم 10 — تظهر وتختفي مع الشريط */
         .center-controls { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 7; align-items: center; justify-content: center; gap: 36px; direction: ltr; transition: opacity 0.3s; }
         .player-screen.touch-ui .center-controls { display: flex; }
         .player-screen.controls-hidden .center-controls { opacity: 0; pointer-events: none; }
@@ -1315,8 +1149,6 @@
         .cc-btn:active { transform: scale(0.9); background: rgba(0,0,0,0.65); }
         .cc-btn span { position: absolute; font-size: 11px; font-weight: 900; font-family: Arial, sans-serif; top: 50%; left: 50%; transform: translate(-50%, -42%); }
         .cc-play { width: 78px; height: 78px; font-size: 34px; background: rgba(0,0,0,0.55); }
-
-        /* ⏸ الهاتف أفقي: وقت القصة (pause) نبعدو الأزرار على القصة — الزر الوسطاني يمشي لليسار والتقديم/التأخير يتخبّاو */
         .center-controls { transition: opacity 0.3s, left 0.3s, transform 0.3s; }
         @media (orientation: landscape) {
             .pause-overlay.show ~ .player-container .center-controls { left: 14px; transform: translate(0, -50%); gap: 0; }
@@ -1327,14 +1159,10 @@
         @media (max-height: 500px) and (orientation: landscape) {
             .player-screen.touch-ui .pause-overlay { padding-left: 90px; }
         }
-
-        /* ===== ⏸ القصة تظهر كاملة بلا قص (الخط يصغر وحدو كان لازم) ===== */
         .player-header { position: relative; z-index: 7; }
         .pause-overlay { overflow: hidden; }
         .pause-main { max-width: 700px; }
         .pause-story { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
-
-        /* ===== 📱 المشغل العمودي: القصة تحت الفيديو + أزرار الحلقات كبيرة تحت ===== */
         @media (max-width: 820px) and (orientation: portrait) {
             .player-header { position: absolute; }
             .pause-overlay { padding: calc(50vh + 28.125vw + 18px) 18px 96px; padding-top: calc(50dvh + 28.125vw + 18px); }
@@ -1346,72 +1174,44 @@
             .episode-navigation { position: fixed; left: 12px; right: 12px; bottom: calc(18px + env(safe-area-inset-bottom)); padding: 0; gap: 10px; }
             .prev-episode-btn, .next-episode-btn { flex: 1; justify-content: center; padding: 13px 10px; font-size: 14px; border-width: 1px; border-radius: 10px; gap: 8px; }
         }
-
-        /* ===== 🔗 زر المشاركة ===== */
         .btn-share { display: flex; padding: 20px 40px; border: 2px solid #fff; border-radius: 10px; background: rgba(255,255,255,0.2); color: #fff; font-size: 22px; font-weight: 700; font-family: 'Changa', sans-serif; cursor: pointer; transition: 0.3s; align-items: center; gap: 15px; }
         .btn-share:hover, .btn-share:focus { background: rgba(229,9,20,0.9); transform: scale(1.05); box-shadow: 0 0 30px rgba(229,9,20,0.6); outline: none; }
-
-        /* ===== 📱 الهاتف: أزرار التفاصيل + شاشة الانتظار + زر صوت التريلر + أداء ===== */
         @media (max-width: 820px) {
             .details-buttons { flex-direction: row; flex-wrap: wrap; gap: 8px; }
             .btn-play { flex: 1 1 100%; width: auto; }
             .btn-seasons, .btn-share { flex: 1 1 calc(50% - 4px); width: auto; justify-content: center; padding: 11px 8px; font-size: 15px; gap: 8px; white-space: nowrap; background: rgba(109,109,110,0.7); border: 0; border-radius: 8px; transform: none; box-shadow: none; }
             .btn-seasons:hover, .btn-seasons:focus, .btn-share:hover, .btn-share:focus { transform: none; box-shadow: none; background: rgba(150,150,150,0.8); }
-            /* شاشة "المرجو الانتظار" أصغر */
             .mini-loader { width: max-content; padding: 14px 22px; gap: 8px; border-radius: 12px; max-width: 70vw; border-width: 1px; }
             .mini-loader-spinner { width: 28px; height: 28px; border-width: 3px; }
             .mini-loader-text { font-size: 13px; text-align: center; }
             .tv-notification { font-size: 14px; padding: 10px 18px; border-radius: 10px; }
         }
-        /* ===== 📱 التريلر في الهاتف (كيما نتفلكس): إطار 16:9 فوق والمحتوى تحتو ===== */
         @media (max-width: 820px) {
             .details-back-btn { position: fixed; }
             .details-hero { transition: padding-top 0.35s ease; }
-            /* التريلر يعمر نفس مساحة البوستر (68vw): الصفحة ما تتحركش وقت يبدا/يوفى، والبوستر يبقى تحتو (ما فماش وميض) */
             .hero-trailer { top: 0; height: 68vw; max-height: 100%; }
             .details-hero.trailing .hero-sound-btn { top: calc(68vw - 54px); right: 12px; }
         }
-
-        /* ===== 🖥️ الفيديو على كامل الشاشة: الشريط الفوقاني يجي فوق الصورة (ما ياخذش بلاصة) ===== */
         .player-screen .player-header { position: absolute; top: 0; left: 0; right: 0; }
-    
-    /* ===== ✨ تحسينات: تجمد التريلر في الهاتف + لمسات جمالية (خفيفة على التلفاز والهاتف) ===== */
     .emo { margin-inline-end: 8px; font-size: 0.9em; vertical-align: -1px; }
     .details-screen { overflow-anchor: none; }
     @media (max-width: 820px) {
-        /* كان الـ padding يتحرك 0.35s كامل الصفحة تتعاود حسابها وقت يبدا الفيديو = تجمد */
         .details-hero { transition: none !important; }
     }
-
-    /* الشعار */
     .tv-logo { display: flex; align-items: center; gap: 10px; letter-spacing: 0.5px; }
     .tv-logo i { font-size: 0.8em; filter: drop-shadow(0 0 8px rgba(229,9,20,0.6)); }
-
-    /* عناوين الأقسام: أيقونة + خط أحمر */
     .tv-row-title { display: flex; align-items: center; gap: 12px; }
     .tv-row-title i { color: #e50914; font-size: 0.8em; width: 1.3em; height: 1.3em; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(229,9,20,0.14); }
     .tv-row-title::after { content: ''; flex: 1; height: 2px; margin-inline-start: 8px; border-radius: 2px; background: linear-gradient(90deg, rgba(229,9,20,0.55), transparent); }
-
-    /* الإشعار */
     .tv-notification { background: linear-gradient(135deg, rgba(229,9,20,0.97), rgba(160,6,14,0.97)); border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 12px 34px rgba(0,0,0,0.55), 0 0 22px rgba(229,9,20,0.35); }
     .tv-notification .emo { color: #fff !important; }
-
-    /* زر إعادة المحاولة + الصوت */
     .retry-btn { background: linear-gradient(135deg, #e50914, #b20710); box-shadow: 0 8px 22px rgba(229,9,20,0.35); }
-
-    /* شريط الإرشاد (الريموت) */
     .tv-hint { display: flex; align-items: center; gap: 6px; box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
     .tv-hint .k { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px; background: linear-gradient(180deg, #2a2a2a, #181818); border: 1px solid #444; color: #ddd; font-size: 13px; }
     .tv-hint .kt { font-weight: 700; font-size: 12px; letter-spacing: 0.5px; }
-
-    /* الكروت: ظل ناعم + ضوء أحمر عند التركيز */
     .tv-card { box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
     .tv-card:hover, .tv-card:focus { box-shadow: 0 14px 34px rgba(0,0,0,0.65), 0 0 26px rgba(229,9,20,0.45); }
-
-    /* مدة الحلقة */
     .episode-duration i { color: #e50914; margin-inline-end: 4px; }
-
-    /* ===== ▶ واصل المشاهدة ===== */
     .resume-line { margin: 0 0 16px; max-width: 520px; }
     .resume-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 16px; font-weight: 700; color: #fff; }
     .resume-label i { color: #e50914; margin-inline-end: 8px; }
@@ -1422,14 +1222,10 @@
     .episode-card.resume { border-color: rgba(229,9,20,0.65); }
     .ep-tag { display: inline-block; margin-inline-start: 8px; padding: 2px 10px; font-size: 12px; font-weight: 700; border-radius: 20px; background: #e50914; color: #fff; vertical-align: middle; }
     .ep-tag i { font-size: 10px; margin-inline-end: 3px; }
-
-    /* ===== كروت واصل المشاهدة (الرئيسية) ===== */
     .card-ep { position: absolute; top: 8px; left: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; }
     .card-ep i { font-size: 9px; color: #e50914; }
     .card-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; z-index: 3; background: rgba(255,255,255,0.28); direction: ltr; pointer-events: none; }
     .card-progress-fill { height: 100%; background: linear-gradient(90deg, #e50914, #ff5252); }
-
-    /* ===== 🆕 شاشة البداية (لوغو بدل "جاري التحميل") ===== */
     .tv-loader-spinner { display: none; }
     .splash-logo { display: flex; align-items: center; gap: 14px; direction: ltr; font-weight: 800; font-size: clamp(40px, 11vw, 84px); letter-spacing: 3px; color: #e50914; text-shadow: 0 0 30px rgba(229,9,20,0.55); animation: splashIn 0.9s ease both, splashGlow 2.4s ease-in-out 0.9s infinite; }
     .splash-logo i { font-size: 0.8em; }
@@ -1441,20 +1237,13 @@
     @keyframes splashIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
     @keyframes splashGlow { 0%, 100% { text-shadow: 0 0 22px rgba(229,9,20,0.4); } 50% { text-shadow: 0 0 44px rgba(229,9,20,0.85); } }
     @keyframes splashBar { 0% { transform: translateX(-120%); } 100% { transform: translateX(300%); } }
-
-    /* ===== 🆕 الخط الموحّد + تكبير الفيديو ===== */
     button, input, select, textarea { font-family: inherit; }
-    /* التكبير في الهاتف: الصورة كاملة بلا قصّ (الحجم يتحسب بالجافاسكربت) */
-
-    /* ===== 🆕 الهاتف: البوستر والتريلر في نفس الإطار بالضبط (بلا تداخل) ===== */
     @media (max-width: 820px) {
         .details-hero { background-image: none !important; background-color: #000; }
         .details-hero::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 68vw; z-index: -1; background: var(--hero-img, none) center top / cover no-repeat; pointer-events: none; }
         .details-hero::before { background: linear-gradient(to bottom, rgba(0,0,0,0.35) 0, rgba(0,0,0,0) 22vw), linear-gradient(to bottom, rgba(0,0,0,0) 38vw, #000 68vw); }
         .hero-trailer { height: 68vw; max-height: none; object-fit: cover; }
     }
-
-    /* ===== 🆕 أسماء الأفلام: تدرج خفيف من تحت + ظل قوي على الحروف (بلا لوحة) ===== */
     .tv-card-info { left: 0; right: 0; bottom: 0; padding: 34px 10px 9px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.6) 45%, rgba(0,0,0,0) 100%); }
     .tv-card:hover .tv-card-info, .tv-card:focus .tv-card-info { background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.65) 50%, rgba(0,0,0,0) 100%); padding: 34px 10px 9px; }
     .tv-card-title { color: #fff; margin-bottom: 2px; text-shadow: 0 0 3px #000, 0 1px 4px #000, 0 2px 10px rgba(0,0,0,0.95); }
@@ -1465,22 +1254,17 @@
         .tv-card-title { font-size: 11px; margin-bottom: 0; }
         .tv-card-meta { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     }
-
-    /* ===== 📱 التصنيفات على كروت الهاتف (تبان فوق الكارت، شارة وحدة صغيرة) ===== */
     @media (max-width: 820px) {
         .tv-card-categories { display: flex; top: 5px; left: 5px; right: 5px; gap: 3px; flex-wrap: nowrap; overflow: hidden; z-index: 2; }
         .tv-card-category-badge { font-size: 9px; line-height: 1.3; padding: 2px 7px; border-radius: 10px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: none; border-width: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.6); }
         .tv-card-category-badge:nth-child(n+2) { display: none; }
         .tv-card:focus .tv-card-category-badge, .tv-card:hover .tv-card-category-badge { transform: none; }
-        /* في "واصل المشاهدة" شارة الحلقة تاخذ نفس البلاصة */
         #row-continue .tv-card-categories { display: none; }
         .card-ep { top: 5px; left: 5px; font-size: 10px; padding: 2px 7px; }
     }
     @media (min-width: 560px) and (max-width: 820px) {
         .tv-card-category-badge { font-size: 10px; padding: 3px 9px; }
     }
-
-    /* ===== 📲 تحميل التطبيق ===== */
     .app-btn { display: none; position: relative; overflow: hidden; flex-shrink: 0; align-items: center; gap: 10px; margin-inline-end: 22px; padding: 6px 8px; padding-inline-end: 22px; border-radius: 40px; border: 2px solid rgba(229,9,20,0.75); background: rgba(229,9,20,0.14); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform 0.2s, background 0.2s, border-color 0.2s; }
     .app-btn.show { display: flex; }
     .req-btn { display: flex; flex-shrink: 0; align-items: center; gap: 10px; margin-inline-end: 16px; padding: 6px 8px; padding-inline-end: 22px; border-radius: 40px; border: 2px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.1); color: #fff; font-family: 'Changa', sans-serif; font-size: 17px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform 0.2s, background 0.2s, border-color 0.2s; }
@@ -1595,12 +1379,9 @@
     }
     .tv-search, .search-input { min-width: 0; } .search-btn, .tv-time { flex-shrink: 0; }
     @media (min-width: 821px) and (max-width: 1100px) { .tv-header { padding: 0 32px; } .tv-search { margin: 0 20px; } }
-    /* في الهاتف ما ينجمش يصوّر شاشتو: نخبّيو الـ QR ويبقى زر التحميل */
     @media (max-width: 820px) and (pointer: coarse) {
         .app-qr, .app-qr-hint { display: none; }
     }
-
-    /* التفاصيل في الحاسوب والتلفاز: الـ hero يكبر مع النص الطويل والعنوان ما يخرجش من الشاشة */
     @media (min-width: 821px) {
         .details-hero { height: auto; min-height: max(500px, 65vh); padding-top: 50px; display: flex; flex-direction: column; justify-content: flex-end; }
         .details-content { position: relative; left: auto; right: auto; bottom: auto; width: 100%; box-sizing: border-box; padding: 8px 60px 30px; }
@@ -1922,59 +1703,48 @@
 </div>
 
 <script>
-//<![CDATA[
 (function () {
 'use strict';
 
-/* =====================================================================
-   ⚙️ الإعدادات — هنا تبدّل كل شيء (الروابط، الأقسام، مدة التحديث)
-   ===================================================================== */
 var CONFIG = {
-    // المدونة اللي تجيب منها الأفلام والمسلسلات (تتحدّث اوتوماتيكيا)
     BLOG_URL: 'https://ttunflix.blogspot.com',
 
-    // مدونات صفحات المشاهدة (نجرّبهم بالترتيب). تنجم تزيد رابط ثالث هنا.
     WATCH_BLOGS: [
         'https://tunflixmovie.blogspot.com',
         'https://ttunflix.blogspot.com'
     ],
 
-    SITE_URL: '',                   // رابط موقعك الرسمي (مثال: https://tunflix.xyz/) — يستعمل في زر المشاركة. فارغ = يستعمل رابط الصفحة الحالية
-    // 📲 تحميل التطبيق: زر في الأعلى + نافذة فيها كل شيء (يتخبّى اوتوماتيكيا داخل التطبيق)
-    APP_PROMPT: true,               // false = يخفي زر/شريط تحميل التطبيق كامل
-    APP_APK_URL: 'https://github.com/tinder2258/tunflix-app/releases/latest/download/TunFlix.apk',   // ⚠️ كان بدّلتو: لازم تعاود تعمل صورة الـ QR (في #app-panel) وكود Downloader
-    APP_TV_CODE: '1161145',         // 📺 كود Downloader للتلفاز والـ Box (يتصنع من https://go.aftvnews.com/ )
-    APP_SHARE_URL: '',              // 🔗 الرابط اللي يتبعث كي تضغط مشاركة من داخل التطبيق. فارغ = رابط تحميل التطبيق (APP_APK_URL) وماهوش الموقع
-    APP_TV_SHORT: 'tunflix-tv.vercel.app/tv',               // 📺 رابط قصير للتلفاز في Downloader (مثال: tunflix.vercel.app/tv). فارغ = يستعمل دومين الموقع + /tv
-    // 📝 طلب فيلم/مسلسل من الموقع والتطبيق والتلفاز
-    REQUEST_FORM_URL: 'https://formspree.io/f/mnjyqwdz',   // الطلبات توصل لـ Formspree (إيميل)
-    REQUEST_WORKER_URL: '',         // اختياري: رابط الـ Worker (https://tunflixbot.tntelvza.workers.dev/api/request) باش الطلب يوصلك في تيليجرام مباشرة. فارغ = Formspree. (لازم تزيد الكود متاع worker-request-patch.js الأول)
-    APP_PC_URL: '',                 // رابط نسخة الحاسوب (كان عندك) — فارغ = تظهر طريقة التثبيت من المتصفح
-    APP_BANNER_DAYS: 7,             // الشريط السفلي في الهاتف: كي يتسكّر ما يرجعش قبل هالمدة (أيام)
-    MOBILE_AUTO_LANDSCAPE: true,    // الهاتف: المشغل يفتح ملء الشاشة وأفقي لوحدو (false = يبقى عمودي صغير)
-    ADS_ENABLED: false,            // نسخة نظيفة: بلا إعلانات
-    HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
-    HERO_TRAILER_DELAY: 300,        // الانتظار قبل ما يبدا التريلر (ms)
-    HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
-    HERO_TRAILER_REPLAY_ON_PHONE: true, // في الهاتف: كي تنزل التريلر يتمسح (باش ما يجمّدش)، وكي ترجع لفوق يتعاود من الأول. false = ما يتعاودش
-    HERO_TRAILER_MAX: 30,           // أقصى مدة للتريلر بالثواني (0 = كامل). غيّرها كيما تحب
-    PHONE_ZOOM_STRETCH: 1.12,       // الهاتف: أقصى تمطيط أفقي للتكبير (1.12 = 12%). الصورة تبان كاملة بلا قصّ. 1 = بلا تكبير
-    MAX_CONTINUE: 10,               // عدد العناوين في واصل المشاهدة
+    SITE_URL: '',
+    APP_PROMPT: true,
+    APP_APK_URL: 'https://github.com/tinder2258/tunflix-app/releases/latest/download/TunFlix.apk',
+    APP_TV_CODE: '1161145',
+    APP_SHARE_URL: '',
+    APP_TV_SHORT: 'tunflix-tv.vercel.app/tv',
+    REQUEST_FORM_URL: 'https://formspree.io/f/mnjyqwdz',
+    REQUEST_WORKER_URL: '',
+    APP_PC_URL: '',
+    APP_BANNER_DAYS: 7,
+    MOBILE_AUTO_LANDSCAPE: true,
+    ADS_ENABLED: false,
+    HERO_TRAILER: true,
+    HERO_TRAILER_DELAY: 300,
+    HERO_TRAILER_LOOP: false,
+    HERO_TRAILER_REPLAY_ON_PHONE: true,
+    HERO_TRAILER_MAX: 30,
+    PHONE_ZOOM_STRETCH: 1.12,
+    MAX_CONTINUE: 10,
 
-    PAGE_SIZE: 150,                 // عدد المنشورات في كل طلب
-    MAX_POSTS: 3000,                // سقف أقصى
-    REFRESH_MS: 10 * 60 * 1000,     // تحديث اوتوماتيكي كل 10 دقايق
+    PAGE_SIZE: 150,
+    MAX_POSTS: 3000,
+    REFRESH_MS: 10 * 60 * 1000,
 
-    // بروكسي صور احتياطي (يخدم كي الموقع الأصلي يمنع الصور / يكون ميّت)
     IMAGE_PROXY: 'https://wsrv.nl/?url=',
 
-    // نسخ محلية احتياطية (كان النت ما جابش المدونة)
     LOCAL_BLOG_FEED: 'data/blog-feed.xml',
     LOCAL_WATCH_FEED: 'data/watch-pages-feed.xml',
 
     ADSTERRA_DIRECT_LINK: '',
 
-    // الأقسام: labels = التصنيفات في بلوجر. بلا labels = الكل. limit = عدد الكروت في الصفحة الرئيسية
     ROWS: [
         { id: 'continue', title: 'واصل المشاهدة',            menu: 'واصل المشاهدة',  icon: 'fa-clock-rotate-left', special: 'continue', limit: 20 },
         { id: 'ramadan',  title: 'مسلسلات رمضان 2026',       menu: 'رمضان 2026',     icon: 'fa-tv',    labels: ['رمضان 2026'], limit: 40 },
@@ -1986,9 +1756,6 @@ var CONFIG = {
         { id: 'comedy',   title: 'كوميديا',                  menu: 'كوميديا',        icon: 'fa-face-laugh', labels: ['كوميديا'], limit: 40 }
     ],
 
-    // 🎞️ قايمة المواسم اليدوية (نفس اللي كانت في كود بلوجر). 
-    // كل رابط لازم يكون رابط المنشور الأصلي في المدونة. الترتيب = ترتيب الأزرار.
-    // أي فيلم/مسلسل مش موجود هوني، يجرّب الأوتوماتيك (تصنيف "سلسلة: الاسم" أو العنوان فيه موسم/جزء).
     SERIES: [
         { title: "مواسم Stranger Things",
           links: [
@@ -2126,8 +1893,6 @@ var CONFIG = {
     ]
 };
 
-/* ===================================================================== */
-
 var LS_PROGRESS = 'tunflix_progress_v1';
 var MAX_VIDEO_RETRIES = 3;
 
@@ -2146,15 +1911,12 @@ var controlsTimeout = null;
 var notifTimer = null;
 var playToken = 0;
 var lastSaveAt = 0;
-var startingPlayback = false;   // true من ضغطة التشغيل حتى يتحرك الفيديو
+var startingPlayback = false;
 var welcomeText = '';
 var adClicked = false;
 var backPressedAt = 0;
 var searchTimer = null;
 
-/* ---------------------------------------------------------------------
-   أدوات صغيرة
-   --------------------------------------------------------------------- */
 function $(id) { return document.getElementById(id); }
 function qs(sel, root) { return (root || document).querySelector(sel); }
 function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -2172,8 +1934,6 @@ function lsSet(k, v) {
     try { localStorage.setItem(k, str); } catch (e) {}
 }
 
-
-// ===== أيقونات Font Awesome بدل الإيموجي =====
 var EMO_ICONS = {
     '⏳': ['fa-hourglass-half', '#f5b041'], '🔄': ['fa-rotate-right', '#fff'], '🎬': ['fa-clapperboard', '#e50914'],
     '🆕': ['fa-circle-plus', '#2ecc71'], '⚠': ['fa-triangle-exclamation', '#f5b041'], '❌': ['fa-circle-xmark', '#ff5a5f'],
@@ -2192,19 +1952,17 @@ function emoHTML(text) {
     });
 }
 
-// الساعة بتوقيت تونس (Africa/Tunis = UTC+1 طول العام) مهما كان توقيت الجهاز
 function updateTime() {
     var txt;
     try {
         txt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Tunis', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
     } catch (e) {
-        var t = new Date(Date.now() + 3600000);   // احتياطي: UTC + 1 ساعة
+        var t = new Date(Date.now() + 3600000);
         txt = String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0');
     }
     $('current-time').textContent = txt;
 }
 
-// في ملء الشاشة المتصفح يوري كان عناصر المشغّل، لذلك ننقلو التحميل والإشعار لداخلو
 function placeOverlays() {
     var ps = $('player-screen');
     var fs = document.fullscreenElement || document.webkitFullscreenElement;
@@ -2263,9 +2021,6 @@ function decodeEntities(s) {
             .replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 }
 
-/* ---------------------------------------------------------------------
-   JSONP (يخدم من أي دومين بلوجر بدون مشاكل CORS)
-   --------------------------------------------------------------------- */
 function jsonp(url, timeoutMs, cb) {
     var name = 'tfcb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
     var done = false, timer, script = document.createElement('script');
@@ -2273,7 +2028,7 @@ function jsonp(url, timeoutMs, cb) {
         if (done) return;
         done = true;
         clearTimeout(timer);
-        window[name] = function () {};              // يتجاهل الرد المتأخر
+        window[name] = function () {};
         if (script.parentNode) script.parentNode.removeChild(script);
         setTimeout(function () { try { delete window[name]; } catch (e) { window[name] = undefined; } }, 60000);
         cb(err, data);
@@ -2285,14 +2040,6 @@ function jsonp(url, timeoutMs, cb) {
     document.head.appendChild(script);
 }
 
-/* ---------------------------------------------------------------------
-   🖼️ البوسترات — نظام احتياطي متعدد المصادر
-   1) الصورة الأصلية بدون Referer (يحل مشكلة منع الـ hotlink)
-   2) رابط أصغر/أنسب للجودة
-   3) بروكسي صور (يحل الدومينات اللي تمنع أو ميّتة أو http)
-   4) صورة بلوجر المصغرة
-   5) كارت بديل بالاسم (ما يبقاش فراغ)
-   --------------------------------------------------------------------- */
 function isBloggerHost(u) { return /(googleusercontent\.com|ggpht\.com|blogspot\.com|bp\.blogspot)/i.test(u); }
 
 function normalizeUrl(u) {
@@ -2361,9 +2108,6 @@ function resolveImage(sources, cb) {
     })();
 }
 
-/* ---------------------------------------------------------------------
-   تحويل منشورات بلوجر إلى كائنات
-   --------------------------------------------------------------------- */
 function extractImages(content) {
     var out = [], re = /<img[^>]+src=["']([^"']+)["']/gi, m;
     while ((m = re.exec(content || '')) !== null) {
@@ -2426,9 +2170,6 @@ function parseXmlEntry(entry) {
     });
 }
 
-/* ---------------------------------------------------------------------
-   📡 جلب المحتوى (حي من المدونة) + نسخة احتياطية محلية
-   --------------------------------------------------------------------- */
 function fetchAllPosts(onProgress) {
     var all = [], seen = {}, start = 1, retried = false;
     function page() {
@@ -2481,7 +2222,6 @@ function computeSignature(list) {
     return list.length + ':' + (list[0] ? list[0].key : '') + ':' + h;
 }
 
-// 🆕 نحفظو اللي شافو المشاهد: كل عنوان جديد يتعلن عليه مرة وحدة برك (حتى بعد إعادة تحميل الصفحة)
 var LS_SEEN = 'tunflix_seen_v1';
 function announceNew(list) {
     var old = lsGet(LS_SEEN, null), known = {}, fresh = 0;
@@ -2489,10 +2229,9 @@ function announceNew(list) {
     list.forEach(function (m) { var k = urlFp(m.url) || m.key; if (!known[k]) { known[k] = 1; fresh++; } });
     if (!fresh) return;
     lsSet(LS_SEEN, Object.keys(known));
-    if (old && old.length) showNotification('🆕 تمت إضافة ' + fresh + ' جديد');   // أول زيارة: بلا رسالة
+    if (old && old.length) showNotification('🆕 تمت إضافة ' + fresh + ' جديد');
 }
 
-// partial = القايمة ناقصة (النت تقطع / نسخة محلية): ما نعلنوش عليها
 function applyMovies(list, final, partial) {
     list.sort(function (a, b) { return b.ts - a.ts; });
     if (final && !partial) announceNew(list);
@@ -2502,7 +2241,6 @@ function applyMovies(list, final, partial) {
     var byKey = {};
     list.forEach(function (m) { byKey[m.key] = m; });
 
-    // تحديث المحتوى ما يرجّعش المشاهد للفوق
     var homeVisible = state.firstRenderDone && !$('details-screen').classList.contains('active') && !isPlayerActive();
     var a = document.activeElement;
     var snap = homeVisible ? snapshotHome(a && a.classList.contains('tv-card') ? a : null) : null;
@@ -2514,9 +2252,6 @@ function applyMovies(list, final, partial) {
     return true;
 }
 
-/* ---------------------------------------------------------------------
-   📍 حفظ المكان: وين كان المشاهد في الرئيسية قبل ما يحل فيلم
-   --------------------------------------------------------------------- */
 function snapshotHome(card) {
     var c = $('content'), snap = { top: c.scrollTop, rows: {}, card: null, search: null };
     qsa('.tv-row-content', c).forEach(function (el) { snap.rows[el.id] = { n: el._n || 0, left: el.scrollLeft }; });
@@ -2526,7 +2261,6 @@ function snapshotHome(card) {
     return snap;
 }
 
-// وسط الكارت (ما يتأثرش بتكبير الكارت المختار)
 function midY(el) { var r = el.getBoundingClientRect(); return r.top + r.height / 2; }
 
 function findCard(root, key) {
@@ -2541,7 +2275,7 @@ function restoreHome(snap) {
     Object.keys(snap.rows).forEach(function (id) {
         var el = $(id), r = snap.rows[id];
         if (!el || !el._all || el.parentNode.style.display === 'none') return;
-        if (r.n > el._n) appendCards(el, r.n - el._n);     // نرجّعو نفس عدد الكروت المحمّلة
+        if (r.n > el._n) appendCards(el, r.n - el._n);
         el.style.scrollBehavior = 'auto';
         el.scrollLeft = r.left;
         el.style.scrollBehavior = '';
@@ -2549,16 +2283,12 @@ function restoreHome(snap) {
     c.scrollTop = snap.top;
     if (snap.card) {
         card = findCard($(snap.card.row), snap.card.key);
-        // كان زاد صف فوق (واصل المشاهدة) نعدّلو باش الكارت يبقى في نفس البلاصة
         if (card && isVisible(card)) c.scrollTop += (midY(card) - c.getBoundingClientRect().top) - snap.card.off;
     }
     c.style.scrollBehavior = '';
     return card;
 }
 
-/* ---------------------------------------------------------------------
-   ↩ زر الرجوع متاع الهاتف/المتصفح: يسكّر الشاشة المفتوحة بلا ما يخرج من الموقع
-   --------------------------------------------------------------------- */
 var backArmed = false;
 function overlayOpen() {
     return ['req-panel', 'app-panel', 'seasons-panel', 'search-results', 'details-screen', 'player-screen'].some(function (id) { return $(id).classList.contains('active'); });
@@ -2589,7 +2319,6 @@ function startLoad() {
     $('loader').classList.remove('failed');
     var firstShown = false;
 
-    // الإنترنت بطيء/مقطوع: بعد 12 ثانية نعطيو رسالة + زر إعادة المحاولة (ما نخليوش شاشة سوداء)
     var slowTimer = setTimeout(function () { if (!firstShown) showFatal('slow'); }, 12000);
 
     function handle(list, final, partial) {
@@ -2604,7 +2333,6 @@ function startLoad() {
         }
     }
 
-    // بلا إنترنت: ما نستناوش، نجرّبو النسخة المحلية (كان موجودة) وإلا نوريو الرسالة فورا
     if (navigator.onLine === false) {
         loadLocalPosts(function (list) {
             if (list.length) handle(list, true, 'local');
@@ -2616,7 +2344,7 @@ function startLoad() {
 }
 
 function showFatal(kind) {
-    if ($('loader').style.display === 'none') return;      // التطبيق تحمّل بالفعل
+    if ($('loader').style.display === 'none') return;
     var off = navigator.onLine === false;
     var msg = off ? 'ما فماش إنترنت. تأكد من الاتصال وعاود المحاولة'
             : (kind === 'slow' ? 'الإنترنت بطيء برشا... تنجم تستنى شوية ولا تعاود المحاولة' : 'تعذّر تحميل المحتوى. تأكد من الإنترنت');
@@ -2633,7 +2361,7 @@ function refreshData() {
     fetchAllPosts(function (list, final, partial) {
         if (!final) return;
         state.refreshing = false;
-        if (partial && list.length < state.movies.length) return;   // تحديث ناقص: نخليو القديم
+        if (partial && list.length < state.movies.length) return;
         if (list.length) { applyMovies(list.slice(), true, partial); state.lastLoad = Date.now(); }
     });
 }
@@ -2646,11 +2374,10 @@ function scheduleRefresh() {
         if (!document.hidden && Date.now() - state.lastLoad > 5 * 60 * 1000 && !isPlayerActive()) refreshData();
     });
     window.addEventListener('online', function () {
-        // الخط والأيقونات اللي ما تحمّلوش وقت ما كانش فما إنترنت: نعاودو نجيبوهم
         document.querySelectorAll('link.ext-css[media="print"]').forEach(function (l) {
             var c = l.cloneNode(); l.parentNode.replaceChild(c, l);
         });
-        if (!state.firstRenderDone) startLoad();           // كنا في شاشة الخطأ: نعاودو اوتوماتيكيا
+        if (!state.firstRenderDone) startLoad();
         else { refreshData(); showNotification('✅ رجع الإنترنت'); }
     });
     window.addEventListener('offline', function () {
@@ -2658,9 +2385,6 @@ function scheduleRefresh() {
     });
 }
 
-/* ---------------------------------------------------------------------
-   ▶️ سجل المشاهدة (واصل المشاهدة)
-   --------------------------------------------------------------------- */
 function getAllProgress() { return lsGet(LS_PROGRESS, {}); }
 function getProgress(key) { return getAllProgress()[key] || null; }
 function saveProgress(finished) {
@@ -2682,9 +2406,6 @@ function saveProgress(finished) {
     lsSet(LS_PROGRESS, all);
 }
 
-/* ---------------------------------------------------------------------
-   🧱 بناء الواجهة (الأقسام + القائمة الجانبية) من CONFIG
-   --------------------------------------------------------------------- */
 function menuItem(section, label, icon) {
     var d = document.createElement('div');
     d.className = 'tv-menu-item' + (section === 'all' ? ' active' : '');
@@ -2768,7 +2489,6 @@ function setSection(section) {
 
 var ROW_CHUNK = 30;
 
-// كروت "واصل المشاهدة": رقم الحلقة + شريط يوري وين وصل
 function addResumeBadge(card, movie) {
     var p = getProgress(movie.key);
     if (!p) return;
@@ -2830,7 +2550,6 @@ function renderRows() {
         keep = { key: a.getAttribute('data-key'), row: a.parentNode.id };
     }
 
-    // إذا القسم الحالي صار فارغ نرجع للرئيسية
     if (state.activeSection !== 'all') {
         var cur = null;
         CONFIG.ROWS.forEach(function (r) { if (r.id === state.activeSection) cur = r; });
@@ -2854,17 +2573,14 @@ function renderRows() {
         anyShown = true;
         var expanded = state.activeSection === row.id;
         wrap.classList.toggle('expanded', expanded);
-        // 🔄 نعرض كل العناوين، بتحميل تدريجي (كي توصل لآخر الصف يزيد وحدو، بلا زر "عرض الكل")
         var first = expanded ? 60 : Math.min(movies.length, row.limit || 30);
         if (keep && keep.row === 'row-' + row.id) {
             for (var ki = 0; ki < movies.length; ki++) { if (movies[ki].key === keep.key) { first = Math.max(first, ki + 1); break; } }
         }
-        // الصفوف الأفقية محدودة (شكل نظيف)، وفي القسم الكامل تنزل وتزيد وحدها
         if (expanded) fillRow(cont, movies, first, true);
         else fillRow(cont, movies.slice(0, first), first, false);
     });
 
-    // 🎞️ كل الأفلام والمسلسلات: شبكة في آخر الرئيسية، تزيد وحدها كي تنزل (بلا زر)
     var gwrap = qs('.tv-row[data-row="allgrid"]'), gcont = $('row-allgrid');
     var showGrid = state.activeSection === 'all' && state.movies.length > 0;
     gwrap.style.display = showGrid ? 'block' : 'none';
@@ -2889,9 +2605,6 @@ function renderRows() {
     }
 }
 
-/* ---------------------------------------------------------------------
-   🎴 كارت الفيلم
-   --------------------------------------------------------------------- */
 function createMovieCard(movie, onOpen) {
     var card = document.createElement('div');
     card.className = 'tv-card';
@@ -2944,11 +2657,6 @@ function createMovieCard(movie, onOpen) {
     return card;
 }
 
-/* ---------------------------------------------------------------------
-   🔍 البحث (محلي وسريع + اثناء الكتابة)
-   --------------------------------------------------------------------- */
-/* 🧠 بحث ذكي: يتسامح مع الأخطاء الإملائية، وكي ما يلقى تطابق يعطيك الأقرب.
-   يخدم بالعربي والفرنسي/الانقليزي، وحتى كتابة اسم أجنبي بحروف عربية (تقريبي) */
 var AR2LAT = { 'ا':'a','ب':'b','ت':'t','ث':'t','ج':'j','ح':'h','خ':'k','د':'d','ذ':'d','ر':'r','ز':'z','س':'s','ش':'s','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'g','ف':'f','ق':'k','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y','ء':'a','ئ':'y','ؤ':'w','پ':'b','چ':'j','ڤ':'f','گ':'g' };
 
 function skeleton(w) {
@@ -2996,7 +2704,6 @@ function searchData(m) {
     return m;
 }
 
-// نقطة كلمة واحدة من الاستعلام مقابل الفيلم (0 = ما لقاش)
 function tokenScore(tok, m) {
     var best = 0, tl = tok.length, tol = tolFor(tl), tk = skeleton(tok), i;
     if (tl >= 3 && m._flat.indexOf(tok) > -1) best = 7;
@@ -3036,7 +2743,6 @@ function smartSearch(q) {
     });
     function sorter(a, b) { return (b.s - a.s) || (b.m.ts - a.m.ts); }
     if (scored.length) { scored.sort(sorter); return { list: scored.map(function (x) { return x.m; }), approx: false }; }
-    // ما فماش تطابق كامل: نعطيو الأقرب
     partial.sort(sorter);
     return { list: partial.slice(0, 18).map(function (x) { return x.m; }), approx: true };
 }
@@ -3084,9 +2790,6 @@ function closeSearch(focusInput) {
     if (focusInput) $('search-input').focus();
 }
 
-/* ---------------------------------------------------------------------
-   📄 استخراج بيانات الفيلم من المنشور
-   --------------------------------------------------------------------- */
 function extractMovieData(content) {
     var data = { trailer: '', story: '', watchPageUrl: '' };
 
@@ -3138,16 +2841,10 @@ function extractMovieData(content) {
         if (u && u.indexOf('/p/') > -1) { data.watchPageUrl = u; break; }
     }
 
-
-    // الهيرو يخدم كان التريلر فيديو مباشر (Wix / mp4). يوتيوب = تبقى الصورة فقط
     data.heroVideo = /video\.wixstatic\.com|\.mp4(?:\?|$)/i.test(data.trailer) ? data.trailer : '';
     return data;
 }
 
-/* ---------------------------------------------------------------------
-   🔗 جلب صفحة المشاهدة — اوتوماتيكي من tunflixmovie / ttunflix
-   (نفس الـ slug متاع /p/xxx.html يتجرّب في كل مدونة)
-   --------------------------------------------------------------------- */
 var watchCache = {};
 var localIndexCache = {};
 
@@ -3173,7 +2870,6 @@ function fetchPageByPath(blog, path, cb) {
     jsonp(url, 9000, function (err, data) { cb(err ? null : pickPageContent(data, path)); });
 }
 
-// بحث تدريجي في كل صفحات المدونة (احتياطي كان `path` ما خدمش)
 function fetchPageBySearch(blog, path, cb) {
     var start = 1, size = 40, guard = 0;
     (function step() {
@@ -3242,13 +2938,9 @@ function fetchWatchPage(watchUrl, cb) {
     })(0);
 }
 
-/* ---------------------------------------------------------------------
-   🎞️ استخراج الحلقات من صفحة المشاهدة
-   --------------------------------------------------------------------- */
 function extractEpisodesFromContent(content) {
     var episodes = [], m;
 
-    // مشغّل الـ Worker (const WORKER = 'https://xxx.workers.dev')
     var wk = content.match(/(?:const|let|var)\s+WORKER\s*=\s*['"](https?:\/\/[^'"]+)['"]/i);
     if (wk) {
         return [{ id: 1, title: 'فيلم', baseURL: wk[1], worker: wk[1].replace(/\/+$/, ''), isDirectUrl: false }];
@@ -3310,15 +3002,10 @@ function extractEpisodesFromContent(content) {
     return uniq;
 }
 
-/* ---------------------------------------------------------------------
-   📺 شاشة التفاصيل
-   --------------------------------------------------------------------- */
 function setPlayLabel(text) {
     $('btn-play').innerHTML = '<i class="fa-solid fa-play"></i> ' + text;
 }
 
-
-// سطر "واصل المشاهدة": أي حلقة + وين وصل (وقت + شريط) + علامة على كارت الحلقة
 function updateResumeUI() {
     var line = $('resume-line');
     if (!line) return;
@@ -3327,7 +3014,6 @@ function updateResumeUI() {
     var grid = $('episodes-grid');
     var idx = prog ? (prog.ep < eps.length ? prog.ep : 0) : -1;
 
-    // كروت الحلقات
     Array.prototype.forEach.call(grid.children, function (card, i) {
         var on = idx === i && eps.length > 1;
         card.classList.toggle('resume', on);
@@ -3349,7 +3035,6 @@ function updateResumeUI() {
         } else if (bar) bar.parentNode.removeChild(bar);
     });
 
-    // السطر الفوقاني
     if (!prog || !eps.length) { line.style.display = 'none'; return; }
     $('resume-text').textContent = eps.length > 1 ? ('واصل المشاهدة • الحلقة ' + eps[idx].id) : 'واصل المشاهدة';
     if (prog.d > 0) {
@@ -3363,7 +3048,6 @@ function updateResumeUI() {
     line.style.display = 'block';
 }
 
-// عدد الحلقات المعروض فوق: يتبع ترقيم الحلقات (آخر رقم) باش يطابق اللي تشوفو تحت، حتى كان رقم ناقص ولا مكرر
 function episodeTotal(eps) {
     var ids = {}, n = 0, min = Infinity, max = 0;
     eps.forEach(function (e) {
@@ -3378,14 +3062,8 @@ function episodeTotal(eps) {
     return n;
 }
 
-/* ---------------------------------------------------------------------
-   🎞️ Worker متعدد الحلقات (بلا تعديل في الـ Worker):
-   نسأل /token?ep=1 و ep=2 و ep=3... الـ Worker يرد 404 كان الحلقة ما هيش موجودة.
-   حلقة وحدة = فيلم، أكثر من حلقة = مسلسل
-   --------------------------------------------------------------------- */
 var workerListCache = {};
 function probeWorkerEp(w, n, cb) {
-    // cb('yes' | 'no' | 'err')
     var ctl = ('AbortController' in window) ? new AbortController() : null;
     var to = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
     fetch(w + '/token?ep=' + n, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
@@ -3393,7 +3071,6 @@ function probeWorkerEp(w, n, cb) {
             clearTimeout(to);
             if (r.status === 404) { cb('no'); return; }
             if (!r.ok) { cb('err'); return; }
-            // الوركر الصحيح يرجّع رقم الحلقة اللي طلبناها. كان ما رجّعهاش = ما يفهمش ep (فيلم عادي)
             r.json().then(function (d) { cb(d && String(d.ep) === String(n) ? 'yes' : 'no'); }, function () { cb('no'); });
         })
         .catch(function () { clearTimeout(to); cb('err'); });
@@ -3416,12 +3093,10 @@ function expandWorkerEpisodes(eps, cb) {
     var found = [];
     function finish(ok) {
         hideMiniLoader();
-        if (!ok) { cb(eps); return; }              // ما نجمناش نتأكدو: نخليوه فيلم كيما كان
+        if (!ok) { cb(eps); return; }
         workerListCache[w] = found.slice();
         build(found);
     }
-    // أول دفعة صغيرة (1..3): كان كان الحلقة 1 برك موجودة = فيلم وخلاص (سريع)
-    // + حلقة وهمية (99999): كان الوركر يقبلها يعني ما يتحققش من الرقم = فيلم
     var fake = 99999;
     probeWorkerEp(w, fake, function (fk) {
     if (fk !== 'no') { finish(false); return; }
@@ -3429,14 +3104,12 @@ function expandWorkerEpisodes(eps, cb) {
         if (r[1] !== 'yes') { finish(false); return; }
         [1, 2, 3].forEach(function (n) { if (r[n] === 'yes') found.push(n); });
         if (found.length < 2 && r[2] !== 'err' && r[3] !== 'err') { finish(true); return; }
-        // مسلسل: نكملو بدفعات من 10 لين نوصلو آخر حلقة
         (function next(from) {
             if (from > MAXN) { finish(true); return; }
             var to = Math.min(from + 9, MAXN);
             probeWorkerRange(w, from, to, function (rr) {
                 var lastYes = 0;
                 for (var n = from; n <= to; n++) if (rr[n] === 'yes') { found.push(n); lastYes = n; }
-                // نكملو كان آخر حلقة في الدفعة قريبة من الآخر (تسامح مع حلقة ناقصة)
                 if (lastYes && lastYes >= to - 2) next(to + 1); else finish(true);
             });
         })(4);
@@ -3469,11 +3142,6 @@ function setEpisodes(episodes, movie, emptyMsg) {
     updateResumeUI();
 }
 
-/* ---------------------------------------------------------------------
-   🎞️ المواسم / الأجزاء (اوتوماتيكي)
-   1) تصنيف بلوجر بالشكل:  سلسلة: اسم المسلسل   (الأضمن)
-   2) كان ما فماش تصنيف: نجمعو العناوين اللي فيها "الموسم/جزء/S1/رقم" ونفس الاسم
-   --------------------------------------------------------------------- */
 var seriesCache = { sig: '', map: {} };
 
 function seasonNum(t) {
@@ -3500,7 +3168,6 @@ function seriesKey(m) {
     return b.length >= 3 ? 'T:' + b : '';
 }
 
-// بصمة الرابط (المسار فقط، بلا دومين) باش تخدم حتى كان تبدّل الدومين/http/https
 function urlFp(url) {
     if (!url) return '';
     var u = String(url).toLowerCase().replace(/^https?:\/\/[^\/]+/, '').split('?')[0].split('#')[0];
@@ -3511,7 +3178,6 @@ function urlFp(url) {
 
 var manualCache = { sig: '', map: {} };
 
-// القايمة اليدوية: كان الفيلم موجود في CONFIG.SERIES نرجّعو المجموعة (مع أسماء الأزرار)
 function getManualGroup(movie) {
     var list = CONFIG.SERIES || [];
     if (!list.length || !movie.url) return null;
@@ -3599,9 +3265,6 @@ function closeSeasons(refocus) {
     if (refocus) { var b = $('btn-seasons'); if (b && isVisible(b)) b.focus(); }
 }
 
-/* ---------------------------------------------------------------------
-   ⏸ شاشة الـ Pause (كيما نتفلكس)
-   --------------------------------------------------------------------- */
 var pauseTimer = null;
 function hidePauseOverlay() { clearTimeout(pauseTimer); var o = $('pause-overlay'); if (o) o.classList.remove('show'); }
 function showPauseOverlay() {
@@ -3614,7 +3277,6 @@ function showPauseOverlay() {
     fitPauseText();
 }
 
-// يصغّر خط القصة اوتوماتيكيا حتى تتبان كاملة (بلا قص) في الهاتف والتلفاز
 function fitPauseText() {
     try {
         var o = $('pause-overlay'), st = $('pause-story'), main = $('pause-main'), brand = $('pause-brand');
@@ -3628,7 +3290,6 @@ function fitPauseText() {
 }
 
 function showDetails(movie) {
-    // نحفظو المكان كان جايين من الرئيسية أو البحث (مش من فيلم لفيلم)
     if (!$('details-screen').classList.contains('active') && !isPlayerActive()) {
         state.homeSnap = snapshotHome(state.clickedCard);
         state.homeSnap.search = state.searchSnap || null;
@@ -3698,7 +3359,6 @@ function showDetails(movie) {
     }
     else sbtn.style.display = 'none';
 
-
     focusEl($('btn-play'));
     scheduleHeroTrailer(movie);
 
@@ -3718,7 +3378,6 @@ function showDetails(movie) {
     }
 }
 
-// 🎯 أعمال مشابهة (تصنيفات مشتركة) — تعمر الفراغ تحت التفاصيل كيما نتفلكس
 function renderRelated(movie) {
     var sec = $('related-section'), row = $('related-row');
     row.innerHTML = '';
@@ -3767,16 +3426,10 @@ function displayEpisodes(episodes, movie) {
     });
 }
 
-// بوابة الإعلان (نفس منطقك: ضغطة أولى تفتح الإعلان، الثانية تشغّل)
 function gateAd(msg, proceed) {
-    // الرابط المباشر: مرة كل فترة (cooldown) وبلا ما يمنع المشاهدة، وما يخدمش في التلفاز
         proceed();
 }
 
-/* ---------------------------------------------------------------------
-   🔗 رابط مباشر لكل فيلم/مسلسل + زر مشاركة
-   الرابط يكون:  موقعك/#m=اسم-المنشور  — يفتح الفيلم مباشرة
-   --------------------------------------------------------------------- */
 function slugOf(m) {
     var mm = String(m.url || '').match(/\/([^\/?#]+?)(?:\.html)?(?:[?#].*)?$/);
     var s = mm ? mm[1] : m.title;
@@ -3831,7 +3484,6 @@ function copyText(t) {
 function shareCurrent() {
     var m = currentMovie;
     if (!m) return;
-    // داخل التطبيق: نشاركو رابط تحميل التطبيق (ماشي رابط الموقع)
     if (inApp()) {
         var appUrl = CONFIG.APP_SHARE_URL || CONFIG.APP_APK_URL || shareUrl(m);
         var msg = 'شاهد ' + m.title + ' على TunFlix 🎬\nحمّل التطبيق: ' + appUrl;
@@ -3857,7 +3509,6 @@ function closeDetails() {
     $('episodes-section').style.display = 'none';
     $('related-section').style.display = 'none';
     $('related-row').innerHTML = '';
-    // '' = يرجع لتنسيق الـ CSS (في الهاتف القائمة flex أفقية)
     qs('.tv-sidebar').style.display = '';
     qs('.tv-content').style.display = '';
     qs('.tv-hint').style.display = '';
@@ -3865,11 +3516,10 @@ function closeDetails() {
 
     currentMovie = null;
     currentEpisodes = [];
-    renderRows();     // يحدّث "واصل المشاهدة"
+    renderRows();
     returnToPlace();
 }
 
-// يرجّعك لنفس البلاصة اللي كنت فيها
 function returnToPlace() {
     var snap = state.homeSnap;
     state.homeSnap = null;
@@ -3903,13 +3553,6 @@ function restoreFocus() {
     focusDefault();
 }
 
-/* ---------------------------------------------------------------------
-   ▶️ المشغّل
-   --------------------------------------------------------------------- */
-
-/* ---------------------------------------------------------------------
-   🔐 مشغّل الـ Worker (توكن مؤقت + مسار proxy/direct) — نفس منطق صفحة المشاهدة
-   --------------------------------------------------------------------- */
 var workerCtx = null;
 var STALL_MS = 10000;
 
@@ -3924,7 +3567,6 @@ function noReferrer() {
     } catch (e) {}
 }
 
-// onDone(true) كي الفيديو حمّل، onDone(false) بعد كل المحاولات
 function playWorkerEpisode(ep, token, onDone, quiet) {
     var attempt = 0, direct = readDirect();
     var ctx = { ep: ep, token: token, issued: Date.now(), loading: true, reloads: (workerCtx && workerCtx.token === token) ? workerCtx.reloads : 0 };
@@ -3973,7 +3615,6 @@ function playWorkerEpisode(ep, token, onDone, quiet) {
     go();
 }
 
-// تجديد التوكن وإكمال من نفس المكان (انتهاء التوكن / خطأ اثناء التشغيل / pause طويل)
 function reloadWorker() {
     var ctx = workerCtx;
     if (!ctx || ctx.loading || !videoElement) return;
@@ -3992,12 +3633,8 @@ function reloadWorker() {
     workerCtx.reloads = before;
 }
 
-/* ---------------------------------------------------------------------
-   🎬 تريلر تحت الصورة (كيما نتفلكس): يبدا لوحدو بدون صوت
-   --------------------------------------------------------------------- */
 var heroFrame = null, heroTimer = null, heroGuard = null;
 
-// التريلر مخبّي؟ (المشاهد هبط لتحت / حل نافذة المواسم / خرج من التطبيق)
 function heroHidden(v) {
     if (document.hidden || $('seasons-panel').classList.contains('active')) return true;
     if (!$('details-screen').classList.contains('active')) return true;
@@ -4005,8 +3642,6 @@ function heroHidden(v) {
     return $('details-screen').scrollTop > h * 0.4;
 }
 
-// ينزل لتحت = يوقف التريلر ويتكتم الصوت. يرجع لفوق = يكمل بلا صوت (كيما نتفلكس)
-// الهاتف: كي تنزل نمسحو الفيديو كامل (فيديو واقف داخل صفحة تتسكرل يجمّد الشاشة)، وكي ترجع لفوق نعاودوه من الأول بفيديو جديد
 var heroSyncTimer = 0, heroReplayTimer = 0, heroRestartMovie = null;
 function heroPhone() { try { return window.matchMedia('(max-width: 820px)').matches; } catch (e) { return false; } }
 function heroScrolledAway(f) { return $('details-screen').scrollTop > window.innerWidth * f; }
@@ -4016,7 +3651,6 @@ function syncHeroTrailer(fromScroll) {
     if (!v || v._done) return;
     var h = v.offsetHeight || $('details-hero').offsetHeight;
     var st = $('details-screen').scrollTop;
-    // هامش (hysteresis): ينزل عند 40% ويرجع عند 15% باش ما يتعاودش التشغيل/الإيقاف على الحد
     var away = st > h * (v._away ? 0.15 : 0.4);
     if (away) v._away = true;
     var hidden = away || document.hidden || $('seasons-panel').classList.contains('active') || !$('details-screen').classList.contains('active');
@@ -4043,7 +3677,6 @@ function syncHeroTrailer(fromScroll) {
     if (fromScroll === true) heroSyncTimer = setTimeout(go, 250); else go();
 }
 
-// الهاتف: رجع لفوق بعد ما تمسح التريلر = نعاودوه (من الأول) بعد ما السكرول يوقف
 function heroMaybeReplay() {
     var m = heroRestartMovie;
     if (!m || !CONFIG.HERO_TRAILER_REPLAY_ON_PHONE) return;
@@ -4057,7 +3690,6 @@ function heroMaybeReplay() {
     }, 250);
 }
 
-// جودة أخف للتريلر باش ما تجمدش الشاشة (كان الرابط متاع Wix فيه الجودة)
 function trailerSources(url) {
     if (!/video\.wixstatic\.com/i.test(url)) return [url];
     var small = false;
@@ -4065,7 +3697,7 @@ function trailerSources(url) {
     var list = small
         ? [generateVideoUrl(url, '360p'), generateVideoUrl(url, '480p'), generateVideoUrl(url, '720p')]
         : [url.replace(/\/1080p\//i, '/720p/')];
-    list.push(url);                       // آخر حل: الرابط الأصلي
+    list.push(url);
     return list.filter(function (u, i) { return list.indexOf(u) === i; });
 }
 
@@ -4087,13 +3719,11 @@ function heroSoundUI(show) {
     }
 }
 
-// meta no-referrer (متاع مسار direct) كان يبقى بعد المشاهدة ويخرّب التريلر
 function restoreReferrer() {
     try { var m = document.querySelector('meta[data-tf]'); if (m && m.parentNode) m.parentNode.removeChild(m); } catch (e) {}
 }
 
 function stopHeroTrailer() {
-    // نحفظو وين وصل التريلر (باش يكمل من نفس البلاصة كي ترجع لفوق في الهاتف)
     try {
         if (heroFrame && heroFrame.tagName === 'VIDEO' && heroFrame._movie && !heroFrame._done && heroFrame.currentTime > 0.3) {
             heroFrame._movie._heroResumeAt = heroFrame.currentTime;
@@ -4118,14 +3748,12 @@ function toggleHeroSound() {
     heroSoundUI(true);
 }
 
-/* تريلر تحت الصورة: فيديو Wix مكتوم، يبدا وحدو بعد ما تبان القصة */
 function scheduleHeroTrailer(movie, isRestart) {
     stopHeroTrailer();
     if (!isRestart) { heroRestartMovie = null; if (movie) { movie._heroDone = false; movie._heroResumeAt = 0; movie._heroResumeSi = 0; } }
     if (!CONFIG.HERO_TRAILER || !movie || !movie.heroVideo) return;
     heroTimer = setTimeout(function () {
         if (currentMovie !== movie || !$('details-screen').classList.contains('active')) return;
-        // الهاتف: كان المشاهد نازل تحت ما نبداوش التريلر (يتعاود وقت يرجع لفوق)
         if (heroPhone() && heroScrolledAway(0.27)) { heroRestartMovie = movie; return; }
         restoreReferrer();
 
@@ -4143,7 +3771,7 @@ function scheduleHeroTrailer(movie, isRestart) {
         var resumeAt = 0;
         if (isRestart && movie._heroResumeAt > 0.3) {
             resumeAt = movie._heroResumeAt;
-            si = Math.min(movie._heroResumeSi || 0, srcs.length - 1);   // نفس الجودة اللي خدمت
+            si = Math.min(movie._heroResumeSi || 0, srcs.length - 1);
         }
         v._movie = movie; v._si = si;
         if (resumeAt) v.addEventListener('loadedmetadata', function () { try { if (v.currentTime < resumeAt - 0.5) v.currentTime = resumeAt; } catch (e) {} }, { once: true });
@@ -4152,7 +3780,6 @@ function scheduleHeroTrailer(movie, isRestart) {
             $('details-hero').classList.remove('trailing');
             heroSoundUI(false);
         }
-        // الانتهاء: ترجع الصورة ونمسحو الفيديو
         function finish() {
             if (v._done) return;
             v._done = true;
@@ -4183,7 +3810,6 @@ function scheduleHeroTrailer(movie, isRestart) {
             if (si < srcs.length - 1) {
                 si++; v._si = si;
                 hideVideo();
-                // نجرب الجودة اللي بعدها (من الأخف للأثقل)
                 setTimeout(function () { if (heroFrame === v && !v._done) { v.src = srcs[si]; v.load(); syncHeroTrailer(); } }, 500);
             } else stopHeroTrailer();
         });
@@ -4338,7 +3964,6 @@ function playEpisode(index) {
     var ps = $('player-screen');
     ps.classList.add('active');
     if (window._resetPlayerZoom) window._resetPlayerZoom();
-    // 📱 الهاتف: نفتح ملء الشاشة وأفقي اوتوماتيكيا كيما نتفلكس (باش الفيديو يكون كبير)
     if (CONFIG.MOBILE_AUTO_LANDSCAPE && !document.fullscreenElement) {
         try {
             var small = window.matchMedia('(max-width: 820px)').matches && window.matchMedia('(pointer: coarse)').matches;
@@ -4437,7 +4062,6 @@ function seek(d) {
     showControls();
 }
 
-// ⏩ مؤشر التقديم/التأخير كيما نتفلكس (+10 / +20 ... كي تعاود الضغط)
 var skipAcc = 0, skipDirFwd = true, skipLast = 0, skipTimer = null;
 function showSkipIndicator(d) {
     var fwd = d > 0, el = $(fwd ? 'skip-fwd' : 'skip-back'), other = $(fwd ? 'skip-back' : 'skip-fwd');
@@ -4505,7 +4129,6 @@ function closePlayer() {
     if (currentMovie) scheduleHeroTrailer(currentMovie);
 }
 
-// 📱 الهاتف: لوغو المشغل يدخل داخل الصورة (مش في الشريط الأسود). الحجم ما يتبدلش
 function placeBrand() {
     var b = qs('.player-brand'), v = $('player-video');
     b.style.left = ''; b.style.top = '';
@@ -4513,8 +4136,8 @@ function placeBrand() {
     try { phone = window.matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) <= 600; } catch (e) {}
     if (!phone || !v.videoWidth || !v.clientWidth) return;
     var k = Math.min(v.clientWidth / v.videoWidth, v.clientHeight / v.videoHeight);
-    var sideX = Math.max(0, (v.clientWidth - v.videoWidth * k) / 2);     // الفراغ في الجناب
-    var sideY = Math.max(0, (v.clientHeight - v.videoHeight * k) / 2);   // الفراغ فوق (أفلام السينما)
+    var sideX = Math.max(0, (v.clientWidth - v.videoWidth * k) / 2);
+    var sideY = Math.max(0, (v.clientHeight - v.videoHeight * k) / 2);
     b.style.left = Math.round(sideX + 18) + 'px';
     if (sideY > 1) b.style.top = Math.round(sideY + 10) + 'px';
 }
@@ -4532,7 +4155,6 @@ function initPlayer() {
     $('btn-backward').onclick = function () { seek(-10); };
     $('btn-forward').onclick = function () { seek(10); };
 
-    // 🎬 أزرار الوسط (لمس فقط، مش تلفاز): نفس منطق نتفلكس
     (function () {
         var ps0 = $('player-screen');
         var touchCap = false;
@@ -4559,24 +4181,18 @@ function initPlayer() {
         showNotification(v.muted ? '🔇' : '🔊');
         showControls();
     };
-    // 📱 الهاتف: المشغل أصلا ملء الشاشة وأفقي، فالزر يكبّر الفيديو (يعمر الشاشة) كيما نتفلكس. 🖥️📺 التلفاز/الكمبيوتر: ملء الشاشة عادي
     function isPhoneUI() { try { return window.matchMedia('(pointer: coarse) and (max-width: 1000px), (pointer: coarse) and (max-height: 500px)').matches; } catch (e) { return false; } }
     function updateFsIcon() {
         var on = isPhoneUI() ? ps.classList.contains('zoomed') : !!document.fullscreenElement;
         $('btn-fullscreen').innerHTML = '<i class="fa-solid ' + (on ? 'fa-compress' : 'fa-expand') + '"></i>';
         $('btn-fullscreen').title = isPhoneUI() ? (on ? 'إرجاع الحجم الأصلي' : 'تكبير الفيديو') : 'ملء الشاشة';
     }
-    // 📱 تكبير بلا قصّ: نكبّرو الصورة أفقيا بتمطيط خفيف (محدود) باش تعمر أكثر من الشاشة وكل الصورة تبقى باينة
     function fitZoom() {
         try {
-            if (!ps.classList.contains('zoomed') || !isPhoneUI()) { v.style.width = ''; v.style.objectFit = ''; return; }
-            var c = $('player-container'), cw = c.clientWidth, ch = c.clientHeight;
-            var va = (v.videoWidth && v.videoHeight) ? v.videoWidth / v.videoHeight : 16 / 9;
-            var nat = ch * va;                       // العرض الطبيعي للصورة بالطول الكامل
-            if (!cw || !ch || nat >= cw) { v.style.width = ''; v.style.objectFit = ''; return; }
-            var k = CONFIG.PHONE_ZOOM_STRETCH || 1.12;
-            v.style.objectFit = 'fill';
-            v.style.width = Math.min(cw, nat * k) + 'px';
+            if (!ps.classList.contains('zoomed') || !isPhoneUI()) { v.style.width = ''; v.style.height = ''; v.style.objectFit = ''; return; }
+            v.style.width = '100%';
+            v.style.height = '100%';
+            v.style.objectFit = 'cover';
         } catch (e) {}
     }
     window.addEventListener('resize', fitZoom);
@@ -4642,7 +4258,6 @@ function initPlayer() {
             playEpisode(currentEpisodeIndex + 1);
         }
     });
-    // 🖱️ ماوس/ريموت: ضغطة = تشغيل/إيقاف. 📱 لمس: ضغطة = إظهار/إخفاء الأزرار، ضغطتين = تقديم/تأخير 10 ثواني
     var isTouchDev = false;
     try { isTouchDev = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
     var lastTap = { t: 0, x: 0 }, tapTimer = null;
@@ -4666,7 +4281,6 @@ function initPlayer() {
             else { clearTimeout(controlsTimeout); ps2.classList.add('controls-hidden'); }
         }, 330);
     });
-    // سحب الإصبع على شريط التقدم
     (function () {
         var bar = $('progress-bar'), dragging = false;
         function pos(ev) {
@@ -4691,13 +4305,9 @@ function initPlayer() {
     ['play', 'playing', 'ended', 'emptied'].forEach(function (ev) { v.addEventListener(ev, hidePauseOverlay); });
     window.addEventListener('message', onTrailerMessage);
     window.addEventListener('pagehide', function () { saveProgress(); });
-    // على اللمس: الضغطة هي اللي تقرر (كان الماوس/touchstart المصطنع يوري الأزرار وبعدها تتخبى = وميض)
     ps.addEventListener('mousemove', function () { if (!isTouchDev) showControls(); });
 }
 
-/* ---------------------------------------------------------------------
-   🎮 التنقل بالريموت (D-pad) — تنقل هندسي ذكي
-   --------------------------------------------------------------------- */
 function zoneOf(el) {
     if (!el || !el.closest) return null;
     if (el.closest('#player-screen')) return 'player';
@@ -4748,7 +4358,7 @@ function pickNext(cur, cands, dir) {
         else if (dir === 'up') { along = -dy; across = Math.abs(dx); }
         else { along = dy; across = Math.abs(dx); }
         if (along <= 4) return;
-        if (horizontal && across > Math.max(cr.height, r.height) * 0.75) return;   // نفس الصف فقط
+        if (horizontal && across > Math.max(cr.height, r.height) * 0.75) return;
         list.push({ el: el, along: along, across: across });
     });
     if (!list.length) return null;
@@ -4774,12 +4384,10 @@ function focusEl(el) {
     var z = zoneOf(el);
     if (z === 'content') state.lastCard = el;
     if (z === 'header' || z === 'player') return;
-    // أزرار الواجهة العلوية في التفاصيل: نبقاو لفوق باش زر الرجوع ما يختفيش
     if (z === 'details' && (el.id === 'details-back-btn' || el.closest('.details-hero'))) {
         $('details-screen').scrollTop = 0;
         return;
     }
-    // اللمس: ما نعملوش scroll اوتوماتيكي في التفاصيل/البحث (كان يخلي الهاتف يتقطع ويتعطل)
     var coarse = false;
     try { coarse = window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 820; } catch (e) {}
     if (coarse && (z === 'details' || z === 'results')) return;
@@ -4957,7 +4565,7 @@ function onKeyDown(e) {
     if (isPlayerActive()) { handlePlayerKey(e, dir, act); return; }
 
     if (dir) {
-        if (typing && act.value && (dir === 'left' || dir === 'right')) return;   // تحريك المؤشر داخل النص
+        if (typing && act.value && (dir === 'left' || dir === 'right')) return;
         e.preventDefault();
         navigate(dir);
         return;
@@ -4982,13 +4590,6 @@ function registerTvKeys() {
     } catch (e) {}
 }
 
-/* ---------------------------------------------------------------------
-   🚀 التشغيل
-   --------------------------------------------------------------------- */
-/* ---------------------------------------------------------------------
-   📲 تحميل التطبيق: يبان برك في المتصفح، ويتخبّى داخل التطبيق
-   (التطبيق يتعرّف على روحو بـ AndroidApp، أو ?app=1 في رابطو، أو تلفاز Tizen/webOS)
-   --------------------------------------------------------------------- */
 var LS_APPBANNER = 'tunflix_appbanner_v1';
 function inApp() {
     try { if (window.AndroidApp) return true; } catch (e) {}
@@ -4997,9 +4598,6 @@ function inApp() {
     return !!(window.tizen || window.webOS);
 }
 
-/* ---------------------------------------------------------------------
-   📝 طلب فيلم/مسلسل
-   --------------------------------------------------------------------- */
 var LS_REQ = 'tunflix_req_v1';
 var reqType = 'فيلم', reqBusy = false;
 
@@ -5041,7 +4639,7 @@ function submitReq() {
     var title = $('req-title').value.replace(/\s+/g, ' ').trim();
     var details = $('req-details').value.replace(/\s+/g, ' ').trim();
     var contact = $('req-contact').value.trim();
-    if ($('req-hp').value) { reqStatus('شكرا على اقتراحك ، سيتم اضافة المحتوى في اقرب وقت', true); return; }   // بوت: نتصنّعو إنو نجح
+    if ($('req-hp').value) { reqStatus('شكرا على اقتراحك ، سيتم اضافة المحتوى في اقرب وقت', true); return; }
     if (title.length < 2) { reqStatus('⚠️ اكتب اسم الفيلم أو المسلسل', false, 'req-title'); return; }
     if (!contact) { reqStatus('⚠️ الإيميل إجباري', false, 'req-contact'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact)) { reqStatus('⚠️ اكتب إيميل صحيح', false, 'req-contact'); return; }
@@ -5129,7 +4727,6 @@ function setupAppPromo() {
     if (CONFIG.APP_PC_URL) {
         var pc = $('app-dl-pc'); pc.href = CONFIG.APP_PC_URL; pc.style.display = '';
     }
-    // تلفاز / Box: أندرويد بلا لمس وبلا "Mobile"، ولا اسم تلفاز معروف
     var tv = /SmartTV|SMART-TV|GoogleTV|Google TV|Android TV|BRAVIA|AFT[A-Z]|MiBOX|\bTV\b/i.test(ua) || (android && !coarse && !/Mobile/i.test(ua));
     if (tv) $('app-card-tv').classList.add('rec');
     else if (android) $('app-card-phone').classList.add('rec');
@@ -5139,7 +4736,6 @@ function setupAppPromo() {
     $('app-close').addEventListener('click', function () { closeAppPanel(true); });
     $('app-panel').addEventListener('click', function (e) { if (e.target === this) closeAppPanel(true); });
 
-    // شريط سفلي صغير: هاتف أندرويد فقط، وكي يتسكّر ما يرجعش لمدة
     if (android && coarse && !tv) {
         var until = lsGet(LS_APPBANNER, 0);
         if (Date.now() > until) {
@@ -5162,7 +4758,7 @@ function bindUi() {
     $('search-input').addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.keyCode === 13) {
             e.stopPropagation();
-            if (this.value.trim().length < 2) return;   // خلّي كيبورد التلفاز يطلع
+            if (this.value.trim().length < 2) return;
             e.preventDefault(); clearTimeout(searchTimer); runSearch(true);
         }
     });
@@ -5208,7 +4804,6 @@ initPlayer();bindUi();
 setupAppPromo();
 setupRequest();
 
-/* 🌐 متصفح داخلي (Instagram / Facebook / TikTok ...): نوصّيو يحل الموقع في Chrome */
 (function () {
     var ua = navigator.userAgent || '';
     if (!/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|Twitter|LinkedInApp|Pinterest/i.test(ua)) return;
@@ -5228,13 +4823,8 @@ scheduleRefresh();
 startLoad();
 
 })();
-//]]>
 
 </script>
-
-
-
-
 
 <script>
 (function(){
@@ -5272,7 +4862,6 @@ startLoad();
 })();
 </script>
 <script>
-/* 🔒 حماية خفيفة: ما يتفتحش menu الكليك اليمين (نسخ رابط الفيديو / حفظ) على المشغل والتريلر، ولا يتسحب الفيديو */
 (function(){
   function inVideoArea(t){ try { return !!(t && t.closest && t.closest('#player-screen, .hero-trailer')); } catch (e) { return false; } }
   document.addEventListener('contextmenu', function(e){ if (inVideoArea(e.target)) e.preventDefault(); }, true);
