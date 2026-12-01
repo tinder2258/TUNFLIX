@@ -1956,7 +1956,7 @@ var CONFIG = {
     APP_PC_URL: '',                 // رابط نسخة الحاسوب (كان عندك) — فارغ = تظهر طريقة التثبيت من المتصفح
     APP_BANNER_DAYS: 7,             // الشريط السفلي في الهاتف: كي يتسكّر ما يرجعش قبل هالمدة (أيام)
     MOBILE_AUTO_LANDSCAPE: true,    // الهاتف: المشغل يفتح ملء الشاشة وأفقي لوحدو (false = يبقى عمودي صغير)
-    ADS_ENABLED: false,            // نسخة نظيفة: بلا إعلانات
+    ADS_ENABLED: true,             // الإعلانات: true = خدامة، false = موقوفة (تبدّل التفاصيل في آخر الملف: TF_ADS_CONFIG)
     HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
     HERO_TRAILER_DELAY: 300,        // الانتظار قبل ما يبدا التريلر (ms)
     HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
@@ -1976,7 +1976,7 @@ var CONFIG = {
     LOCAL_BLOG_FEED: 'data/blog-feed.xml',
     LOCAL_WATCH_FEED: 'data/watch-pages-feed.xml',
 
-    ADSTERRA_DIRECT_LINK: '',
+    ADSTERRA_DIRECT_LINK: 'https://directsinew.com/rmvbk9teg?key=1aaad5ef3989779105b95c97df3ef447',
 
     // الأقسام: labels = التصنيفات في بلوجر. بلا labels = الكل. limit = عدد الكروت في الصفحة الرئيسية
     ROWS: [
@@ -3774,7 +3774,8 @@ function displayEpisodes(episodes, movie) {
 // بوابة الإعلان (نفس منطقك: ضغطة أولى تفتح الإعلان، الثانية تشغّل)
 function gateAd(msg, proceed) {
     // الرابط المباشر: مرة كل فترة (cooldown) وبلا ما يمنع المشاهدة، وما يخدمش في التلفاز
-        proceed();
+    try { if (window.TFAds && CONFIG.ADS_ENABLED && window.TFAds.smartlinkDue()) window.TFAds.openSmartlink(CONFIG.ADSTERRA_DIRECT_LINK); } catch (e) {}
+    proceed();
 }
 
 /* ---------------------------------------------------------------------
@@ -5257,5 +5258,106 @@ startLoad();
   if(vv){ vv.addEventListener('resize',pin); vv.addEventListener('scroll',pin); }
 })();
 </script>
+<!-- ===================== TunFlix Ads Module ===================== -->
+<style>
+  .tf-ad-slot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 20px;margin:10px auto;max-width:100%;overflow:hidden}
+  .tf-ad-label{font-size:11px;color:#777;letter-spacing:.5px}
+  .tf-ad-slot iframe{border:0;max-width:100%}
+  body.tf-playing .tf-ad-slot{display:none!important}
+</style>
+<script>
+(function(){
+  /* ⚙️ إعدادات الإعلانات — بدّل true/false كيما تحب */
+  var TF_ADS_CONFIG = {
+    banner320:   true,   // بانر 320x50 في صفحة التفاصيل (آمن على التلفاز والهاتف)
+    native:      true,   // Native Banner في صفحة التفاصيل (آمن)
+    socialBar:   false,  // Social Bar — موقوف (ترجعو true كي تحب)
+    popunder:    true,   // الإعلان المنبثق (opubder) — هاتف/كمبيوتر فقط
+    smartlink:   true,   // الرابط المباشر عند الضغط على "مشاهدة" — هاتف/كمبيوتر فقط
+    cooldownMin: 30      // دقيقة بين إعلان منبثق/رابط مباشر والي بعدو (ما يعمّر على المشاهد)
+  };
+
+  var UA = navigator.userAgent || '';
+  var IS_TV = /Tizen|Web0S|webOS|SmartTV|SMART-TV|AndroidTV|Android TV|GoogleTV|AFT[A-Z]|BRAVIA|HbbTV|NetCast|VIDAA|Roku|CrKey|TV Safari/i.test(UA)
+           || !!window.tizen || !!window.webOS;
+
+  function sget(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function sset(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
+  function due(key){ return Date.now() - (+sget(key)||0) > TF_ADS_CONFIG.cooldownMin*60000; }
+  function addScript(src, attrs){
+    var sc=document.createElement('script'); sc.src=src; sc.async=true;
+    sc.setAttribute('data-cfasync','false');
+    if(attrs) for(var k in attrs) sc.setAttribute(k,attrs[k]);
+    (document.body||document.documentElement).appendChild(sc); return sc;
+  }
+
+  window.TFAds = {
+    isTV: IS_TV,
+    smartlinkDue: function(){ return !IS_TV && TF_ADS_CONFIG.smartlink && due('tf_sl'); },
+    openSmartlink: function(url){
+      sset('tf_sl', Date.now());
+      var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener noreferrer';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+  };
+
+  /* --- مكان الإعلانات داخل صفحة التفاصيل (مش داخل المشغّل أبدا) --- */
+  var slotsBuilt=false, loaded=false;
+  function buildSlots(){
+    if(slotsBuilt) return; slotsBuilt=true;
+    var anchor=document.getElementById('episodes-section'); if(!anchor||!anchor.parentNode) return;
+
+    if(TF_ADS_CONFIG.banner320){
+      var s1=document.createElement('div'); s1.className='tf-ad-slot'; s1.id='tf-slot-banner';
+      s1.innerHTML='<span class="tf-ad-label">إعلان</span>';
+      var f=document.createElement('iframe'); f.width=320; f.height=50; f.scrolling='no'; f.tabIndex=-1;
+      f.setAttribute('aria-hidden','true');
+      f.srcdoc='<!doctype html><html><body style="margin:0;background:transparent">'
+        +"<scr"+"ipt>atOptions={'key':'0305f044170a7d609c0cbad40e95a27d','format':'iframe','height':50,'width':320,'params':{}};</scr"+"ipt>"
+        +'<scr'+'ipt src="https://bancadeltempoidea.org/22/0305f044170a7d609c0cbad40e95a27d"></scr'+'ipt></body></html>';
+      s1.appendChild(f); anchor.parentNode.insertBefore(s1,anchor);
+    }
+    if(TF_ADS_CONFIG.native){
+      var s2=document.createElement('div'); s2.className='tf-ad-slot'; s2.id='tf-slot-native';
+      s2.innerHTML='<span class="tf-ad-label">إعلان</span><div id="container-b699e4f387d1afab3270e06070de578d"></div>';
+      anchor.parentNode.insertBefore(s2,anchor);
+    }
+  }
+  function loadDetailsAds(){
+    if(loaded) return; loaded=true; buildSlots();
+    if(TF_ADS_CONFIG.native) addScript('https://bancadeltempoidea.org/21/b699e4f387d1afab3270e06070de578d',{fetchpriority:'high'});
+    if(IS_TV){ /* على التلفاز: ما يتفوكسوش الإعلانات بالريموت */
+      var kill=function(){ var sl=document.querySelectorAll('.tf-ad-slot a,.tf-ad-slot iframe,.tf-ad-slot button');
+        for(var i=0;i<sl.length;i++){ sl[i].tabIndex=-1; } };
+      kill(); try{ new MutationObserver(kill).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+    }
+  }
+
+  /* --- تحميل الإعلانات مرة أولى كي تتفتح صفحة التفاصيل --- */
+  function watchScreens(){
+    var d=document.getElementById('details-screen'), p=document.getElementById('player-screen');
+    if(d){ try{ new MutationObserver(function(){ if(d.classList.contains('active')) loadDetailsAds(); }).observe(d,{attributes:true,attributeFilter:['class']}); }catch(e){} }
+    if(p){ try{ new MutationObserver(function(){ document.body.classList.toggle('tf-playing', p.classList.contains('active')); }).observe(p,{attributes:true,attributeFilter:['class']}); }catch(e){} }
+  }
+
+  /* --- فقط هاتف/كمبيوتر: social bar + popunder بعد أول تفاعل حقيقي --- */
+  var heavyDone=false;
+  function loadHeavy(){
+    if(heavyDone||IS_TV) return; heavyDone=true;
+    if(TF_ADS_CONFIG.socialBar) addScript('https://bancadeltempoidea.org/14/6412b03d35120ac2e00774b19b92864f');
+    if(TF_ADS_CONFIG.popunder && due('tf_pu')){ sset('tf_pu',Date.now()); addScript('https://aarems.org/1/02a8621ac1812dc6b28b301a0289a914'); }
+  }
+  function armHeavy(){
+    if(IS_TV) return;
+    var go=function(){ document.removeEventListener('click',go,true); document.removeEventListener('touchend',go,true); setTimeout(loadHeavy,4000); };
+    document.addEventListener('click',go,true); document.addEventListener('touchend',go,true);
+  }
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ watchScreens(); armHeavy(); });
+  else { watchScreens(); armHeavy(); }
+})();
+</script>
+<!-- =================== /TunFlix Ads Module =================== -->
+
 </body>
 </html>
