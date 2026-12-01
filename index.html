@@ -4241,14 +4241,54 @@ function generateVideoUrl(baseURL, quality) {
     return clean + quality + '/mp4/file.mp4';
 }
 
+var GATE = 'https://tunflix-gate.tntelvza.workers.dev';
+var signCache = {};
+function signUrl(url, cb) {
+    var c = signCache[url];
+    if (c && c.exp > Date.now()) { cb(c.u); return; }
+    fetch(GATE + '/sign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ u: url }) })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (d) {
+            var g = GATE + '/v/' + d.t + '.mp4';
+            signCache[url] = { u: g, exp: Date.now() + 3 * 3600 * 1000 };
+            cb(g);
+        })
+        .catch(function () { cb(null); });
+}
+
+	
 function tryPlayWithQuality(baseURL, list, idx, token, callback) {
     if (token !== playToken) return;
     if (idx >= list.length) { callback(false); return; }
-    var videoUrl = generateVideoUrl(baseURL, list[idx]);
-    var test = document.createElement('video');
-    test.muted = true; test.preload = 'metadata';
-    var resolved = false, started = false;
-
+    var realUrl = generateVideoUrl(baseURL, list[idx]);
+    function next() { tryPlayWithQuality(baseURL, list, idx + 1, token, callback); }
+    signUrl(realUrl, function (videoUrl) {
+        if (token !== playToken) return;
+        if (!videoUrl) { next(); return; }
+        var test = document.createElement('video');
+        test.muted = true; test.preload = 'metadata';
+        var resolved = false, started = false;
+        function ok() {
+            if (resolved) return;
+            resolved = true; clearTimeout(timeout);
+            test.removeAttribute('src'); test.load();
+            callback(true, videoUrl, list[idx]);
+        }
+        var timeout = setTimeout(function () {
+            if (!resolved && !started) { resolved = true; test.removeAttribute('src'); test.load(); next(); }
+        }, 6000);
+        test.addEventListener('loadstart', function () { started = true; });
+        test.addEventListener('loadedmetadata', ok);
+        test.addEventListener('canplay', ok);
+        test.addEventListener('error', function () {
+            if (resolved) return;
+            resolved = true; clearTimeout(timeout);
+            next();
+        });
+        test.src = videoUrl;
+        test.load();
+    });
+}
     function next() { tryPlayWithQuality(baseURL, list, idx + 1, token, callback); }
     function ok() {
         if (resolved) return;
