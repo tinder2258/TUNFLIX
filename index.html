@@ -1847,7 +1847,7 @@
         </div>
 
         <div class="player-container" id="player-container" tabindex="-1">
-            <video class="player-video" id="player-video" preload="metadata"></video>
+            <video class="player-video" id="player-video" preload="metadata" controlsList="nodownload noremoteplayback"></video>
 
             <div class="skip-ind skip-back" id="skip-back"><i class="fa-solid fa-rotate-left"></i><span>-10</span></div>
             <div class="skip-ind skip-fwd" id="skip-fwd"><i class="fa-solid fa-rotate-right"></i><span>+10</span></div>
@@ -4303,145 +4303,10 @@ function tryLoadVideoWithRetry(videoUrl, attempt, token, callback) {
     }, 12000);
 }
 
-
-/* ---------------------------------------------------------------------
-   📶 جودة تلقائية (كيما نتفلكس): تبدا بجودة تناسب النت، وكي يتقطع الفيديو تنزل وحدها،
-   وكي النت يتحسن ترجع تطلع (بحذر، باش ما تتعاودش التقطيعات)
-   (تخدم مع روابط Wix المباشرة. الحلقات اللي تمر عبر الـ Worker الجودة يختارها هو)
-   --------------------------------------------------------------------- */
-var ABR_LIST = ['1080p', '720p', '480p', '360p'];
-var abr = null;                     // حالة الحلقة الجارية
-var abrCap = { idx: 0, at: 0 };     // أعلى جودة مسموحة في هالجلسة
-
-function abrCapIndex() {
-    // كل 10 دقايق من غير مشاكل نرجعو درجة لفوق
-    var back = Math.floor((Date.now() - abrCap.at) / (10 * 60 * 1000));
-    return Math.max(0, abrCap.idx - back);
-}
-// تخمين النت (Chrome/Android): أقل جودة تنفع. 0 = 1080p ... 3 = 360p
-function abrNetIndex() {
-    try {
-        var c = navigator.connection;
-        if (c) {
-            var et = c.effectiveType || '', dl = c.downlink || 0;
-            if (c.saveData || et === 'slow-2g' || et === '2g') return 3;
-            if (et === '3g') return 2;
-            if (dl && dl < 1.5) return 3;
-            if (dl && dl < 3) return 2;
-            if (dl && dl < 6) return 1;
-        }
-    } catch (e) {}
-    return 0;
-}
-function abrStartIndex() { return Math.min(Math.max(abrCapIndex(), abrNetIndex()), ABR_LIST.length - 1); }
-function abrInit(base, idx) {
-    abrStop();
-    var a = { base: base, idx: Math.max(0, idx), stalls: [], waitAt: 0, waitTimer: 0, seekAt: 0,
-              lastSwitch: Date.now(), switching: false, token: playToken, upAt: 0, upBlockedUntil: 0, upTimer: 0 };
-    abr = a;
-    // كل 20 ثانية نشوفو: كان النت مرتاح شوية، نجربو جودة أعلى
-    a.upTimer = setInterval(function () { if (abr === a) abrMaybeUp(); }, 20000);
-}
-function abrStop() {
-    if (abr) { clearTimeout(abr.waitTimer); clearInterval(abr.upTimer); }
-    abr = null;
-}
-function abrBufferedAhead(v) {
-    try {
-        var t = v.currentTime, b = v.buffered;
-        for (var i = 0; i < b.length; i++) if (t >= b.start(i) - 0.2 && t <= b.end(i)) return b.end(i) - t;
-    } catch (e) {}
-    return 0;
-}
-function abrDown() {
-    var a = abr, v = videoElement;
-    if (!a || a.switching || !v || a.token !== playToken) return;
-    if (a.idx >= ABR_LIST.length - 1) return;
-    if (Date.now() - a.lastSwitch < 12000) return;        // ما نبدلوش بسرعة برشا
-    // كان توا طلعنا ونزلنا على طول: نوقفو الطلوع شوية (باش ما نعملوش ذهاب وإياب)
-    if (a.upAt && Date.now() - a.upAt < 60000) a.upBlockedUntil = Date.now() + 5 * 60 * 1000;
-    abrSwitch(a.idx + 1);
-}
-function abrMaybeUp() {
-    var a = abr, v = videoElement;
-    if (!a || a.switching || !v || a.token !== playToken || v.paused || v.seeking || a.waitAt) return;
-    if (a.idx <= 0) return;
-    var target = a.idx - 1, now = Date.now();
-    if (now < a.upBlockedUntil) return;
-    if (now - a.lastSwitch < 90000) return;                // لازم شوية وقت مستقر
-    if (a.stalls.length) return;
-    if (abrNetIndex() > target) return;                    // المتصفح يقول النت ما يكفيش
-    if (abrBufferedAhead(v) < 25) return;                  // لازم فما بافر كفاية قدام
-    abrSwitch(target);
-}
-function abrSwitch(newIdx) {
-    var a = abr, v = videoElement;
-    if (!a || !v) return;
-    var up = newIdx < a.idx;
-    var t = v.currentTime || 0, wasPlaying = !v.paused, oldSrc = v.getAttribute('src');
-    var url = generateVideoUrl(a.base, ABR_LIST[newIdx]);
-    a.switching = true;
-    clearTimeout(a.waitTimer); a.waitAt = 0;
-    showNotification(up ? '📶 الإنترنت تحسّن ...' : '📶 الإنترنت ضعيف ...');
-    var timer;
-    function cleanup() { clearTimeout(timer); v.removeEventListener('loadedmetadata', ok); v.removeEventListener('error', bad); }
-    function resume() {
-        try { v.currentTime = t; } catch (e) {}
-        v.playbackRate = parseFloat($('speed-selector').value) || 1;
-        if (wasPlaying) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
-    }
-    function ok() {
-        cleanup();
-        if (abr !== a) return;
-        a.idx = newIdx; a.stalls = []; a.lastSwitch = Date.now(); a.switching = false;
-        if (up) { a.upAt = Date.now(); abrCap = { idx: newIdx, at: Date.now() }; }
-        else abrCap = { idx: Math.max(abrCapIndex(), newIdx), at: Date.now() };
-        resume();
-    }
-    function bad() {
-        cleanup();
-        if (abr !== a) return;
-        a.switching = false; a.lastSwitch = Date.now();
-        if (!up && newIdx < ABR_LIST.length - 1) { a.lastSwitch = 0; abrSwitch(newIdx + 1); return; }   // الجودة هاذي ما خدمتش: اللي تحتها
-        if (up) a.upBlockedUntil = Date.now() + 10 * 60 * 1000;
-        v.src = oldSrc; v.load();
-        v.addEventListener('loadedmetadata', resume, { once: true });
-    }
-    v.addEventListener('loadedmetadata', ok);
-    v.addEventListener('error', bad);
-    timer = setTimeout(bad, 12000);
-    v.src = url;
-    v.load();
-}
-function abrBindEvents(v) {
-    v.addEventListener('waiting', function () {
-        var a = abr;
-        if (!a || a.switching || startingPlayback || v.seeking || v.paused) return;
-        if (Date.now() - a.seekAt < 2000) return;           // بعد التقديم/التأخير البافر طبيعي
-        if (!a.waitAt) a.waitAt = Date.now();
-        clearTimeout(a.waitTimer);
-        // وقفة طويلة (أكثر من 4 ثواني) = ننزلو الجودة مباشرة
-        a.waitTimer = setTimeout(function () { if (abr === a && a.waitAt && !a.switching) abrDown(); }, 4000);
-    });
-    v.addEventListener('playing', function () {
-        var a = abr;
-        if (!a || !a.waitAt) return;
-        var d = Date.now() - a.waitAt, now = Date.now();
-        a.waitAt = 0; clearTimeout(a.waitTimer);
-        if (a.switching || d < 700) return;
-        a.stalls.push(now);
-        a.stalls = a.stalls.filter(function (x) { return now - x < 45000; });
-        // وقفتين في 45 ثانية = النت ما يكفيش للجودة هاذي
-        if (a.stalls.length >= 2) abrDown();
-    });
-    v.addEventListener('seeking', function () { if (abr) abr.seekAt = Date.now(); });
-}
-
 function playEpisode(index) {
     if (!currentEpisodes || !currentEpisodes.length) { showNotification('⚠️ لا توجد حلقات'); return; }
     hidePauseOverlay();
     var token = ++playToken;
-    abrStop();
     startingPlayback = true;
     welcomeText = '';
     $('notification').classList.remove('show');
@@ -4521,13 +4386,10 @@ function playEpisode(index) {
         tryLoadVideoWithRetry(ep.baseURL, 0, token, function (ok) { if (ok) start(); else fail(); });
         return;
     }
-    var startIdx = abrStartIndex();
-    tryPlayWithQuality(ep.baseURL, ABR_LIST.slice(startIdx), 0, token, function (ok, url, q) {
+    tryPlayWithQuality(ep.baseURL, ['1080p', '720p', '480p', '360p'], 0, token, function (ok, url) {
         if (token !== playToken) return;
         if (!ok) { fail(); return; }
-        tryLoadVideoWithRetry(url, 0, token, function (loaded) {
-            if (loaded) { abrInit(ep.baseURL, ABR_LIST.indexOf(q)); start(); } else fail();
-        });
+        tryLoadVideoWithRetry(url, 0, token, function (loaded) { if (loaded) start(); else fail(); });
     });
 }
 
@@ -4595,7 +4457,6 @@ function closePlayer() {
     welcomeText = '';
     $('notification').classList.remove('show');
     workerCtx = null;
-    abrStop();
     saveProgress();
     var ps = $('player-screen');
     ps.classList.remove('active', 'controls-hidden');
@@ -4750,7 +4611,6 @@ function initPlayer() {
     v.addEventListener('play', function () { playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; showControls(); });
     v.addEventListener('pause', function () { playBtn.innerHTML = '<i class="fa-solid fa-play"></i>'; $('player-screen').classList.remove('controls-hidden'); clearTimeout(controlsTimeout); });
     v.addEventListener('waiting', function () { if (isPlayerActive() && v.style.display !== 'none') showMiniLoader('المرجو الانتظار قليلا...'); });
-    abrBindEvents(v);
     v.addEventListener('playing', function () {
         startingPlayback = false;
         hideMiniLoader();
@@ -5391,6 +5251,14 @@ startLoad();
   inp.addEventListener('focus',function(){ setTimeout(pin,50); setTimeout(pin,300); });
   inp.addEventListener('input',pin);
   if(vv){ vv.addEventListener('resize',pin); vv.addEventListener('scroll',pin); }
+})();
+</script>
+<script>
+/* 🔒 حماية خفيفة: ما يتفتحش menu الكليك اليمين (نسخ رابط الفيديو / حفظ) على المشغل والتريلر، ولا يتسحب الفيديو */
+(function(){
+  function inVideoArea(t){ try { return !!(t && t.closest && t.closest('#player-screen, .hero-trailer')); } catch (e) { return false; } }
+  document.addEventListener('contextmenu', function(e){ if (inVideoArea(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('dragstart', function(e){ if (e.target && e.target.tagName === 'VIDEO') e.preventDefault(); }, true);
 })();
 </script>
 </body>
