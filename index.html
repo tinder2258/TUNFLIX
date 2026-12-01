@@ -1444,7 +1444,7 @@
 
     /* ===== 🆕 الخط الموحّد + تكبير الفيديو ===== */
     button, input, select, textarea { font-family: inherit; }
-    .player-screen.zoomed .player-video { object-fit: cover; }
+    /* التكبير في الهاتف: الصورة كاملة بلا قصّ (الحجم يتحسب بالجافاسكربت) */
 
     /* ===== 🆕 الهاتف: البوستر والتريلر في نفس الإطار بالضبط (بلا تداخل) ===== */
     @media (max-width: 820px) {
@@ -1958,10 +1958,11 @@ var CONFIG = {
     MOBILE_AUTO_LANDSCAPE: true,    // الهاتف: المشغل يفتح ملء الشاشة وأفقي لوحدو (false = يبقى عمودي صغير)
     ADS_ENABLED: false,            // نسخة نظيفة: بلا إعلانات
     HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
-    HERO_TRAILER_DELAY: 1200,       // الانتظار قبل ما يبدا التريلر (ms)
+    HERO_TRAILER_DELAY: 300,        // الانتظار قبل ما يبدا التريلر (ms)
     HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
     HERO_TRAILER_REPLAY_ON_PHONE: true, // في الهاتف: كي تنزل التريلر يتمسح (باش ما يجمّدش)، وكي ترجع لفوق يتعاود من الأول. false = ما يتعاودش
     HERO_TRAILER_MAX: 30,           // أقصى مدة للتريلر بالثواني (0 = كامل). غيّرها كيما تحب
+    PHONE_ZOOM_STRETCH: 1.12,       // الهاتف: أقصى تمطيط أفقي للتكبير (1.12 = 12%). الصورة تبان كاملة بلا قصّ. 1 = بلا تكبير
     MAX_CONTINUE: 10,               // عدد العناوين في واصل المشاهدة
 
     PAGE_SIZE: 150,                 // عدد المنشورات في كل طلب
@@ -4043,7 +4044,7 @@ function syncHeroTrailer(fromScroll) {
         var q = v.play(); if (q && q.catch) q.catch(function () {});
     }
     clearTimeout(heroSyncTimer);
-    if (fromScroll === true) heroSyncTimer = setTimeout(go, 500); else go();
+    if (fromScroll === true) heroSyncTimer = setTimeout(go, 250); else go();
 }
 
 // الهاتف: رجع لفوق بعد ما تمسح التريلر = نعاودوه (من الأول) بعد ما السكرول يوقف
@@ -4057,7 +4058,7 @@ function heroMaybeReplay() {
         if (heroRestartMovie !== m || m !== currentMovie || heroFrame || heroScrolledAway(0.08)) return;
         heroRestartMovie = null;
         scheduleHeroTrailer(m, true);
-    }, 600);
+    }, 250);
 }
 
 // جودة أخف للتريلر باش ما تجمدش الشاشة (كان الرابط متاع Wix فيه الجودة)
@@ -4096,6 +4097,13 @@ function restoreReferrer() {
 }
 
 function stopHeroTrailer() {
+    // نحفظو وين وصل التريلر (باش يكمل من نفس البلاصة كي ترجع لفوق في الهاتف)
+    try {
+        if (heroFrame && heroFrame.tagName === 'VIDEO' && heroFrame._movie && !heroFrame._done && heroFrame.currentTime > 0.3) {
+            heroFrame._movie._heroResumeAt = heroFrame.currentTime;
+            heroFrame._movie._heroResumeSi = heroFrame._si || 0;
+        }
+    } catch (e) {}
     clearTimeout(heroTimer); clearTimeout(heroGuard); clearTimeout(heroSyncTimer); clearTimeout(heroReplayTimer);
     heroSoundUI(false);
     $('details-hero').classList.remove('trailing');
@@ -4117,7 +4125,7 @@ function toggleHeroSound() {
 /* تريلر تحت الصورة: فيديو Wix مكتوم، يبدا وحدو بعد ما تبان القصة */
 function scheduleHeroTrailer(movie, isRestart) {
     stopHeroTrailer();
-    if (!isRestart) { heroRestartMovie = null; if (movie) movie._heroDone = false; }
+    if (!isRestart) { heroRestartMovie = null; if (movie) { movie._heroDone = false; movie._heroResumeAt = 0; movie._heroResumeSi = 0; } }
     if (!CONFIG.HERO_TRAILER || !movie || !movie.heroVideo) return;
     heroTimer = setTimeout(function () {
         if (currentMovie !== movie || !$('details-screen').classList.contains('active')) return;
@@ -4136,6 +4144,13 @@ function scheduleHeroTrailer(movie, isRestart) {
         v.disablePictureInPicture = true;
 
         var srcs = trailerSources(movie.heroVideo), si = 0;
+        var resumeAt = 0;
+        if (isRestart && movie._heroResumeAt > 0.3) {
+            resumeAt = movie._heroResumeAt;
+            si = Math.min(movie._heroResumeSi || 0, srcs.length - 1);   // نفس الجودة اللي خدمت
+        }
+        v._movie = movie; v._si = si;
+        if (resumeAt) v.addEventListener('loadedmetadata', function () { try { if (v.currentTime < resumeAt - 0.5) v.currentTime = resumeAt; } catch (e) {} }, { once: true });
         function hideVideo() {
             v.classList.remove('on');
             $('details-hero').classList.remove('trailing');
@@ -4170,7 +4185,7 @@ function scheduleHeroTrailer(movie, isRestart) {
         v.addEventListener('error', function () {
             if (heroFrame !== v || v._done) return;
             if (si < srcs.length - 1) {
-                si++;
+                si++; v._si = si;
                 hideVideo();
                 // نجرب الجودة اللي بعدها (من الأخف للأثقل)
                 setTimeout(function () { if (heroFrame === v && !v._done) { v.src = srcs[si]; v.load(); syncHeroTrailer(); } }, 500);
@@ -4180,7 +4195,7 @@ function scheduleHeroTrailer(movie, isRestart) {
 
         heroFrame = v;
         $('details-hero').insertBefore(v, $('details-hero').firstChild);
-        v.src = srcs[0];
+        v.src = srcs[si];
         v.load();
         syncHeroTrailer();
         (function guard() {
@@ -4189,7 +4204,7 @@ function scheduleHeroTrailer(movie, isRestart) {
                 if (heroHidden(v)) guard(); else stopHeroTrailer();
             }, 25000);
         })();
-    }, CONFIG.HERO_TRAILER_DELAY);
+    }, isRestart ? 0 : CONFIG.HERO_TRAILER_DELAY);
 }
 
 function onTrailerMessage() { }
@@ -4537,12 +4552,29 @@ function initPlayer() {
         $('btn-fullscreen').innerHTML = '<i class="fa-solid ' + (on ? 'fa-compress' : 'fa-expand') + '"></i>';
         $('btn-fullscreen').title = isPhoneUI() ? (on ? 'إرجاع الحجم الأصلي' : 'تكبير الفيديو') : 'ملء الشاشة';
     }
-    window._resetPlayerZoom = function () { ps.classList.remove('zoomed'); updateFsIcon(); };
+    // 📱 تكبير بلا قصّ: نكبّرو الصورة أفقيا بتمطيط خفيف (محدود) باش تعمر أكثر من الشاشة وكل الصورة تبقى باينة
+    function fitZoom() {
+        try {
+            if (!ps.classList.contains('zoomed') || !isPhoneUI()) { v.style.width = ''; v.style.objectFit = ''; return; }
+            var c = $('player-container'), cw = c.clientWidth, ch = c.clientHeight;
+            var va = (v.videoWidth && v.videoHeight) ? v.videoWidth / v.videoHeight : 16 / 9;
+            var nat = ch * va;                       // العرض الطبيعي للصورة بالطول الكامل
+            if (!cw || !ch || nat >= cw) { v.style.width = ''; v.style.objectFit = ''; return; }
+            var k = CONFIG.PHONE_ZOOM_STRETCH || 1.12;
+            v.style.objectFit = 'fill';
+            v.style.width = Math.min(cw, nat * k) + 'px';
+        } catch (e) {}
+    }
+    window.addEventListener('resize', fitZoom);
+    window.addEventListener('orientationchange', function () { setTimeout(fitZoom, 250); });
+    v.addEventListener('loadedmetadata', fitZoom);
+    window._resetPlayerZoom = function () { ps.classList.remove('zoomed'); updateFsIcon(); fitZoom(); };
     $('btn-fullscreen').onclick = function () {
         try {
             if (isPhoneUI()) {
                 ps.classList.toggle('zoomed');
                 updateFsIcon();
+                fitZoom();
                 showNotification(ps.classList.contains('zoomed') ? '🔍 تكبير' : '🎞️ الحجم الأصلي');
                 showControls();
                 return;
