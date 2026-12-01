@@ -1949,6 +1949,8 @@ var CONFIG = {
     // 📝 طلب فيلم/مسلسل من الموقع والتطبيق والتلفاز
     REQUEST_FORM_URL: 'https://formspree.io/f/mnjyqwdz',   // الطلبات توصل لـ Formspree (إيميل)
     REQUEST_WORKER_URL: '',         // اختياري: رابط الـ Worker (https://tunflixbot.tntelvza.workers.dev/api/request) باش الطلب يوصلك في تيليجرام مباشرة. فارغ = Formspree. (لازم تزيد الكود متاع worker-request-patch.js الأول)
+    GATE_URL: 'https://tunflix-gate.tntelvza.workers.dev',   // 🔒 Worker الحماية: كل فيديو Wix يعدّي منو اوتوماتيكيا ورابط Wix ما يبانش في الـ Network. فارغ = يشغّل مباشرة
+    GATE_FALLBACK: true,            // كان الـ Worker طاح/ما تظبطش: يشغّل مباشرة من Wix بدل ما يوقف الموقع (false = يوقف)
     APP_PC_URL: '',                 // رابط نسخة الحاسوب (كان عندك) — فارغ = تظهر طريقة التثبيت من المتصفح
     APP_BANNER_DAYS: 7,             // الشريط السفلي في الهاتف: كي يتسكّر ما يرجعش قبل هالمدة (أيام)
     MOBILE_AUTO_LANDSCAPE: true,    // الهاتف: المشغل يفتح ملء الشاشة وأفقي لوحدو (false = يبقى عمودي صغير)
@@ -4241,15 +4243,15 @@ function generateVideoUrl(baseURL, quality) {
     return clean + quality + '/mp4/file.mp4';
 }
 
-function tryPlayWithQuality(baseURL, list, idx, token, callback) {
+function tryPlayWithQuality(baseURL, list, idx, token, callback, urlFn) {
     if (token !== playToken) return;
     if (idx >= list.length) { callback(false); return; }
-    var videoUrl = generateVideoUrl(baseURL, list[idx]);
+    var videoUrl = urlFn ? urlFn(list[idx]) : generateVideoUrl(baseURL, list[idx]);
     var test = document.createElement('video');
     test.muted = true; test.preload = 'metadata';
     var resolved = false, started = false;
 
-    function next() { tryPlayWithQuality(baseURL, list, idx + 1, token, callback); }
+    function next() { tryPlayWithQuality(baseURL, list, idx + 1, token, callback, urlFn); }
     function ok() {
         if (resolved) return;
         resolved = true; clearTimeout(timeout);
@@ -4303,10 +4305,73 @@ function tryLoadVideoWithRetry(videoUrl, attempt, token, callback) {
     }, 12000);
 }
 
+/* ---------------------------------------------------------------------
+   🔒 مشغّل الحماية (Gate): فيديو Wix يعدّي من الـ Worker اوتوماتيكيا
+   الموقع يبعث رابط Wix للـ Worker، والـ Worker يشفّرو ويرجّع توكن مؤقت (مربوط بالمتصفح، يموت بعد 3 ساعات).
+   طلب الفيديو يمشي لـ  GATE_URL/v?e=...  وما يبانش فيه رابط Wix.
+   (كان الرابط في المنشور يبدا بـ tfv1. معناها مشفّر مسبقا، يخدم زادة)
+   --------------------------------------------------------------------- */
+var gateCtx = null;
+function isGateEp(ep) { return !!(ep && typeof ep.baseURL === 'string' && ep.baseURL.indexOf('tfv1.') === 0); }
+function gateBase() { return String(CONFIG.GATE_URL || '').replace(/\/+$/, ''); }
+function gateAuto(ep) { return !!(gateBase() && ep && /video\.wixstatic\.com/i.test(ep.baseURL || '')); }
+function useGate(ep) { return !!gateBase() && (isGateEp(ep) || gateAuto(ep)); }
+
+// onDone(true) كي الفيديو حمّل (والفيديو يتحط في videoElement)، onDone(false) كان فشل
+function playGateEpisode(ep, token, onDone, forceQ) {
+    var gate = gateBase();
+    if (!gate) { onDone(false); return; }
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+    var opts = { cache: 'no-store', signal: ctl ? ctl.signal : undefined };
+    var req = isGateEp(ep)
+        ? fetch(gate + '/token?e=' + encodeURIComponent(ep.baseURL.slice(5)), opts)
+        : fetch(gate + '/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ u: ep.baseURL }), cache: 'no-store', signal: opts.signal });
+    req.then(function (r) { clearTimeout(to); if (!r.ok) throw new Error('token ' + r.status); return r.json(); })
+        .then(function (d) {
+            if (token !== playToken) return;
+            function urlFn(q) { return gate + '/v?e=' + encodeURIComponent(d.e) + '&q=' + q + '&t=' + encodeURIComponent(d.t) + '&ts=' + d.ts; }
+            var list = forceQ ? [forceQ] : ['1080p', '720p', '480p', '360p'];
+            tryPlayWithQuality(d.e, list, 0, token, function (ok, url, q) {
+                if (token !== playToken) return;
+                if (!ok) { onDone(false); return; }
+                tryLoadVideoWithRetry(url, 0, token, function (loaded) {
+                    if (token !== playToken) return;
+                    if (loaded) {
+                        var prev = (gateCtx && gateCtx.token === token) ? gateCtx.reloads : 0;
+                        gateCtx = { ep: ep, token: token, q: q, reloads: prev, loading: false };
+                        onDone(true);
+                    } else onDone(false);
+                });
+            }, urlFn);
+        })
+        .catch(function () { clearTimeout(to); if (token === playToken) onDone(false); });
+}
+
+// التوكن انتهى / تبدّل الـ IP (واي فاي ↔ داتا): نجدّدو التوكن ونكمل من نفس المكان
+function reloadGate() {
+    var ctx = gateCtx;
+    if (!ctx || ctx.loading || !videoElement || ctx.token !== playToken) return;
+    if (ctx.reloads >= 3) { showNotification('❌ تعذّر إكمال التشغيل. المرجو المحاولة مرة أخرى'); return; }
+    var at = videoElement.currentTime || 0, token = playToken, reloads = ctx.reloads + 1;
+    ctx.loading = true;
+    showMiniLoader('⏳ جاري استئناف الفيلم...');
+    playGateEpisode(ctx.ep, token, function (ok) {
+        hideMiniLoader();
+        if (token !== playToken) return;
+        if (gateCtx) { gateCtx.reloads = reloads; gateCtx.loading = false; }
+        if (!ok) { if (gateCtx) gateCtx.loading = false; showNotification('❌ تعذّر إكمال التشغيل. المرجو المحاولة مرة أخرى'); return; }
+        try { videoElement.currentTime = at; } catch (e) {}
+        videoElement.playbackRate = parseFloat($('speed-selector').value) || 1;
+        var pr = videoElement.play(); if (pr && pr.catch) pr.catch(function () {});
+    }, ctx.q);
+}
+
 function playEpisode(index) {
     if (!currentEpisodes || !currentEpisodes.length) { showNotification('⚠️ لا توجد حلقات'); return; }
     hidePauseOverlay();
     var token = ++playToken;
+    gateCtx = null;
     startingPlayback = true;
     welcomeText = '';
     $('notification').classList.remove('show');
@@ -4374,6 +4439,22 @@ function playEpisode(index) {
     }
 
     stopHeroTrailer();
+    function directWix() {
+        tryPlayWithQuality(ep.baseURL, ['1080p', '720p', '480p', '360p'], 0, token, function (ok, url) {
+            if (token !== playToken) return;
+            if (!ok) { fail(); return; }
+            tryLoadVideoWithRetry(url, 0, token, function (loaded) { if (loaded) start(); else fail(); });
+        });
+    }
+    if (useGate(ep)) {
+        showMiniLoader('المرجو الانتظار قليلا...');
+        playGateEpisode(ep, token, function (ok) {
+            if (ok) { start(); return; }
+            // الـ Worker ما خدمش: كان الرابط عادي (موش مشفّر) نكمل مباشرة باش الموقع ما يوقفش
+            if (!isGateEp(ep) && CONFIG.GATE_FALLBACK !== false) directWix(); else fail();
+        });
+        return;
+    }
     if (ep.worker) {
         showMiniLoader('المرجو الانتظار قليلا...');
         playWorkerEpisode(ep, token, function (ok) { if (ok) start(); else fail(); });
@@ -4386,11 +4467,7 @@ function playEpisode(index) {
         tryLoadVideoWithRetry(ep.baseURL, 0, token, function (ok) { if (ok) start(); else fail(); });
         return;
     }
-    tryPlayWithQuality(ep.baseURL, ['1080p', '720p', '480p', '360p'], 0, token, function (ok, url) {
-        if (token !== playToken) return;
-        if (!ok) { fail(); return; }
-        tryLoadVideoWithRetry(url, 0, token, function (loaded) { if (loaded) start(); else fail(); });
-    });
+    directWix();
 }
 
 function updateEpisodeNavigation() {
@@ -4457,6 +4534,7 @@ function closePlayer() {
     welcomeText = '';
     $('notification').classList.remove('show');
     workerCtx = null;
+    gateCtx = null;
     saveProgress();
     var ps = $('player-screen');
     ps.classList.remove('active', 'controls-hidden');
@@ -4663,6 +4741,7 @@ function initPlayer() {
     })();
     v.addEventListener('error', function () {
         if (workerCtx && !workerCtx.loading && workerCtx.token === playToken && v.getAttribute('src')) reloadWorker();
+        else if (gateCtx && !gateCtx.loading && gateCtx.token === playToken && v.getAttribute('src')) reloadGate();
     });
     v.addEventListener('pause', function () {
         clearTimeout(pauseTimer);
