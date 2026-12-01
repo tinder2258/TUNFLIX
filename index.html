@@ -1956,7 +1956,7 @@ var CONFIG = {
     APP_PC_URL: '',                 // رابط نسخة الحاسوب (كان عندك) — فارغ = تظهر طريقة التثبيت من المتصفح
     APP_BANNER_DAYS: 7,             // الشريط السفلي في الهاتف: كي يتسكّر ما يرجعش قبل هالمدة (أيام)
     MOBILE_AUTO_LANDSCAPE: true,    // الهاتف: المشغل يفتح ملء الشاشة وأفقي لوحدو (false = يبقى عمودي صغير)
-    ADS_ENABLED: true,             // الإعلانات: true = خدامة، false = موقوفة (تبدّل التفاصيل في آخر الملف: TF_ADS_CONFIG)
+    ADS_ENABLED: false,            // نسخة نظيفة: بلا إعلانات
     HERO_TRAILER: true,             // التريلر يخدم تحت الصورة كيما نتفلكس
     HERO_TRAILER_DELAY: 300,        // الانتظار قبل ما يبدا التريلر (ms)
     HERO_TRAILER_LOOP: false,       // false = يخدم مرة وترجع الصورة كيما نتفلكس
@@ -1976,7 +1976,7 @@ var CONFIG = {
     LOCAL_BLOG_FEED: 'data/blog-feed.xml',
     LOCAL_WATCH_FEED: 'data/watch-pages-feed.xml',
 
-    ADSTERRA_DIRECT_LINK: 'https://directsinew.com/rmvbk9teg?key=1aaad5ef3989779105b95c97df3ef447',
+    ADSTERRA_DIRECT_LINK: '',
 
     // الأقسام: labels = التصنيفات في بلوجر. بلا labels = الكل. limit = عدد الكروت في الصفحة الرئيسية
     ROWS: [
@@ -3774,8 +3774,7 @@ function displayEpisodes(episodes, movie) {
 // بوابة الإعلان (نفس منطقك: ضغطة أولى تفتح الإعلان، الثانية تشغّل)
 function gateAd(msg, proceed) {
     // الرابط المباشر: مرة كل فترة (cooldown) وبلا ما يمنع المشاهدة، وما يخدمش في التلفاز
-    try { if (window.TFAds && CONFIG.ADS_ENABLED && window.TFAds.smartlinkDue()) window.TFAds.openSmartlink(CONFIG.ADSTERRA_DIRECT_LINK); } catch (e) {}
-    proceed();
+        proceed();
 }
 
 /* ---------------------------------------------------------------------
@@ -4308,10 +4307,118 @@ function tryLoadVideoWithRetry(videoUrl, attempt, token, callback) {
     }, 12000);
 }
 
+
+/* ---------------------------------------------------------------------
+   📶 جودة تلقائية (كيما نتفلكس): تبدا بجودة تناسب النت، وكي يتقطع الفيديو تنزل وحدها
+   (تخدم مع روابط Wix المباشرة. الحلقات اللي تمر عبر الـ Worker الجودة يختارها هو)
+   --------------------------------------------------------------------- */
+var ABR_LIST = ['1080p', '720p', '480p', '360p'];
+var abr = null;                     // حالة الحلقة الجارية
+var abrCap = { idx: 0, at: 0 };     // أعلى جودة مسموحة في هالجلسة (تنزل كي النت يضعف، وترجع تتحسن مع الوقت)
+
+function abrCapIndex() {
+    // كل 15 دقيقة من غير مشاكل نرجعو درجة لفوق
+    var back = Math.floor((Date.now() - abrCap.at) / (15 * 60 * 1000));
+    return Math.max(0, abrCap.idx - back);
+}
+function abrStartIndex() {
+    var i = abrCapIndex();
+    try {
+        var c = navigator.connection;
+        if (c) {
+            var et = c.effectiveType || '', dl = c.downlink || 0, byNet = 0;
+            if (c.saveData || et === 'slow-2g' || et === '2g') byNet = 3;
+            else if (et === '3g') byNet = 2;
+            else if (dl && dl < 1.5) byNet = 3;
+            else if (dl && dl < 3) byNet = 2;
+            else if (dl && dl < 6) byNet = 1;
+            i = Math.max(i, byNet);
+        }
+    } catch (e) {}
+    return Math.min(i, ABR_LIST.length - 1);
+}
+function abrInit(base, idx) {
+    abrStop();
+    abr = { base: base, idx: Math.max(0, idx), stalls: [], waitAt: 0, waitTimer: 0, seekAt: 0, lastSwitch: Date.now(), switching: false, token: playToken };
+}
+function abrStop() {
+    if (abr) clearTimeout(abr.waitTimer);
+    abr = null;
+}
+function abrDown() {
+    var a = abr, v = videoElement;
+    if (!a || a.switching || !v || a.token !== playToken) return;
+    if (a.idx >= ABR_LIST.length - 1) return;
+    if (Date.now() - a.lastSwitch < 12000) return;        // ما نبدلوش بسرعة برشا
+    abrSwitch(a.idx + 1);
+}
+function abrSwitch(newIdx) {
+    var a = abr, v = videoElement;
+    if (!a || !v) return;
+    var t = v.currentTime || 0, wasPlaying = !v.paused, oldSrc = v.getAttribute('src');
+    var url = generateVideoUrl(a.base, ABR_LIST[newIdx]);
+    a.switching = true;
+    clearTimeout(a.waitTimer); a.waitAt = 0;
+    showNotification('📶 النت ضعيف — الجودة ' + ABR_LIST[newIdx]);
+    var timer;
+    function cleanup() { clearTimeout(timer); v.removeEventListener('loadedmetadata', ok); v.removeEventListener('error', bad); }
+    function resume() {
+        try { v.currentTime = t; } catch (e) {}
+        v.playbackRate = parseFloat($('speed-selector').value) || 1;
+        if (wasPlaying) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    }
+    function ok() {
+        cleanup();
+        if (abr !== a) return;
+        a.idx = newIdx; a.stalls = []; a.lastSwitch = Date.now(); a.switching = false;
+        abrCap = { idx: Math.max(abrCapIndex(), newIdx), at: Date.now() };
+        resume();
+    }
+    function bad() {
+        cleanup();
+        if (abr !== a) return;
+        // الجودة هاذي ما خدمتش: نجربو اللي تحتها، وإلا نرجعو للقديمة
+        if (newIdx < ABR_LIST.length - 1) { a.switching = false; a.lastSwitch = 0; abrSwitchTo(newIdx + 1); return; }
+        a.switching = false; a.lastSwitch = Date.now();
+        v.src = oldSrc; v.load();
+        v.addEventListener('loadedmetadata', resume, { once: true });
+    }
+    function abrSwitchTo(i) { abrSwitch(i); }
+    v.addEventListener('loadedmetadata', ok);
+    v.addEventListener('error', bad);
+    timer = setTimeout(bad, 12000);
+    v.src = url;
+    v.load();
+}
+function abrBindEvents(v) {
+    v.addEventListener('waiting', function () {
+        var a = abr;
+        if (!a || a.switching || startingPlayback || v.seeking || v.paused) return;
+        if (Date.now() - a.seekAt < 2000) return;           // بعد التقديم/التأخير البافر طبيعي
+        if (!a.waitAt) a.waitAt = Date.now();
+        clearTimeout(a.waitTimer);
+        // وقفة طويلة (أكثر من 4 ثواني) = ننزلو الجودة مباشرة
+        a.waitTimer = setTimeout(function () { if (abr === a && a.waitAt && !a.switching) abrDown(); }, 4000);
+    });
+    v.addEventListener('playing', function () {
+        var a = abr;
+        if (!a || !a.waitAt) return;
+        var d = Date.now() - a.waitAt, now = Date.now();
+        a.waitAt = 0; clearTimeout(a.waitTimer);
+        if (a.switching || d < 700) return;
+        a.stalls.push(now);
+        a.stalls = a.stalls.filter(function (x) { return now - x < 45000; });
+        // وقفتين في 45 ثانية = النت ما يكفيش للجودة هاذي
+        if (a.stalls.length >= 2) abrDown();
+    });
+    v.addEventListener('seeking', function () { if (abr) abr.seekAt = Date.now(); });
+}
+
 function playEpisode(index) {
     if (!currentEpisodes || !currentEpisodes.length) { showNotification('⚠️ لا توجد حلقات'); return; }
     hidePauseOverlay();
     var token = ++playToken;
+    abrStop();
     startingPlayback = true;
     welcomeText = '';
     $('notification').classList.remove('show');
@@ -4391,10 +4498,13 @@ function playEpisode(index) {
         tryLoadVideoWithRetry(ep.baseURL, 0, token, function (ok) { if (ok) start(); else fail(); });
         return;
     }
-    tryPlayWithQuality(ep.baseURL, ['1080p', '720p', '480p', '360p'], 0, token, function (ok, url) {
+    var startIdx = abrStartIndex();
+    tryPlayWithQuality(ep.baseURL, ABR_LIST.slice(startIdx), 0, token, function (ok, url, q) {
         if (token !== playToken) return;
         if (!ok) { fail(); return; }
-        tryLoadVideoWithRetry(url, 0, token, function (loaded) { if (loaded) start(); else fail(); });
+        tryLoadVideoWithRetry(url, 0, token, function (loaded) {
+            if (loaded) { abrInit(ep.baseURL, ABR_LIST.indexOf(q)); start(); } else fail();
+        });
     });
 }
 
@@ -4462,6 +4572,7 @@ function closePlayer() {
     welcomeText = '';
     $('notification').classList.remove('show');
     workerCtx = null;
+    abrStop();
     saveProgress();
     var ps = $('player-screen');
     ps.classList.remove('active', 'controls-hidden');
@@ -4616,6 +4727,7 @@ function initPlayer() {
     v.addEventListener('play', function () { playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; showControls(); });
     v.addEventListener('pause', function () { playBtn.innerHTML = '<i class="fa-solid fa-play"></i>'; $('player-screen').classList.remove('controls-hidden'); clearTimeout(controlsTimeout); });
     v.addEventListener('waiting', function () { if (isPlayerActive() && v.style.display !== 'none') showMiniLoader('المرجو الانتظار قليلا...'); });
+    abrBindEvents(v);
     v.addEventListener('playing', function () {
         startingPlayback = false;
         hideMiniLoader();
@@ -5258,106 +5370,5 @@ startLoad();
   if(vv){ vv.addEventListener('resize',pin); vv.addEventListener('scroll',pin); }
 })();
 </script>
-<!-- ===================== TunFlix Ads Module ===================== -->
-<style>
-  .tf-ad-slot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 20px;margin:10px auto;max-width:100%;overflow:hidden}
-  .tf-ad-label{font-size:11px;color:#777;letter-spacing:.5px}
-  .tf-ad-slot iframe{border:0;max-width:100%}
-  body.tf-playing .tf-ad-slot{display:none!important}
-</style>
-<script>
-(function(){
-  /* ⚙️ إعدادات الإعلانات — بدّل true/false كيما تحب */
-  var TF_ADS_CONFIG = {
-    banner320:   true,   // بانر 320x50 في صفحة التفاصيل (آمن على التلفاز والهاتف)
-    native:      true,   // Native Banner في صفحة التفاصيل (آمن)
-    socialBar:   false,  // Social Bar — موقوف (ترجعو true كي تحب)
-    popunder:    true,   // الإعلان المنبثق (opubder) — هاتف/كمبيوتر فقط
-    smartlink:   true,   // الرابط المباشر عند الضغط على "مشاهدة" — هاتف/كمبيوتر فقط
-    cooldownMin: 30      // دقيقة بين إعلان منبثق/رابط مباشر والي بعدو (ما يعمّر على المشاهد)
-  };
-
-  var UA = navigator.userAgent || '';
-  var IS_TV = /Tizen|Web0S|webOS|SmartTV|SMART-TV|AndroidTV|Android TV|GoogleTV|AFT[A-Z]|BRAVIA|HbbTV|NetCast|VIDAA|Roku|CrKey|TV Safari/i.test(UA)
-           || !!window.tizen || !!window.webOS;
-
-  function sget(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
-  function sset(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
-  function due(key){ return Date.now() - (+sget(key)||0) > TF_ADS_CONFIG.cooldownMin*60000; }
-  function addScript(src, attrs){
-    var sc=document.createElement('script'); sc.src=src; sc.async=true;
-    sc.setAttribute('data-cfasync','false');
-    if(attrs) for(var k in attrs) sc.setAttribute(k,attrs[k]);
-    (document.body||document.documentElement).appendChild(sc); return sc;
-  }
-
-  window.TFAds = {
-    isTV: IS_TV,
-    smartlinkDue: function(){ return !IS_TV && TF_ADS_CONFIG.smartlink && due('tf_sl'); },
-    openSmartlink: function(url){
-      sset('tf_sl', Date.now());
-      var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener noreferrer';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    }
-  };
-
-  /* --- مكان الإعلانات داخل صفحة التفاصيل (مش داخل المشغّل أبدا) --- */
-  var slotsBuilt=false, loaded=false;
-  function buildSlots(){
-    if(slotsBuilt) return; slotsBuilt=true;
-    var anchor=document.getElementById('episodes-section'); if(!anchor||!anchor.parentNode) return;
-
-    if(TF_ADS_CONFIG.banner320){
-      var s1=document.createElement('div'); s1.className='tf-ad-slot'; s1.id='tf-slot-banner';
-      s1.innerHTML='<span class="tf-ad-label">إعلان</span>';
-      var f=document.createElement('iframe'); f.width=320; f.height=50; f.scrolling='no'; f.tabIndex=-1;
-      f.setAttribute('aria-hidden','true');
-      f.srcdoc='<!doctype html><html><body style="margin:0;background:transparent">'
-        +"<scr"+"ipt>atOptions={'key':'0305f044170a7d609c0cbad40e95a27d','format':'iframe','height':50,'width':320,'params':{}};</scr"+"ipt>"
-        +'<scr'+'ipt src="https://bancadeltempoidea.org/22/0305f044170a7d609c0cbad40e95a27d"></scr'+'ipt></body></html>';
-      s1.appendChild(f); anchor.parentNode.insertBefore(s1,anchor);
-    }
-    if(TF_ADS_CONFIG.native){
-      var s2=document.createElement('div'); s2.className='tf-ad-slot'; s2.id='tf-slot-native';
-      s2.innerHTML='<span class="tf-ad-label">إعلان</span><div id="container-b699e4f387d1afab3270e06070de578d"></div>';
-      anchor.parentNode.insertBefore(s2,anchor);
-    }
-  }
-  function loadDetailsAds(){
-    if(loaded) return; loaded=true; buildSlots();
-    if(TF_ADS_CONFIG.native) addScript('https://bancadeltempoidea.org/21/b699e4f387d1afab3270e06070de578d',{fetchpriority:'high'});
-    if(IS_TV){ /* على التلفاز: ما يتفوكسوش الإعلانات بالريموت */
-      var kill=function(){ var sl=document.querySelectorAll('.tf-ad-slot a,.tf-ad-slot iframe,.tf-ad-slot button');
-        for(var i=0;i<sl.length;i++){ sl[i].tabIndex=-1; } };
-      kill(); try{ new MutationObserver(kill).observe(document.body,{childList:true,subtree:true}); }catch(e){}
-    }
-  }
-
-  /* --- تحميل الإعلانات مرة أولى كي تتفتح صفحة التفاصيل --- */
-  function watchScreens(){
-    var d=document.getElementById('details-screen'), p=document.getElementById('player-screen');
-    if(d){ try{ new MutationObserver(function(){ if(d.classList.contains('active')) loadDetailsAds(); }).observe(d,{attributes:true,attributeFilter:['class']}); }catch(e){} }
-    if(p){ try{ new MutationObserver(function(){ document.body.classList.toggle('tf-playing', p.classList.contains('active')); }).observe(p,{attributes:true,attributeFilter:['class']}); }catch(e){} }
-  }
-
-  /* --- فقط هاتف/كمبيوتر: social bar + popunder بعد أول تفاعل حقيقي --- */
-  var heavyDone=false;
-  function loadHeavy(){
-    if(heavyDone||IS_TV) return; heavyDone=true;
-    if(TF_ADS_CONFIG.socialBar) addScript('https://bancadeltempoidea.org/14/6412b03d35120ac2e00774b19b92864f');
-    if(TF_ADS_CONFIG.popunder && due('tf_pu')){ sset('tf_pu',Date.now()); addScript('https://aarems.org/1/02a8621ac1812dc6b28b301a0289a914'); }
-  }
-  function armHeavy(){
-    if(IS_TV) return;
-    var go=function(){ document.removeEventListener('click',go,true); document.removeEventListener('touchend',go,true); setTimeout(loadHeavy,4000); };
-    document.addEventListener('click',go,true); document.addEventListener('touchend',go,true);
-  }
-
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ watchScreens(); armHeavy(); });
-  else { watchScreens(); armHeavy(); }
-})();
-</script>
-<!-- =================== /TunFlix Ads Module =================== -->
-
 </body>
 </html>
