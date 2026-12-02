@@ -4817,6 +4817,166 @@ setupRequest();
     setTimeout(function () { pop.classList.add('active'); }, 600);
 })();
 registerTvKeys();
+/* ===== TunFlix Watch Party ===== */
+var WP = { WS: 'wss://party.masterlates.workers.dev', ws: null, code: '', name: '', applying: false, peers: 1, host: false };
+
+(function wpInit() {
+    var css = document.createElement('style');
+    css.textContent =
+    '#wp-btn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:20px;padding:8px 14px;font:700 14px Changa,sans-serif;margin-inline-start:auto;cursor:pointer}' +
+    '#wp-btn.on{background:#e50914}' +
+    '#wp-panel{position:absolute;top:70px;inset-inline-end:12px;z-index:30;width:min(300px,86vw);background:rgba(15,15,15,.96);border:1px solid #333;border-radius:14px;padding:14px;display:none;direction:rtl;font-family:Changa,sans-serif}' +
+    '#wp-panel.show{display:block}#wp-panel button,#wp-panel input{font:600 14px Changa,sans-serif;border-radius:10px;border:0;padding:10px;width:100%;margin-top:8px}' +
+    '#wp-panel button{background:#e50914;color:#fff;cursor:pointer}#wp-panel button.alt{background:#333}#wp-panel input{background:#222;color:#fff;text-transform:uppercase}' +
+    '#wp-chat{position:absolute;left:12px;bottom:90px;z-index:25;width:min(300px,70vw);display:none;flex-direction:column;gap:4px;direction:rtl;font-family:Changa,sans-serif}' +
+    '#wp-chat.on{display:flex}#wp-log{display:flex;flex-direction:column;gap:4px;max-height:30vh;overflow:hidden;pointer-events:none}' +
+    '.wp-m{background:rgba(0,0,0,.6);padding:5px 10px;border-radius:10px;font-size:14px;transition:opacity .6s}.wp-m b{color:#ff4d57}' +
+    '#wp-form{display:none;gap:6px}#wp-chat.typing #wp-form{display:flex}' +
+    '#wp-in{flex:1;background:rgba(0,0,0,.8);border:1px solid #555;color:#fff;border-radius:18px;padding:8px 14px;font:14px Changa,sans-serif;min-width:0}' +
+    '#wp-send,#wp-talk{background:#e50914;border:0;color:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer}' +
+    '#wp-join{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:Changa,sans-serif}' +
+    '#wp-join div{background:#161616;padding:24px;border-radius:16px;width:min(340px,88vw);text-align:center}#wp-join input,#wp-join button{width:100%;margin-top:12px;padding:12px;border-radius:10px;border:0;font:700 16px Changa,sans-serif}#wp-join button{background:#e50914;color:#fff}';
+    document.head.appendChild(css);
+
+    var ps = $('player-screen');
+    var btn = document.createElement('button'); btn.id = 'wp-btn'; btn.innerHTML = '👥 نتفرجو مع بعضنا';
+    qs('.player-header').appendChild(btn);
+
+    var panel = document.createElement('div'); panel.id = 'wp-panel'; ps.appendChild(panel);
+    var chat = document.createElement('div'); chat.id = 'wp-chat';
+    chat.innerHTML = '<div id="wp-log"></div><div id="wp-form"><input id="wp-in" maxlength="300" placeholder="اكتب..." autocomplete="off"><button id="wp-send">➤</button></div><button id="wp-talk">💬</button>';
+    ps.appendChild(chat);
+
+    // نمنع باقي الكيبورد متاع التطبيق (مسافة/أسهم) كي نكتب
+    ['keydown', 'keyup', 'keypress'].forEach(function (ev) {
+        ['wp-in'].forEach(function (id) { $(id).addEventListener(ev, function (e) { e.stopPropagation(); }, true); });
+    });
+    $('wp-btn').onclick = function (e) { e.stopPropagation(); panel.classList.toggle('show'); wpRenderPanel(); };
+    panel.onclick = function (e) { e.stopPropagation(); };
+    $('wp-talk').onclick = function (e) { e.stopPropagation(); chat.classList.toggle('typing'); if (chat.classList.contains('typing')) $('wp-in').focus(); };
+    $('wp-send').onclick = wpSendChat;
+    $('wp-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') wpSendChat(); });
+
+    // مزامنة الفيديو
+    var v = $('player-video');
+    function cur() { return { key: currentMovie && currentMovie.key, ep: currentEpisodeIndex, pos: v.currentTime || 0, playing: !v.paused }; }
+    ['play', 'pause', 'seeked'].forEach(function (ev) {
+        v.addEventListener(ev, function () {
+            if (!WP.ws || WP.applying || WP.ws.readyState !== 1) return;
+            wpSend(Object.assign({ t: 'ctl', a: ev }, cur()));
+        });
+    });
+    // لما واحد يبدّل حلقة
+    var _pe = playEpisode;
+    playEpisode = function (i) {
+        _pe(i);
+        if (WP.ws && WP.ws.readyState === 1 && !WP.applying && currentMovie) wpSend({ t: 'open', key: currentMovie.key, ep: i, pos: 0, playing: true });
+    };
+
+    // دخول بالرابط ?room=CODE
+    var m = location.search.match(/[?&]room=([A-Za-z0-9]{4,8})/);
+    if (m) wpJoinModal(m[1].toUpperCase());
+})();
+
+function wpSend(o) { if (WP.ws && WP.ws.readyState === 1) WP.ws.send(JSON.stringify(o)); }
+
+function wpNameGet() {
+    try { WP.name = localStorage.getItem('tf_name') || ''; } catch (e) {}
+    if (!WP.name) { WP.name = (prompt('شنوة اسمك؟') || 'ضيف').slice(0, 20); try { localStorage.setItem('tf_name', WP.name); } catch (e) {} }
+}
+
+function wpConnect(code, host) {
+    wpNameGet();
+    WP.code = code; WP.host = host;
+    var ws = WP.ws = new WebSocket(WP.WS + '/room/' + code + '?n=' + encodeURIComponent(WP.name));
+    ws.onopen = function () {
+        $('wp-btn').classList.add('on'); $('wp-btn').innerHTML = '👥 ' + code;
+        $('wp-chat').classList.add('on'); wpRenderPanel();
+        if (host && currentMovie) wpSend({ t: 'open', key: currentMovie.key, ep: currentEpisodeIndex, pos: $('player-video').currentTime || 0, playing: !$('player-video').paused });
+    };
+    ws.onmessage = function (e) {
+        var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+        if (m.t === 'hello') { (m.hist || []).forEach(wpAddMsg); if (!host && m.st && m.st.key) wpOpen(m.st); }
+        else if (m.t === 'open') wpOpen(m);
+        else if (m.t === 'ctl') wpApply(m);
+        else if (m.t === 'chat') wpAddMsg(m);
+        else if (m.t === 'peers') { WP.peers = m.n; showNotification((m.ev === 'join' ? '👋 ' : '🚪 ') + m.who + (m.ev === 'join' ? ' دخل' : ' خرج')); wpRenderPanel(); }
+    };
+    ws.onclose = function () { if (WP.ws === ws) { WP.ws = null; $('wp-btn').classList.remove('on'); $('wp-btn').innerHTML = '👥 نتفرجو مع بعضنا'; $('wp-chat').classList.remove('on'); wpRenderPanel(); } };
+}
+
+function wpLeave() { var w = WP.ws; WP.ws = null; if (w) w.close(); WP.code = ''; $('wp-btn').classList.remove('on'); $('wp-btn').innerHTML = '👥 نتفرجو مع بعضنا'; $('wp-chat').classList.remove('on'); wpRenderPanel(); }
+
+function wpOpen(st) {
+    var tries = 0;
+    (function go() {
+        var movie = state.byKey[st.key];
+        if (!movie) { if (++tries < 40) return setTimeout(go, 500); showNotification('⚠️ الفيلم موش موجود عندك'); return; }
+        var v = $('player-video');
+        WP.applying = true;
+        var same = isPlayerActive() && currentMovie && currentMovie.key === st.key && currentEpisodeIndex === st.ep;
+        if (!same) { showDetails(movie); playEpisode(st.ep || 0); }
+        var done = false;
+        function settle() {
+            if (done) return; done = true;
+            setTimeout(function () { wpApply(st); setTimeout(function () { WP.applying = false; }, 700); }, 600);
+        }
+        if (same || (v.readyState >= 2 && !v.paused)) settle(); else { v.addEventListener('loadeddata', settle, { once: true }); setTimeout(settle, 15000); }
+    })();
+}
+
+function wpApply(m) {
+    var v = $('player-video'); WP.applying = true;
+    try {
+        if (Math.abs((v.currentTime || 0) - m.pos) > 1.5) v.currentTime = m.pos;
+        if (m.playing && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () { showNotification('اضغط ▶ باش تكمل معاهم'); }); }
+        else if (!m.playing && !v.paused) v.pause();
+    } catch (e) {}
+    setTimeout(function () { WP.applying = false; }, 700);
+}
+
+function wpSendChat() {
+    var i = $('wp-in'), t = i.value.trim(); if (!t) return;
+    wpSend({ t: 'chat', text: t }); i.value = '';
+}
+
+function wpAddMsg(m) {
+    var d = document.createElement('div'); d.className = 'wp-m';
+    var b = document.createElement('b'); b.textContent = m.name + ': ';
+    d.appendChild(b); d.appendChild(document.createTextNode(m.text));
+    var log = $('wp-log'); log.appendChild(d);
+    while (log.children.length > 6) log.removeChild(log.firstChild);
+    setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 700); }, 9000);
+}
+
+function wpRenderPanel() {
+    var p = $('wp-panel');
+    if (WP.ws) {
+        var link = location.origin + location.pathname + '?room=' + WP.code;
+        p.innerHTML = '<div style="font-size:15px">الغرفة: <b style="color:#ff4d57;letter-spacing:2px">' + WP.code + '</b> · ' + WP.peers + ' 👤</div>' +
+            '<button id="wp-copy">📋 انسخ رابط الدعوة</button><button class="alt" id="wp-share">📤 شارك</button><button class="alt" id="wp-out">🚪 اخرج</button>';
+        $('wp-copy').onclick = function () { try { navigator.clipboard.writeText(link); showNotification('✅ تنسخ الرابط'); } catch (e) { prompt('انسخو:', link); } };
+        $('wp-share').onclick = function () { if (navigator.share) navigator.share({ title: 'TunFlix', text: 'تعال نتفرجو مع بعضنا 🎬', url: link }).catch(function () {}); else $('wp-copy').click(); };
+        $('wp-out').onclick = wpLeave;
+    } else {
+        p.innerHTML = '<button id="wp-new">🎬 اعمل غرفة جديدة</button><input id="wp-code" maxlength="8" placeholder="أو أدخل كود غرفة"><button class="alt" id="wp-go">دخول</button>';
+        ['keydown', 'keyup', 'keypress'].forEach(function (ev) { $('wp-code').addEventListener(ev, function (e) { e.stopPropagation(); }, true); });
+        $('wp-new').onclick = function () { var c = Math.random().toString(36).slice(2, 7).toUpperCase(); wpConnect(c, true); };
+        $('wp-go').onclick = function () { var c = $('wp-code').value.trim().toUpperCase(); if (c.length >= 4) wpConnect(c, false); };
+    }
+}
+
+function wpJoinModal(code) {
+    var d = document.createElement('div'); d.id = 'wp-join';
+    var n = ''; try { n = localStorage.getItem('tf_name') || ''; } catch (e) {}
+    d.innerHTML = '<div><div style="font-size:20px;font-weight:800">🎬 دعوة للمشاهدة</div><div style="color:#aaa;margin-top:6px">غرفة ' + code + '</div><input id="wp-nm" maxlength="20" placeholder="اسمك" value="' + n.replace(/"/g, '') + '"><button id="wp-ok">ادخل ▶</button></div>';
+    document.body.appendChild(d);
+    $('wp-ok').onclick = function () {
+        var nm = $('wp-nm').value.trim() || 'ضيف'; try { localStorage.setItem('tf_name', nm); } catch (e) {}
+        d.remove(); wpConnect(code, false);   // الضغطة هذي = gesture، تسمح بالـ autoplay
+    };
+}
+
 updateTime();
 setInterval(updateTime, 1000);
 scheduleRefresh();
