@@ -4846,11 +4846,15 @@ var WP = { WS: 'wss://party.masterlates.workers.dev', ws: null, code: '', name: 
     '#wp-in{flex:1;min-width:0;background:#222;border:1px solid #444;color:#fff;border-radius:20px;padding:10px 14px;font:16px Changa,sans-serif}' +
     '#wp-in:focus{outline:none;border-color:#e50914}' +
     '#wp-send{background:#e50914;border:0;color:#fff;border-radius:50%;width:44px;height:44px;font-size:16px;cursor:pointer;flex:none}' +
+    '.wp-toast{position:absolute;inset-inline-start:24px;bottom:120px;z-index:7;max-width:min(380px,70%);padding:9px 14px;border-radius:12px;background:rgba(15,15,15,0.9);border:1px solid #333;color:#fff;font:600 15px Changa,sans-serif;line-height:1.45;direction:rtl;text-align:start;word-break:break-word;box-shadow:0 6px 22px rgba(0,0,0,0.6);pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease}' +
+    '.wp-toast.show{opacity:1;transform:none}' +
+    '.wp-toast b{color:#ff4d57;font-weight:700}' +
     '@media (max-width:820px) and (orientation:portrait){' +
       '.player-screen.in-room{justify-content:flex-start}' +
       '.player-screen.in-room .player-container{flex:0 0 auto;width:100%;margin:0;margin-inline-end:0;aspect-ratio:16/9}' +
       '.player-screen.in-room .pause-overlay{top:0;bottom:auto;right:0;height:56.25vw;padding:calc(52px + env(safe-area-inset-top)) 14px 10px;overflow:hidden}' +
       '.player-screen.in-room #wp-panel{position:relative;top:auto;right:auto;bottom:auto;width:100%;flex:1 1 0;min-height:0;border-inline-start:0;border-top:1px solid #222}' +
+      '.player-screen.in-room .wp-toast{bottom:100px;inset-inline-start:12px;max-width:78%;font-size:14px;padding:7px 11px}' +
     '}' +
     '@media (max-width:820px){#wp-hdr{order:2;margin-inline-start:8px!important}#wp-sheet{align-self:flex-end;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}#wp-modal{align-items:flex-end}}';
     document.head.appendChild(css);
@@ -4935,15 +4939,15 @@ function wpConnect(code, host) {
     ws.onmessage = function (e) {
         var m; try { m = JSON.parse(e.data); } catch (x) { return; }
         if (m.t === 'hello') { WP.host = !!m.host; wpUI(); wpRenderPanel(); (m.hist || []).forEach(wpAddMsg); if (!WP.host && m.st && m.st.key) wpOpen(m.st); }
-        else if (m.t === 'role') { WP.host = !!m.host; wpUI(); wpRenderPanel(); showNotification('👑 دولت الـ host: التشغيل بيدك'); }
+        else if (m.t === 'role') { WP.host = !!m.host; wpUI(); wpRenderPanel(); wpNotify('👑 دولت الـ host: التشغيل بيدك'); }
         else if (m.t === 'open') { wpOpen(m); wpAnnounce(m); }
         else if (m.t === 'ctl') { wpApply(m); wpAnnounce(m); }
         else if (m.t === 'tick') { if (!WP.host && wpSameEpisode(m)) wpApply(m); }
-        else if (m.t === 'chat') wpAddMsg(m);
+        else if (m.t === 'chat') { wpAddMsg(m); if (isPlayerActive()) wpToast(m.name, m.text); }
         else if (m.t === 'peers') {
             WP.peers = m.n;
             var txt = (m.ev === 'join' ? '👋 ' : '🚪 ') + m.who + (m.ev === 'join' ? ' دخل' : ' خرج');
-            showNotification(txt); wpSystem(txt);
+            wpNotify(txt); wpSystem(txt);
             if (m.newHost) { var ht = '👑 ' + m.newHost + ' ولّى الـ host'; showNotification(ht); wpSystem(ht); }
             wpUI(); if ($('wp-modal').classList.contains('show')) wpRenderPanel();
         }
@@ -4996,6 +5000,25 @@ function wpSystem(text) {
     var d = document.createElement('div'); d.className = 'wp-sys'; d.textContent = text;
     wpAppendLog(d);
 }
+var wpToastTimer = null;
+function wpToast(name, text) {
+    var host = qs('.player-container'); if (!host) return;
+    var t = $('wp-toast');
+    if (!t) {
+        t = document.createElement('div'); t.id = 'wp-toast'; t.className = 'wp-toast';
+        t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+        host.appendChild(t);
+    }
+    t.textContent = '';
+    if (name) { var b = document.createElement('b'); b.textContent = name + ': '; t.appendChild(b); }
+    t.appendChild(document.createTextNode(text));
+    t.classList.add('show');
+    clearTimeout(wpToastTimer);
+    wpToastTimer = setTimeout(function () { t.classList.remove('show'); }, 4000);
+}
+function wpNotify(text) {
+    if (isPlayerActive()) wpToast('', text); else showNotification(text);
+}
 function wpAppendLog(node) {
     var log = $('wp-log'); if (!log) return;
     log.appendChild(node);
@@ -5009,7 +5032,7 @@ function wpAnnounce(m) {
     else if (m.a === 'play') txt = '▶ ' + who + ' شغّل الفيلم';
     else if (m.a === 'seeked') txt = '⏩ ' + who + ' بدّل الوقت';
     if (!txt) return;
-    showNotification(txt); wpSystem(txt);
+    wpNotify(txt); wpSystem(txt);
 }
 function wpSameEpisode(m) {
     return isPlayerActive() && !!currentMovie && currentMovie.key === m.key && currentEpisodeIndex === m.ep;
