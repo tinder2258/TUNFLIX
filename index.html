@@ -4915,6 +4915,19 @@ function wpNameSave(val) {
         '#wp-back.show{display:flex}',
         '#wp-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}',
         '#wp-back button{flex:none;background:#e50914;color:#fff;border:0;border-radius:20px;padding:8px 16px;font:700 14px Changa,sans-serif;cursor:pointer}',
+        '#wp-quick{flex-direction:column;align-items:stretch;gap:6px;background:rgba(15,15,15,.32);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);padding:8px;border-radius:20px;width:min(460px,92%)}',
+        '#wp-quick #wp-qr{flex:none;display:flex;align-items:center;justify-content:space-between;gap:2px}',
+        '#wp-quick #wp-qr button{background:none!important;border:0;width:auto!important;height:auto!important;padding:2px 5px;font-size:25px!important;border-radius:0!important;text-shadow:0 1px 4px #000}',
+        '#wp-quick #wp-qr button.g{font-size:16px!important;background:rgba(255,255,255,.16)!important;width:34px!important;height:34px!important;border-radius:50%!important;padding:0;color:#fff}',
+        '#wp-qc{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}',
+        '#wp-qc button{flex:none;background:rgba(255,255,255,.16)!important;color:#fff;border:0;border-radius:16px!important;width:auto!important;height:auto!important;padding:6px 13px;font:600 14px Changa,sans-serif!important;white-space:nowrap}',
+        '#wp-qrow{display:none;gap:6px}',
+        '#wp-quick.typing #wp-qrow{display:flex}',
+        '#wp-quick.typing #wp-qc{display:none}',
+        '#wp-qin{background:rgba(255,255,255,.18)}',
+        '#wp-sheet button.danger{background:transparent;border:2px solid #e50914;color:#ff4d57}',
+        '#wp-head button#wp-set{width:auto;padding:0 10px;font:600 13px Changa,sans-serif}',
+        '#wp-with{pointer-events:auto;cursor:pointer}',
         /* guest lock + no speed change in room */
         '.player-screen.wp-guest .episode-navigation{display:none!important}',
         '.player-screen.wp-guest .progress-bar{cursor:not-allowed}',
@@ -4947,7 +4960,7 @@ function wpNameSave(val) {
 
     var ps = $('player-screen');
     var chat = document.createElement('div'); chat.id = 'wp-chat';
-    chat.innerHTML = '<div id="wp-head"><span id="wp-title"></span><span><button id="wp-set" title="الغرفة">⚙</button><button id="wp-close" title="إغلاق">✕</button></span></div>' +
+    chat.innerHTML = '<div id="wp-head"><span id="wp-title"></span><span><button id="wp-set" title="الغرفة والخروج">⚙ الغرفة</button><button id="wp-close" title="إغلاق">✕</button></span></div>' +
         '<div id="wp-log"></div>' +
         '<div id="wp-react"><button data-e="❤️">❤️</button><button data-e="😂">😂</button><button data-e="😮">😮</button><button data-e="👏">👏</button><button data-e="🔥">🔥</button></div>' +
         '<div id="wp-form"><input id="wp-in" maxlength="300" placeholder="اكتب رسالة..." autocomplete="off" enterkeyhint="send"><button id="wp-send">➤</button></div>';
@@ -4957,7 +4970,7 @@ function wpNameSave(val) {
     ps.appendChild(fab);
     var toasts = document.createElement('div'); toasts.id = 'wp-toasts'; ps.appendChild(toasts);
     var qk = document.createElement('div'); qk.id = 'wp-quick';
-    qk.innerHTML = '<div id="wp-qr"><button data-e="❤️">❤️</button><button data-e="😂">😂</button><button data-e="😮">😮</button><button data-e="👏">👏</button><button data-e="🔥">🔥</button></div><button class="g" id="wp-qx" title="إغلاق">✕</button><input id="wp-qin" maxlength="300" placeholder="جاوب..." autocomplete="off" enterkeyhint="send"><button class="g" id="wp-qexp" title="فتح الدردشة">⤢</button><button id="wp-qsend">➤</button>';
+    qk.innerHTML = '<div id="wp-qr"><button data-e="❤️">❤️</button><button data-e="😂">😂</button><button data-e="😮">😮</button><button data-e="👏">👏</button><button data-e="🔥">🔥</button><button class="g" id="wp-qw" title="اكتب">✏️</button><button class="g" id="wp-qexp" title="كل الميساجات">⤢</button><button class="g" id="wp-qx" title="إغلاق">✕</button></div><div id="wp-qc"></div><div id="wp-qrow"><input id="wp-qin" maxlength="300" placeholder="جاوب..." autocomplete="off" enterkeyhint="send"><button id="wp-qsend">➤</button></div>';
     ps.appendChild(qk);
     $('wp-qin').addEventListener('keydown', function (e) {
         e.stopPropagation();
@@ -4971,8 +4984,14 @@ function wpNameSave(val) {
     $('wp-qsend').onclick = function (e) { e.stopPropagation(); wpQSend(); };
     $('wp-qx').onclick = function (e) { e.stopPropagation(); wpQuick(false); };
     $('wp-qexp').onclick = function (e) { e.stopPropagation(); wpQuick(false); WP.pref = true; wpLayout(); };
-    $('wp-qr').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.stopPropagation(); wpSend({ t: 'react', e: b.getAttribute('data-e') }); } });
+    ['😂 هههههه', '😍 واو', '✋ استنى شوية', '⏪ رجّع شوية', '👍 ماشي', '🔥 زيد برشا'].forEach(function (t) {
+        var cb = document.createElement('button'); cb.setAttribute('data-t', t); cb.textContent = t; $('wp-qc').appendChild(cb);
+    });
+    $('wp-qc').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.stopPropagation(); wpSend({ t: 'chat', text: b.getAttribute('data-t') }); wpQuick(false); } });
+    $('wp-qw').onclick = function (e) { e.stopPropagation(); wpQuickType(); };
+    $('wp-qr').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.getAttribute('data-e')) { e.stopPropagation(); wpSend({ t: 'react', e: b.getAttribute('data-e') }); wpQuick(true); } });
     var chip = document.createElement('span'); chip.id = 'wp-with'; qs('.player-header').appendChild(chip);
+    chip.onclick = function (e) { e.stopPropagation(); wpOpenModal(); };
     var bk = document.createElement('div'); bk.id = 'wp-back'; bk.innerHTML = '<span id="wp-back-t"></span><button id="wp-back-b"></button>';
     document.body.appendChild(bk); $('wp-back-b').onclick = wpRejoin; setInterval(wpBanner, 800);
     var ex = document.createElement('button'); ex.id = 'wp-exit'; ex.tabIndex = -1; ex.setAttribute('aria-label', 'خروج');
@@ -5003,6 +5022,7 @@ function wpNameSave(val) {
     ['play', 'pause', 'seeked'].forEach(function (ev) {
         v.addEventListener(ev, function () {
             if (!WP.ws || !WP.host || WP.applying || WP.ws.readyState !== 1 || !currentMovie) return;
+            if (ev === 'pause' && document.hidden) return;
             WP.st = { key: currentMovie.key, ep: currentEpisodeIndex }; WP.last = { pos: v.currentTime || 0, playing: !v.paused, at: Date.now() };
             wpSend({ t: 'ctl', a: ev, key: currentMovie.key, ep: currentEpisodeIndex, pos: v.currentTime || 0, playing: !v.paused });
         });
@@ -5016,7 +5036,13 @@ function wpNameSave(val) {
     v.addEventListener('timeupdate', function () { if (!startingPlayback && !v.paused && v.readyState >= 3) hideMiniLoader(); });
 
     var _cp = closePlayer;
-    closePlayer = function () { if (wpGuest()) WP.away = true; _cp(); };
+    closePlayer = function () {
+        var was = isPlayerActive();
+        if (wpGuest()) WP.away = true;
+        if (was && !WP.silent && WP.code && WP.ws && WP.ws.readyState === 1) { wpSend({ t: 'status', s: 'away' }); WP.sentAway = true; }
+        _cp();
+    };
+    v.addEventListener('playing', function () { if (WP.sentAway) { WP.sentAway = false; wpSend({ t: 'status', s: 'back' }); } });
     var _pe = playEpisode;
     playEpisode = function (i) {
         WP.fsDone = false;
@@ -5106,6 +5132,7 @@ function wpReset() {
 }
 
 function wpLeave() {
+    if (WP.host) wpSend({ t: 'end' });
     var w = WP.ws; WP.ws = null;
     if (w) { try { w.close(); } catch (e) {} }
     wpReset();
@@ -5132,7 +5159,7 @@ function wpConnect(code, host) {
         if (m.t === 'err') {
             WP.ws = null; try { ws.close(); } catch (x) {}
             if (m.c === 'taken' && WP.creating && WP.tries++ < 6) { wpConnect(wpCode(), true); return; }
-            showNotification(m.c === 'noroom' ? '⚠️ الكود الي حطيتو غالط ، و لا الغرفة معادش موجودة ' : '⚠️ تعذّر فتح الغرفة، عاود');
+            showNotification(m.c === 'noroom' ? '⚠️ الغرفة هذي ما موجودة' : '⚠️ تعذّر فتح الغرفة، عاود');
             wpReset(); return;
         }
         if (m.t === 'hello') {
@@ -5165,12 +5192,14 @@ function wpConnect(code, host) {
         }
         else if (m.t === 'ctl') { if (m.key) WP.st = { key: m.key, ep: m.ep | 0 }; WP.hostName = m.name || WP.hostName; WP.last = { pos: m.pos || 0, playing: !!m.playing, at: Date.now() }; wpApply(m); }
         else if (m.t === 'react') wpFloat(m.e, m.name);
+        else if (m.t === 'status') wpNote('st' + m.name, (m.s === 'away' ? '🚪 ' + m.name + ' خرج من الفيلم' : '▶ ' + m.name + ' رجع للفيلم'));
+        else if (m.t === 'end') { var w0 = WP.ws; WP.ws = null; try { w0.close(); } catch (x) {} showNotification('🚪 المنشئ سكّر الغرفة'); wpReset(); }
         else if (m.t === 'chat') wpAddMsg(m);
         else if (m.t === 'peers') {
             WP.peers = m.n; if (m.names) WP.names = m.names;
             var txt = (m.ev === 'join' ? '👋 ' : '🚪 ') + m.who + (m.ev === 'join' ? ' دخل' : ' خرج');
             showNotification(txt); wpAddMsg({ sys: true, text: txt }, true);
-            if (m.hostLeft) { wpNote('hl', '⚠️ منشئ الغرفة خرج، التشغيل موقوف عليه'); }
+            if (m.hostLeft) { wpNote('hl', '⚠️ المنشئ خرج من الغرفة — إذا ما رجعش في دقيقتين تتسكّر'); }
             wpUI(); if ($('wp-modal').classList.contains('show')) wpRenderPanel();
         }
     };
@@ -5302,7 +5331,7 @@ function wpOpen(st) {
             showNotification('⏳ استنى المنشئ يبدا الفيلم'); return;
         }
         if (same && isPlayerActive() && currentEpisodeIndex === (st.ep || 0) && v.getAttribute('src')) { wpApply(extra(), true); return; }
-        if (isPlayerActive() && !same) closePlayer();
+        if (isPlayerActive() && !same) { WP.silent = true; closePlayer(); WP.silent = false; }
         if (!same) { WP.applying = true; showDetails(movie); }
         var t2 = 0;
         (function waitEp() {
@@ -5353,15 +5382,21 @@ function wpToast(name, text) {
 }
 
 function wpQuick(show) {
-    var ps = $('player-screen'), q = $('wp-qin');
+    var ps = $('player-screen'), q = $('wp-qin'), qk = $('wp-quick');
+    clearTimeout(WP.qt);
     if (show) {
-        WP.fullH = window.innerHeight;
-        ps.classList.add('wp-quick');
-        try { q.focus(); } catch (e) {}
+        ps.classList.add('wp-quick'); qk.classList.remove('typing');
+        WP.qt = setTimeout(function () { var a = document.activeElement; if (!a || a.id !== 'wp-qin') wpQuick(false); }, 7000);
     } else {
-        ps.classList.remove('wp-quick');
+        ps.classList.remove('wp-quick'); qk.classList.remove('typing');
         try { q.blur(); } catch (e) {}
     }
+    setTimeout(wpFitVV, 60); setTimeout(wpFitVV, 350);
+}
+function wpQuickType() {
+    clearTimeout(WP.qt); WP.fullH = window.innerHeight;
+    $('wp-quick').classList.add('typing');
+    try { $('wp-qin').focus(); } catch (e) {}
     setTimeout(wpFitVV, 60); setTimeout(wpFitVV, 350);
 }
 function wpQSend() {
@@ -5392,12 +5427,13 @@ function wpAddMsg(m, quiet) {
 
 function wpLink() { return (CONFIG.SITE_URL || (location.origin + location.pathname)).split('#')[0].split('?')[0] + '?room=' + WP.code; }
 var WP_OKMSG = '✅ تم نسخ رابط الغرفة — ابعثو لصاحبك باش يدخل يتفرج معاك';
-function wpCopy() { copyText(wpLink(), WP_OKMSG); }
+function wpMsg() { return 'ايجا نتفرجو مع بعضنا 🎬\nكود الغرفة: ' + WP.code; }
+function wpCopy() { copyText(wpMsg() + '\n' + wpLink(), WP_OKMSG); }
 function wpShare() {
-    var link = wpLink(), msg = 'تعال نتفرجو مع بعضنا 🎬 كود الغرفة: ' + WP.code, coarse = false;
+    var link = wpLink(), msg = wpMsg(), coarse = false;
     try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
-    if (navigator.share && coarse) navigator.share({ title: 'TunFlix', text: msg, url: link }).catch(function (e) { if (!e || e.name !== 'AbortError') copyText(link, WP_OKMSG); });
-    else copyText(link, WP_OKMSG);
+    if (navigator.share && coarse) navigator.share({ title: 'TunFlix', text: msg, url: link }).catch(function (e) { if (!e || e.name !== 'AbortError') copyText(msg + '\n' + link, WP_OKMSG); });
+    else copyText(msg + '\n' + link, WP_OKMSG);
 }
 
 function wpRenderPanel() {
@@ -5408,13 +5444,18 @@ function wpRenderPanel() {
         p.innerHTML = '<h3>🎬 نتفرجو مع بعضنا</h3><div class="code">' + WP.code + '</div>' +
             '<p style="text-align:center">' + WP.peers + ' 👤 في الغرفة</p><p style="text-align:center" id="wp-role"></p>' +
             '<button id="wp-share">📤 ابعث الدعوة</button><button class="alt" id="wp-copy">📋 انسخ الرابط</button>' +
-            '<button class="alt" id="wp-out">🚪 اخرج من الغرفة</button><button class="alt" id="wp-x">إغلاق</button>';
+            '<button class="danger" id="wp-out">🚪 اخرج من الغرفة</button><button class="alt" id="wp-x">إغلاق</button>';
         $('wp-role').textContent = WP.host ? '👑 إنت المتحكم في التشغيل' : ('👀 المتحكم: ' + (WP.hostName || '...'));
         $('wp-copy').onclick = function () { wpCopy(); };
         $('wp-share').onclick = wpShare;
-        $('wp-out').onclick = function () { wpLeave(); wpClose(); }; $('wp-x').onclick = wpClose;
+        if (WP.host) $('wp-out').textContent = '🚪 سكّر الغرفة للكل';
+        $('wp-out').onclick = function () {
+            if (WP.host && !this.getAttribute('data-c')) { this.setAttribute('data-c', '1'); this.textContent = '⚠️ اضغط مرة أخرى للتأكيد'; return; }
+            wpLeave(); wpClose();
+        };
+        $('wp-x').onclick = wpClose;
     } else {
-        p.innerHTML = '<h3>🎬 نتفرجو مع بعضنا</h3><p>ما عليك كان تعمل غرفة و تبعث الرابط و لا الكود لصحابك و تتفرجو مع بضعكم </p>' +
+        p.innerHTML = '<h3>🎬 نتفرجو مع بعضنا</h3><p>اعمل غرفة وابعث الكود لصحابك. إنت تتحكم في الفيلم والباقي يتبعوك.</p>' +
             '<input id="wp-nm2" maxlength="20" placeholder="اسمك">' +
             '<button id="wp-new">➕ اعمل غرفة جديدة</button>' +
             '<input class="num" id="wp-code" maxlength="8" inputmode="numeric" placeholder="كود غرفة">' +
