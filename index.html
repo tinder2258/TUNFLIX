@@ -3465,8 +3465,8 @@ function shareUrl(m) {
     return base + '#m=' + encodeURIComponent(slugOf(m));
 }
 
-function copyText(t) {
-    function ok() { showNotification('🔗 تم نسخ الرابط — ابعثو وين تحب'); }
+function copyText(t, okMsg) {
+    function ok() { showNotification(okMsg || '🔗 تم نسخ الرابط — ابعثو وين تحب'); }
     function legacy() {
         try {
             var ta = document.createElement('textarea');
@@ -3482,6 +3482,7 @@ function copyText(t) {
 }
 
 function shareCurrent() {
+    if (WP && WP.code) { wpShare(); return; }
     var m = currentMovie;
     if (!m) return;
     if (inApp()) {
@@ -5234,19 +5235,28 @@ function wpAddMsg(m, quiet) {
     else showNotification('💬 ' + m.name + ': ' + String(m.text).slice(0, 60));
 }
 
+function wpLink() { return (CONFIG.SITE_URL || (location.origin + location.pathname)).split('#')[0].split('?')[0] + '?room=' + WP.code; }
+var WP_OKMSG = '✅ تم نسخ رابط الغرفة — ابعثو لصاحبك باش يدخل يتفرج معاك';
+function wpCopy() { copyText(wpLink(), WP_OKMSG); }
+function wpShare() {
+    var link = wpLink(), msg = 'تعال نتفرجو مع بعضنا 🎬 كود الغرفة: ' + WP.code, coarse = false;
+    try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    if (navigator.share && coarse) navigator.share({ title: 'TunFlix', text: msg, url: link }).catch(function (e) { if (!e || e.name !== 'AbortError') copyText(link, WP_OKMSG); });
+    else copyText(link, WP_OKMSG);
+}
+
 function wpRenderPanel() {
     var p = $('wp-sheet'), nm = '';
     try { nm = localStorage.getItem('tf_name') || ''; } catch (e) {}
     if (WP.code) {
-        var link = (CONFIG.SITE_URL || (location.origin + location.pathname)).split('#')[0].split('?')[0] + '?room=' + WP.code;
-        var msg = 'تعال نتفرجو مع بعضنا 🎬 كود الغرفة: ' + WP.code;
+        
         p.innerHTML = '<h3>🎬 نتفرجو مع بعضنا</h3><div class="code">' + WP.code + '</div>' +
             '<p style="text-align:center">' + WP.peers + ' 👤 في الغرفة</p><p style="text-align:center" id="wp-role"></p>' +
             '<button id="wp-share">📤 ابعث الدعوة</button><button class="alt" id="wp-copy">📋 انسخ الرابط</button>' +
             '<button class="alt" id="wp-out">🚪 اخرج من الغرفة</button><button class="alt" id="wp-x">إغلاق</button>';
         $('wp-role').textContent = WP.host ? '👑 إنت المتحكم في التشغيل' : ('👀 المتحكم: ' + (WP.hostName || '...'));
-        $('wp-copy').onclick = function () { copyText(link); };
-        $('wp-share').onclick = function () { if (navigator.share) navigator.share({ title: 'TunFlix', text: msg, url: link }).catch(function () {}); else $('wp-copy').click(); };
+        $('wp-copy').onclick = function () { wpCopy(); };
+        $('wp-share').onclick = wpShare;
         $('wp-out').onclick = function () { wpLeave(); wpClose(); }; $('wp-x').onclick = wpClose;
     } else {
         p.innerHTML = '<h3>🎬 نتفرجو مع بعضنا</h3><p>اعمل غرفة وابعث الكود لصحابك. إنت تتحكم في الفيلم والباقي يتبعوك.</p>' +
