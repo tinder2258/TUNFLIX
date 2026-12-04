@@ -1203,7 +1203,7 @@
     .tv-row-title { display: flex; align-items: center; gap: 12px; }
     .tv-row-title i { color: #e50914; font-size: 0.8em; width: 1.3em; height: 1.3em; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(229,9,20,0.14); }
     .tv-row-title::after { content: ''; flex: 1; height: 2px; margin-inline-start: 8px; border-radius: 2px; background: linear-gradient(90deg, rgba(229,9,20,0.55), transparent); }
-    .tv-notification { z-index: 100001 !important; }
+    .tv-notification { z-index: 100001 !important; pointer-events: none !important; }
     .tv-notification { background: linear-gradient(135deg, rgba(229,9,20,0.97), rgba(160,6,14,0.97)); border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 12px 34px rgba(0,0,0,0.55), 0 0 22px rgba(229,9,20,0.35); }
     .tv-notification .emo { color: #fff !important; }
     .retry-btn { background: linear-gradient(135deg, #e50914, #b20710); box-shadow: 0 8px 22px rgba(229,9,20,0.35); }
@@ -3966,7 +3966,7 @@ function playEpisode(index) {
     var ps = $('player-screen');
     ps.classList.add('active');
     if (window._resetPlayerZoom) window._resetPlayerZoom();
-    if (CONFIG.MOBILE_AUTO_LANDSCAPE && !document.fullscreenElement && !(WP && WP.code)) {
+    if (CONFIG.MOBILE_AUTO_LANDSCAPE && !document.fullscreenElement) {
         try {
             var small = window.matchMedia('(max-width: 820px)').matches && window.matchMedia('(pointer: coarse)').matches;
             var rq = ps.requestFullscreen || ps.webkitRequestFullscreen;
@@ -4826,7 +4826,7 @@ setupRequest();
 })();
 registerTvKeys();
 /* ===== TunFlix Watch Party v3 ===== */
-var WP = { WS: 'wss://party.masterlates.workers.dev', ws: null, code: '', name: 'ضيف', applying: false, peers: 1, host: false, hk: '', hostName: '', hostPlaying: false, last: null, creating: false, retry: 0, tries: 0, pref: null, auto: true, mode: '', unread: 0, noteAt: {}, openTok: 0, allowPlay: false, lastSeek: 0 };
+var WP = { WS: 'wss://party.masterlates.workers.dev', ws: null, code: '', name: 'ضيف', applying: false, peers: 1, host: false, hk: '', hostName: '', hostPlaying: false, last: null, creating: false, retry: 0, tries: 0, pref: null, auto: true, mode: '', unread: 0, noteAt: {}, openTok: 0, allowPlay: false, lastSeek: 0, away: false };
 
 function wpGuest() { return !!WP.code && !WP.host; }
 function wpPort() {
@@ -4894,6 +4894,21 @@ function wpNameSave(val) {
         '#wp-qin{flex:1;min-width:0;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:20px;padding:8px 14px;font:16px Changa,sans-serif;direction:rtl;outline:none}',
         '#wp-quick button{background:#e50914;border:0;color:#fff;border-radius:50%;width:38px;height:38px;font-size:15px;cursor:pointer;flex:none}',
         '#wp-quick button.g{background:#2a2a2a}',
+        '#wp-quick{flex-wrap:wrap;border-radius:18px}',
+        '#wp-qr{flex:0 0 100%;display:flex;justify-content:space-around}',
+        '#wp-qr button{background:none!important;width:auto!important;height:auto!important;font-size:24px!important;border-radius:0!important}',
+        '.wp-fl{display:flex;flex-direction:column;align-items:center}',
+        '.wp-fl small{font:700 12px Changa,sans-serif;background:rgba(0,0,0,.6);padding:1px 8px;border-radius:10px;margin-top:2px;color:#fff;white-space:nowrap}',
+        '#wp-chatbtn{display:none;position:relative}',
+        '.player-screen.wp-on #wp-chatbtn{display:inline-block}',
+        '.player-screen.wp-open #wp-chatbtn{color:#e50914}',
+        '.wpb{position:absolute;top:-2px;left:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e50914;color:#fff;font:700 11px Arial,sans-serif;display:none;align-items:center;justify-content:center}',
+        '#wp-exit{display:none;position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:12;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(229,9,20,.9);color:#fff;font-size:18px;cursor:pointer;align-items:center;justify-content:center;opacity:.9}',
+        '.player-screen.wp-on #wp-exit{display:flex}',
+        '.player-screen.wp-on .player-back-btn{visibility:hidden}',
+        '.player-screen.wp-on.controls-hidden #wp-exit{opacity:.45}',
+        '.player-screen.wp-land.wp-open #wp-exit{right:calc(var(--wpw) + 10px)}',
+        '.player-screen.wp-kb #wp-exit{display:none}',
         /* guest lock + no speed change in room */
         '.player-screen.wp-guest .episode-navigation{display:none!important}',
         '.player-screen.wp-guest .progress-bar{cursor:not-allowed}',
@@ -4936,7 +4951,7 @@ function wpNameSave(val) {
     ps.appendChild(fab);
     var toasts = document.createElement('div'); toasts.id = 'wp-toasts'; ps.appendChild(toasts);
     var qk = document.createElement('div'); qk.id = 'wp-quick';
-    qk.innerHTML = '<button class="g" id="wp-qx" title="إغلاق">✕</button><input id="wp-qin" maxlength="300" placeholder="جاوب..." autocomplete="off" enterkeyhint="send"><button class="g" id="wp-qexp" title="فتح الدردشة">⤢</button><button id="wp-qsend">➤</button>';
+    qk.innerHTML = '<div id="wp-qr"><button data-e="❤️">❤️</button><button data-e="😂">😂</button><button data-e="😮">😮</button><button data-e="👏">👏</button><button data-e="🔥">🔥</button></div><button class="g" id="wp-qx" title="إغلاق">✕</button><input id="wp-qin" maxlength="300" placeholder="جاوب..." autocomplete="off" enterkeyhint="send"><button class="g" id="wp-qexp" title="فتح الدردشة">⤢</button><button id="wp-qsend">➤</button>';
     ps.appendChild(qk);
     $('wp-qin').addEventListener('keydown', function (e) {
         e.stopPropagation();
@@ -4950,6 +4965,15 @@ function wpNameSave(val) {
     $('wp-qsend').onclick = function (e) { e.stopPropagation(); wpQSend(); };
     $('wp-qx').onclick = function (e) { e.stopPropagation(); wpQuick(false); };
     $('wp-qexp').onclick = function (e) { e.stopPropagation(); wpQuick(false); WP.pref = true; wpLayout(); };
+    $('wp-qr').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.stopPropagation(); wpSend({ t: 'react', e: b.getAttribute('data-e') }); } });
+    var ex = document.createElement('button'); ex.id = 'wp-exit'; ex.tabIndex = -1; ex.setAttribute('aria-label', 'خروج');
+    ex.innerHTML = '<i class="fa-solid fa-arrow-right"></i>';
+    ex.onclick = function (e) { e.stopPropagation(); closePlayer(); };
+    ps.appendChild(ex);
+    var cbn = document.createElement('button'); cbn.className = 'control-btn'; cbn.id = 'wp-chatbtn'; cbn.title = 'كل الميساجات';
+    cbn.innerHTML = '<i class="fa-solid fa-comments"></i><span class="wpb" id="wp-badge2"></span>';
+    $('btn-volume').parentNode.insertBefore(cbn, $('btn-volume'));
+    cbn.onclick = function (e) { e.stopPropagation(); var open = ps.classList.contains('wp-open'); wpQuick(false); WP.pref = !open; wpLayout(); showControls(); };
 
     $('wp-in').addEventListener('keydown', function (e) {
         e.stopPropagation();
@@ -4981,13 +5005,20 @@ function wpNameSave(val) {
     }, 5000);
     v.addEventListener('timeupdate', function () { if (!startingPlayback && !v.paused && v.readyState >= 3) hideMiniLoader(); });
 
+    var _cp = closePlayer;
+    closePlayer = function () { if (wpGuest()) WP.away = true; _cp(); };
     var _pe = playEpisode;
     playEpisode = function (i) {
+        WP.fsDone = false;
         if (wpGuest() && !WP.allowPlay) { showNotification('🔒 فقط منشئ الغرفة يختار الفيلم والحلقة'); return; }
         _pe(i);
         if (WP.ws && WP.host && WP.ws.readyState === 1 && !WP.applying && currentMovie) wpSend({ t: 'open', key: currentMovie.key, ep: i, pos: 0, playing: true });
     };
 
+    ps.addEventListener('click', function () {
+        if (WP.code && !WP.fsDone && isPlayerActive() && !document.fullscreenElement) { WP.fsDone = true; wpGoLandscape(); }
+    }, true);
+    document.addEventListener('fullscreenchange', function () { setTimeout(wpLayout, 300); });
     window.addEventListener('resize', wpLayout);
     window.addEventListener('orientationchange', function () { setTimeout(wpLayout, 300); });
     try { if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', function () { setTimeout(wpLayout, 200); }); } catch (e) {}
@@ -5039,6 +5070,7 @@ function wpBadge() {
     var b = $('wp-badge'); if (!b) return;
     b.textContent = WP.unread > 9 ? '9+' : String(WP.unread);
     b.style.display = WP.unread ? 'flex' : 'none';
+    var b2 = $('wp-badge2'); if (b2) { b2.textContent = b.textContent; b2.style.display = b.style.display; }
 }
 
 function wpUI() {
@@ -5053,7 +5085,7 @@ function wpUI() {
 function wpReset() {
     try { lsSet('tf_wp', null); $('player-video').playbackRate = 1; } catch (e) {}
     WP.ws = null; WP.code = ''; WP.host = false; WP.hk = ''; WP.hostName = ''; WP.creating = false;
-    WP.peers = 1; WP.hostPlaying = false; WP.last = null; WP.unread = 0; WP.retry = 0; WP.tries = 0;
+    WP.peers = 1; WP.hostPlaying = false; WP.away = false; WP.last = null; WP.unread = 0; WP.retry = 0; WP.tries = 0;
     var l = $('wp-log'); if (l) l.innerHTML = '';
     var tt = $('wp-toasts'); if (tt) tt.innerHTML = '';
     wpBadge(); wpUI(); wpRenderPanel();
@@ -5108,12 +5140,12 @@ function wpConnect(code, host) {
             } else if (m.st && m.st.key) {
                 WP.hostPlaying = !!m.st.playing;
                 WP.last = { pos: m.st.pos || 0, playing: !!m.st.playing, at: Date.now() };
-                wpOpen(m.st);
+                if (!WP.away) wpOpen(m.st);
             }
         }
-        else if (m.t === 'open') { WP.hostName = m.name || WP.hostName; WP.hostPlaying = !!m.playing; WP.last = { pos: m.pos || 0, playing: !!m.playing, at: Date.now() }; wpOpen(m); }
+        else if (m.t === 'open') { WP.away = false; WP.hostName = m.name || WP.hostName; WP.hostPlaying = !!m.playing; WP.last = { pos: m.pos || 0, playing: !!m.playing, at: Date.now() }; wpOpen(m); }
         else if (m.t === 'ctl') { WP.hostName = m.name || WP.hostName; WP.last = { pos: m.pos || 0, playing: !!m.playing, at: Date.now() }; wpApply(m); }
-        else if (m.t === 'react') wpFloat(m.e);
+        else if (m.t === 'react') wpFloat(m.e, m.name);
         else if (m.t === 'chat') wpAddMsg(m);
         else if (m.t === 'peers') {
             WP.peers = m.n;
@@ -5145,6 +5177,18 @@ function wpNote(kind, text) {
     wpAddMsg({ sys: true, text: text }, true);
 }
 
+function wpGoLandscape() {
+    try {
+        var ps = $('player-screen');
+        var small = window.matchMedia('(max-width: 820px)').matches && window.matchMedia('(pointer: coarse)').matches;
+        var rq = ps.requestFullscreen || ps.webkitRequestFullscreen;
+        if (!small || !rq || document.fullscreenElement) return;
+        var lk = function () { placeOverlays(); try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} };
+        var fp = rq.call(ps);
+        if (fp && fp.then) fp.then(lk, function () {}); else lk();
+    } catch (e) {}
+}
+
 function wpFitVV() {
     var ps = $('player-screen'), vv = window.visualViewport, a = document.activeElement;
     var kb = !!(a && a.id === 'wp-in'), inQ = !!(a && a.id === 'wp-qin'), qb = $('wp-quick');
@@ -5158,10 +5202,12 @@ function wpFitVV() {
     else { ps.style.height = ''; ps.style.top = ''; qb.style.bottom = ''; }
 }
 
-function wpFloat(e) {
+function wpFloat(e, name) {
     if (!isPlayerActive()) return;
-    var d = document.createElement('span'); d.className = 'wp-fl';
-    d.textContent = String(e || '').slice(0, 4); d.style.left = (8 + Math.random() * 22) + '%';
+    var d = document.createElement('div'); d.className = 'wp-fl';
+    var sp = document.createElement('span'); sp.textContent = String(e || '').slice(0, 4); d.appendChild(sp);
+    if (name) { var n = document.createElement('small'); n.textContent = name; d.appendChild(n); }
+    d.style.left = (8 + Math.random() * 22) + '%';
     $('player-screen').appendChild(d);
     setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2700);
 }
@@ -5176,7 +5222,7 @@ function wpOpen(st) {
     function start() {
         if (!alive()) return;
         var v = $('player-video');
-        WP.applying = true; WP.allowPlay = true;
+        WP.away = false; WP.applying = true; WP.allowPlay = true;
         try { playEpisode(st.ep || 0); } finally { WP.allowPlay = false; }
         var done = false;
         function settle() {
@@ -5212,7 +5258,9 @@ function wpOpen(st) {
 }
 
 function wpApply(m, quiet) {
-    var v = $('player-video'); WP.applying = true; WP.hostPlaying = !!m.playing;
+    var v = $('player-video'); WP.hostPlaying = !!m.playing;
+    if (!isPlayerActive() || !v.getAttribute('src')) return;
+    WP.applying = true;
     var who = m.name || WP.hostName || 'المنشئ', sync = m.a === 'sync';
     try {
         var diff = (v.currentTime || 0) - m.pos, ad = Math.abs(diff), ready = v.readyState >= 3;
