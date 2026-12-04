@@ -5132,7 +5132,7 @@ function wpConnect(code, host) {
         if (m.t === 'err') {
             WP.ws = null; try { ws.close(); } catch (x) {}
             if (m.c === 'taken' && WP.creating && WP.tries++ < 6) { wpConnect(wpCode(), true); return; }
-            showNotification(m.c === 'noroom' ? '⚠️ الغرفة هذي ما موجودة' : '⚠️ تعذّر فتح الغرفة، عاود');
+            showNotification(m.c === 'noroom' ? '⚠️ الكود الي حطيتو غالط ، و لا الغرفة معادش موجودة ' : '⚠️ تعذّر فتح الغرفة، عاود');
             wpReset(); return;
         }
         if (m.t === 'hello') {
@@ -5414,7 +5414,7 @@ function wpRenderPanel() {
         $('wp-share').onclick = wpShare;
         $('wp-out').onclick = function () { wpLeave(); wpClose(); }; $('wp-x').onclick = wpClose;
     } else {
-        p.innerHTML = '<h3>🎬 نتفرجو مع بعضنا</h3><p>اعمل غرفة وابعث الكود لصحابك. إنت تتحكم في الفيلم والباقي يتبعوك.</p>' +
+        p.innerHTML = '<h3>🎬 نتفرجو مع بعضنا</h3><p>ما عليك كان تعمل غرفة و تبعث الرابط و لا الكود لصحابك و تتفرجو مع بضعكم </p>' +
             '<input id="wp-nm2" maxlength="20" placeholder="اسمك">' +
             '<button id="wp-new">➕ اعمل غرفة جديدة</button>' +
             '<input class="num" id="wp-code" maxlength="8" inputmode="numeric" placeholder="كود غرفة">' +
