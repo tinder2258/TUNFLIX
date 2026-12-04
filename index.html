@@ -4824,7 +4824,7 @@ setupRequest();
 })();
 registerTvKeys();
 /* ===== TunFlix Watch Party v3 ===== */
-var WP = { WS: 'wss://party.masterlates.workers.dev', ws: null, code: '', name: 'ضيف', applying: false, peers: 1, host: false, hk: '', hostName: '', hostPlaying: false, last: null, creating: false, retry: 0, tries: 0, pref: null, auto: true, mode: '', unread: 0, noteAt: {} };
+var WP = { WS: 'wss://party.masterlates.workers.dev', ws: null, code: '', name: 'ضيف', applying: false, peers: 1, host: false, hk: '', hostName: '', hostPlaying: false, last: null, creating: false, retry: 0, tries: 0, pref: null, auto: true, mode: '', unread: 0, noteAt: {}, openTok: 0, allowPlay: false, lastSeek: 0 };
 
 function wpGuest() { return !!WP.code && !WP.host; }
 function wpPort() {
@@ -4890,6 +4890,13 @@ function wpNameSave(val) {
         '.player-screen.wp-guest .episode-navigation{display:none!important}',
         '.player-screen.wp-guest .progress-bar{cursor:not-allowed}',
         '.player-screen.wp-on .speed-selector{display:none}',
+        '.player-screen.wp-kb #wp-head{display:none}',
+        '.player-screen.wp-kb .player-controls,.player-screen.wp-kb .center-controls,.player-screen.wp-kb .player-header{display:none}',
+        '.player-screen.wp-kb.wp-port.wp-open .player-container{aspect-ratio:auto;height:32%}',
+        '#wp-react{display:flex;justify-content:space-around;padding:4px 8px 0;background:#161616}',
+        '#wp-react button{background:none;border:0;font-size:22px;cursor:pointer;padding:2px 6px}',
+        '.wp-fl{position:absolute;bottom:90px;z-index:8;font-size:34px;pointer-events:none;animation:wpFloat 2.6s ease-out forwards}',
+        '@keyframes wpFloat{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-55vh) scale(1.3);opacity:0}}',
         '@media (max-width:820px){#wp-hdr{order:2;margin-inline-start:8px!important}#wp-sheet{align-self:flex-end;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}#wp-modal{align-items:flex-end}}'
     ].join('\n');
     document.head.appendChild(css);
@@ -4913,6 +4920,7 @@ function wpNameSave(val) {
     var chat = document.createElement('div'); chat.id = 'wp-chat';
     chat.innerHTML = '<div id="wp-head"><span id="wp-title"></span><span><button id="wp-set" title="الغرفة">⚙</button><button id="wp-close" title="إغلاق">✕</button></span></div>' +
         '<div id="wp-log"></div>' +
+        '<div id="wp-react"><button data-e="❤️">❤️</button><button data-e="😂">😂</button><button data-e="😮">😮</button><button data-e="👏">👏</button><button data-e="🔥">🔥</button></div>' +
         '<div id="wp-form"><input id="wp-in" maxlength="300" placeholder="اكتب رسالة..." autocomplete="off" enterkeyhint="send"><button id="wp-send">➤</button></div>';
     ps.appendChild(chat);
     var fab = document.createElement('button'); fab.id = 'wp-fab'; fab.tabIndex = -1; fab.title = 'الدردشة';
@@ -4930,6 +4938,9 @@ function wpNameSave(val) {
     $('wp-close').onclick = function (e) { e.stopPropagation(); WP.pref = false; wpLayout(); };
     $('wp-set').onclick = function (e) { e.stopPropagation(); wpOpenModal(); };
     fab.onclick = function (e) { e.stopPropagation(); WP.pref = true; wpLayout(); };
+    ['focus', 'blur'].forEach(function (ev) { $('wp-in').addEventListener(ev, function () { setTimeout(wpFitVV, 60); setTimeout(wpFitVV, 350); }); });
+    if (window.visualViewport) { window.visualViewport.addEventListener('resize', wpFitVV); window.visualViewport.addEventListener('scroll', wpFitVV); }
+    $('wp-react').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.stopPropagation(); wpSend({ t: 'react', e: b.getAttribute('data-e') }); } });
 
     // الـ host برك يبعث التحكم
     var v = $('player-video');
@@ -4943,12 +4954,13 @@ function wpNameSave(val) {
     // نبضة مزامنة كل 5 ثواني
     setInterval(function () {
         if (!WP.ws || !WP.host || WP.ws.readyState !== 1 || !currentMovie || !isPlayerActive() || v.paused) return;
-        wpSend({ t: 'ctl', a: 'sync', key: currentMovie.key, ep: currentEpisodeIndex, pos: v.currentTime || 0, playing: true });
+        wpSend({ t: 'ctl', a: 'sync', key: currentMovie.key, ep: currentEpisodeIndex, pos: v.currentTime || 0, playing: true, buf: v.readyState < 3 || v.seeking });
     }, 5000);
+    v.addEventListener('timeupdate', function () { if (!startingPlayback && !v.paused && v.readyState >= 3) hideMiniLoader(); });
 
     var _pe = playEpisode;
     playEpisode = function (i) {
-        if (wpGuest() && !WP.applying) { showNotification('🔒 فقط منشئ الغرفة يختار الفيلم والحلقة'); return; }
+        if (wpGuest() && !WP.allowPlay) { showNotification('🔒 فقط منشئ الغرفة يختار الفيلم والحلقة'); return; }
         _pe(i);
         if (WP.ws && WP.host && WP.ws.readyState === 1 && !WP.applying && currentMovie) wpSend({ t: 'open', key: currentMovie.key, ep: i, pos: 0, playing: true });
     };
@@ -4958,8 +4970,18 @@ function wpNameSave(val) {
     try { if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', function () { setTimeout(wpLayout, 200); }); } catch (e) {}
     wpNameGet();
 
-    var m = location.search.match(/[?&]room=([A-Za-z0-9]{4,8})/);
-    if (m) wpJoinModal(m[1].toUpperCase());
+    var m = location.search.match(/[?&]room=([A-Za-z0-9]{4,8})/) || location.pathname.match(/\/room\/([A-Za-z0-9]{4,8})\/?$/);
+    var sv = lsGet('tf_wp', null);
+    if (m) {
+        var rc = m[1].toUpperCase(), nmSaved = '';
+        try { history.replaceState(history.state, '', location.pathname.replace(/\/room\/[^\/]*\/?$/, '/') + location.hash); } catch (e) {}
+        try { nmSaved = localStorage.getItem('tf_name') || ''; } catch (e) {}
+        if (sv && sv.code === rc) { WP.hk = sv.hk || ''; wpConnect(rc, !!sv.host); }
+        else if (nmSaved) { WP.hk = ''; wpConnect(rc, false); showNotification('🎬 دخلت للغرفة ' + rc); }
+        else wpJoinModal(rc);
+    } else if (sv && sv.code && Date.now() - (sv.ts || 0) < 8 * 3600 * 1000) {
+        WP.hk = sv.hk || ''; wpConnect(sv.code, !!sv.host);
+    }
 })();
 
 function wpClose() { $('wp-modal').classList.remove('show'); }
@@ -5005,6 +5027,7 @@ function wpUI() {
 }
 
 function wpReset() {
+    try { lsSet('tf_wp', null); $('player-video').playbackRate = 1; } catch (e) {}
     WP.ws = null; WP.code = ''; WP.host = false; WP.hk = ''; WP.hostName = ''; WP.creating = false;
     WP.peers = 1; WP.hostPlaying = false; WP.last = null; WP.unread = 0; WP.retry = 0; WP.tries = 0;
     var l = $('wp-log'); if (l) l.innerHTML = '';
@@ -5045,6 +5068,7 @@ function wpConnect(code, host) {
         if (m.t === 'hello') {
             WP.host = !!m.host; WP.hostName = m.hostName || ''; WP.creating = false; WP.peers = m.peers || 1;
             if (!WP.host) WP.hk = '';
+            lsSet('tf_wp', { code: WP.code, hk: WP.hk, host: WP.host, ts: Date.now() });
             var l = $('wp-log'); if (l) l.innerHTML = '';
             (m.hist || []).forEach(function (x) { wpAddMsg(x, true); });
             try { $('speed-selector').value = '1'; $('player-video').playbackRate = 1; } catch (x) {}
@@ -5053,6 +5077,9 @@ function wpConnect(code, host) {
                 if (currentMovie) {
                     var vv = $('player-video'), pl = isPlayerActive();
                     wpSend({ t: 'open', key: currentMovie.key, ep: currentEpisodeIndex || resumeIndex || 0, pos: pl ? (vv.currentTime || 0) : 0, playing: pl && !vv.paused, lobby: !pl });
+                } else if (m.st && m.st.key && !m.st.lobby) {
+                    WP.last = { pos: m.st.pos || 0, playing: !!m.st.playing, at: Date.now() };
+                    wpOpen(m.st);
                 }
             } else if (m.st && m.st.key) {
                 WP.hostPlaying = !!m.st.playing;
@@ -5062,6 +5089,7 @@ function wpConnect(code, host) {
         }
         else if (m.t === 'open') { WP.hostName = m.name || WP.hostName; WP.hostPlaying = !!m.playing; WP.last = { pos: m.pos || 0, playing: !!m.playing, at: Date.now() }; wpOpen(m); }
         else if (m.t === 'ctl') { WP.hostName = m.name || WP.hostName; WP.last = { pos: m.pos || 0, playing: !!m.playing, at: Date.now() }; wpApply(m); }
+        else if (m.t === 'react') wpFloat(m.e);
         else if (m.t === 'chat') wpAddMsg(m);
         else if (m.t === 'peers') {
             WP.peers = m.n;
@@ -5093,48 +5121,84 @@ function wpNote(kind, text) {
     wpAddMsg({ sys: true, text: text }, true);
 }
 
+function wpFitVV() {
+    var ps = $('player-screen'), vv = window.visualViewport, a = document.activeElement;
+    var kb = !!(a && a.id === 'wp-in');
+    ps.classList.toggle('wp-kb', kb);
+    if (kb && vv) { ps.style.height = vv.height + 'px'; ps.style.top = vv.offsetTop + 'px'; try { window.scrollTo(0, 0); } catch (e) {} }
+    else { ps.style.height = ''; ps.style.top = ''; }
+}
+
+function wpFloat(e) {
+    if (!isPlayerActive()) return;
+    var d = document.createElement('span'); d.className = 'wp-fl';
+    d.textContent = String(e || '').slice(0, 4); d.style.left = (8 + Math.random() * 22) + '%';
+    $('player-screen').appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2700);
+}
+
 function wpOpen(st) {
-    var tries = 0;
-    (function go() {
-        var movie = state.byKey[st.key];
-        if (!movie) { if (++tries < 40) return setTimeout(go, 500); showNotification('⚠️ الفيلم موش موجود عندك'); return; }
+    var tok = ++WP.openTok, tries = 0;
+    function alive() { return tok === WP.openTok && !!WP.code; }
+    function extra() {
+        var s = WP.last || st;
+        return { pos: (s.pos || 0) + (s.playing ? (Date.now() - (s.at || Date.now())) / 1000 : 0), playing: !!s.playing };
+    }
+    function start() {
+        if (!alive()) return;
         var v = $('player-video');
-        if (st.lobby) {
-            WP.applying = true;
-            if (!isPlayerActive() && !(currentMovie && currentMovie.key === st.key && $('details-screen').classList.contains('active'))) showDetails(movie);
-            setTimeout(function () { WP.applying = false; }, 500);
-            showNotification('⏳ استنى المنشئ يبدا الفيلم'); return;
-        }
-        WP.applying = true;
-        var same = isPlayerActive() && currentMovie && currentMovie.key === st.key && currentEpisodeIndex === st.ep;
-        if (!same) { if (!(currentMovie && currentMovie.key === st.key)) showDetails(movie); playEpisode(st.ep || 0); }
+        WP.applying = true; WP.allowPlay = true;
+        try { playEpisode(st.ep || 0); } finally { WP.allowPlay = false; }
         var done = false;
         function settle() {
             if (done) return; done = true;
             setTimeout(function () {
-                var s = WP.last || st, pos = (s.pos || 0) + (s.playing ? (Date.now() - (s.at || Date.now())) / 1000 : 0);
-                wpApply({ pos: pos, playing: !!s.playing }, true);
+                if (alive()) wpApply(extra(), true);
                 setTimeout(function () { WP.applying = false; }, 700);
-            }, 600);
+            }, 500);
         }
-        if (same) settle(); else { v.addEventListener('loadeddata', settle, { once: true }); setTimeout(settle, 15000); }
+        v.addEventListener('loadeddata', settle, { once: true });
+        setTimeout(settle, 25000);
+    }
+    (function go() {
+        if (!alive()) return;
+        var movie = state.byKey[st.key];
+        if (!movie) { if (++tries < 60) return setTimeout(go, 500); showNotification('⚠️ الفيلم موش موجود عندك'); return; }
+        var v = $('player-video'), same = !!(currentMovie && currentMovie.key === st.key);
+        if (st.lobby) {
+            if (!same || (!isPlayerActive() && !$('details-screen').classList.contains('active'))) showDetails(movie);
+            showNotification('⏳ استنى المنشئ يبدا الفيلم'); return;
+        }
+        if (same && isPlayerActive() && currentEpisodeIndex === (st.ep || 0) && v.getAttribute('src')) { wpApply(extra(), true); return; }
+        if (isPlayerActive() && !same) closePlayer();
+        if (!same) { WP.applying = true; showDetails(movie); }
+        var t2 = 0;
+        (function waitEp() {
+            if (!alive()) return;
+            if (currentMovie && currentMovie.key === st.key && currentEpisodes.length) { start(); return; }
+            if (++t2 < 120) { setTimeout(waitEp, 250); return; }
+            WP.applying = false; showNotification('⚠️ ما تحمّلش الفيلم، المنشئ يعاود');
+        })();
     })();
 }
 
 function wpApply(m, quiet) {
     var v = $('player-video'); WP.applying = true; WP.hostPlaying = !!m.playing;
-    var who = m.name || WP.hostName || 'المنشئ';
+    var who = m.name || WP.hostName || 'المنشئ', sync = m.a === 'sync';
     try {
-        var drift = Math.abs((v.currentTime || 0) - m.pos);
-        if (drift > (m.a === 'sync' ? 2.5 : 1.5)) {
-            v.currentTime = m.pos;
+        var diff = (v.currentTime || 0) - m.pos, ad = Math.abs(diff), ready = v.readyState >= 3;
+        if (m.buf) { /* المنشئ يحمّل: ما نلمسوش */ }
+        else if (ad > (sync ? 5 : 1.5) && (!sync || (ready && Date.now() - WP.lastSeek > 10000))) {
+            v.currentTime = m.pos; WP.lastSeek = Date.now(); v.playbackRate = 1;
             if (!quiet && m.a === 'seeked') wpNote('seek', '⏩ ' + who + ' بدّل وقت الفيديو');
+        } else if (sync && ready && m.playing && !v.paused) {
+            v.playbackRate = ad > 1.2 ? (diff > 0 ? 0.94 : 1.06) : 1;
         }
         if (m.playing && v.paused) {
             var p = v.play(); if (p && p.catch) p.catch(function () { showNotification('اضغط ▶ باش تكمل معاهم'); });
-            if (!quiet && m.a !== 'sync') wpNote('play', '▶ ' + who + ' شغّل الفيديو');
+            if (!quiet && !sync) wpNote('play', '▶ ' + who + ' شغّل الفيديو');
         } else if (!m.playing && !v.paused) {
-            v.pause();
+            v.pause(); v.playbackRate = 1;
             if (!quiet) wpNote('pause', '⏸ ' + who + ' وقف التشغيل');
         }
     } catch (e) {}
@@ -5174,14 +5238,14 @@ function wpRenderPanel() {
     var p = $('wp-sheet'), nm = '';
     try { nm = localStorage.getItem('tf_name') || ''; } catch (e) {}
     if (WP.code) {
-        var link = location.origin + location.pathname + '?room=' + WP.code;
+        var link = (CONFIG.SITE_URL || (location.origin + location.pathname)).split('#')[0].split('?')[0] + '?room=' + WP.code;
         var msg = 'تعال نتفرجو مع بعضنا 🎬 كود الغرفة: ' + WP.code;
         p.innerHTML = '<h3>🎬 نتفرجو مع بعضنا</h3><div class="code">' + WP.code + '</div>' +
             '<p style="text-align:center">' + WP.peers + ' 👤 في الغرفة</p><p style="text-align:center" id="wp-role"></p>' +
             '<button id="wp-share">📤 ابعث الدعوة</button><button class="alt" id="wp-copy">📋 انسخ الرابط</button>' +
             '<button class="alt" id="wp-out">🚪 اخرج من الغرفة</button><button class="alt" id="wp-x">إغلاق</button>';
         $('wp-role').textContent = WP.host ? '👑 إنت المتحكم في التشغيل' : ('👀 المتحكم: ' + (WP.hostName || '...'));
-        $('wp-copy').onclick = function () { try { navigator.clipboard.writeText(msg + '\n' + link); showNotification('✅ تنسخ الرابط'); } catch (e) { prompt('انسخو:', link); } };
+        $('wp-copy').onclick = function () { copyText(link); };
         $('wp-share').onclick = function () { if (navigator.share) navigator.share({ title: 'TunFlix', text: msg, url: link }).catch(function () {}); else $('wp-copy').click(); };
         $('wp-out').onclick = function () { wpLeave(); wpClose(); }; $('wp-x').onclick = wpClose;
     } else {
