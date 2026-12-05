@@ -5053,7 +5053,7 @@ function wpNameSave(val) {
     var _pe = playEpisode;
     playEpisode = function (i) {
         WP.fsDone = false; WP.fsT = Date.now();
-        if (wpGuest() && !WP.allowPlay) { showNotification('🔒 فقط منشئ الغرفة يختار الفيلم والحلقة'); return; }
+        if (wpGuest() && !WP.allowPlay) { showNotification('🔒 فقط منشئ الغرفة يختار الفيلم و الحلقة كان تحب تتفرج وحدك اخرج من الغرفة '); return; }
         _pe(i);
         if (WP.host && currentMovie) WP.st = { key: currentMovie.key, ep: i };
         setTimeout(wpWithNote, 1500);
